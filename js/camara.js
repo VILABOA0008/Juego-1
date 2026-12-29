@@ -1,9 +1,8 @@
-// Una sola cámara para todas las vistas. El mundo está en 3D (x derecha, y hacia
+// Una sola cámara para las dos vistas (laboratorio de perfil y caja isométrica). El mundo está en 3D (x derecha, y hacia
 // quien mira, z arriba) y la vista son dos ángulos: giro y altura.
 J.VISTAS = {
   lateral: { nombre: 'Lateral', giro: 0, alto: 6 },
   iso: { nombre: 'Isométrica', giro: 45, alto: 33 },
-  cenital: { nombre: 'Cenital', giro: 0, alto: 64 },
 };
 
 J.Camara = class {

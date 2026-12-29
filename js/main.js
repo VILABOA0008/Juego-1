@@ -1,228 +1,243 @@
-// Interfaz: pestañas, botones y bucle de dibujo.
+// Interfaz del juego: vista, botones, paneles y bucle de dibujo.
+J.$ = (s) => document.querySelector(s);
+J.$$ = (s) => [...document.querySelectorAll(s)];
+J.num = (n, d = 0) => (d ? n : Math.floor(n)).toLocaleString('es-ES', { maximumFractionDigits: d });
+J.lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+J.pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* da igual */ } };
+J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li><a href="${f.url}" target="_blank" rel="noopener">${f.cita}</a>${f.libre ? ' <small>texto completo</small>' : ''}</li>`; }).join('');
+
 {
-  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-  const num = (n) => Math.floor(n).toLocaleString('es-ES');
-  const lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* da igual */ } };
-  const escribe = (el, t) => { if (el.textContent !== t) el.textContent = t; };
-  const estilo = (id) => J.estilos.find((e) => e.id === id) || J.estilos[0];
+  const { $, $$, num } = J, escribe = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  const marca = (el, si) => el.setAttribute('aria-pressed', !!si);
+  const p = (J.partida = new J.Partida()), ausente = p.cargar();
+  const aj = J.lee('skinner-ajustes', { estilo: 'cuaderno', sonido: true, ficha: true });
+  const guardaAj = () => J.pon('skinner-ajustes', aj);
+  J.estilo = () => J.estilos.find((e) => e.id === aj.estilo) || J.estilos[0];
+  let vista = 'caja', sala = 'rata', eligiendo = false, vel = 1, zonas = [], avisos = [], t = 0;
 
-  const p = (J.partida = new J.Partida()); p.cargar();
-  let est = estilo(lee('skinner-estilo', 'plano')), vista = 'iso', vel = 1, zonas = [], avisos = [], ritmo = 0, hoja = 'juego', t = 0;
-
-  // ================= Pestañas =================
-  const abre = (id) => {
-    if (!$$('.hoja').some((h) => h.id === id)) id = 'juego';
-    hoja = id;
-    $$('.hoja').forEach((h) => (h.hidden = h.id !== id));
-    $$('.pestanas button').forEach((b) => { const si = b.dataset.ir === id; b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; if (si) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-    window.scrollTo(0, 0);
+  // ================= Sonido y vibración =================
+  let audio;
+  const suena = (tono, bien) => {
+    if (!aj.sonido) return;
+    navigator.vibrate?.(bien ? 14 : 5);
+    try {
+      audio ||= new AudioContext(); audio.resume?.();
+      const o = audio.createOscillator(), g = audio.createGain(), a = audio.currentTime;
+      o.type = 'triangle'; o.frequency.setValueAtTime(tono, a); o.frequency.exponentialRampToValueAtTime(tono * 0.5, a + 0.05);
+      g.gain.setValueAtTime(0.09, a); g.gain.exponentialRampToValueAtTime(0.001, a + 0.09); o.connect(g).connect(audio.destination); o.start(a); o.stop(a + 0.1);
+    } catch { /* sin sonido */ }
   };
-  $$('.pestanas button').forEach((b, i, todos) => {
-    b.onclick = () => { location.hash = b.dataset.ir; };
-    b.onkeydown = (e) => {
-      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
-      const s = todos[(i + d + todos.length) % todos.length]; s.focus(); s.click();
-    };
-  });
-  window.addEventListener('hashchange', () => abre(location.hash.slice(1)));
 
-  // ================= Juego =================
-  const ponVista = (v) => { vista = v; $$('#vistas button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vista === v)); $('#deCaja').hidden = v === 'lab'; $('#paginas').hidden = v === 'lab'; $('#escena').classList.toggle('alta', v === 'lab'); };
-  $$('#vistas button').forEach((b) => (b.onclick = () => ponVista(b.dataset.vista)));
-  const mira = (i) => { p.mirando = (i + p.cajas.length) % p.cajas.length; avisos = []; $('#eco').textContent = ''; pinta(); };
-  $('#antes').onclick = () => mira(p.mirando - 1);
-  $('#despues').onclick = () => mira(p.mirando + 1);
+  // ================= Vista =================
+  const dice = (txt, tipo = '') => { const e = $('#eco'); e.textContent = txt; e.className = tipo; };
+  const ponVista = (v) => {
+    vista = v; const lab = v === 'lab'; if (!lab) eligiendo = false;
+    document.body.dataset.vista = v; $('#aLab').textContent = lab ? 'Volver' : 'Laboratorio'; $('#escena').setAttribute('aria-label', lab ? 'El laboratorio, todas las cajas de perfil' : 'La caja por dentro'); $('#escena').firma = null;
+    pinta();
+  };
+  const mira = (i) => { const q = p.caja.especie; avisos = []; dice(p.mira(i), 'bien'); if (p.caja.especie !== q) sala = p.caja.especie; pinta(); };
+  $('#aLab').onclick = () => { sala = p.caja.especie; ponVista(vista === 'lab' ? 'caja' : 'lab'); };
+  $('#antes').onclick = () => mira(p.mirando - 1); $('#despues').onclick = () => mira(p.mirando + 1);
+  $$('#salas button').forEach((b) => (b.onclick = () => { sala = b.dataset.sala; pinta(); }));
+  $('#elegir').onclick = () => { eligiendo = !eligiendo; if (eligiendo) p.alcance = 'elegidas'; pinta(); };
 
-  const bolita = () => { $('#eco').textContent = p.darBolita(); pinta(); };
-  $('#bolita').onclick = bolita;
-  $('#prensar').onclick = () => { p.prensar(); pinta(); };
-  $('#arreglar').onclick = () => { p.desatascar(); pinta(); };
-  document.addEventListener('keydown', (e) => {
-    if (e.code !== 'Space' || hoja !== 'juego' || vista === 'lab' || e.target.closest('button, input, textarea, summary, select')) return;
-    e.preventDefault(); if (!e.repeat) bolita();
-  });
-  // Tras un clic de ratón se suelta el foco: si no, el espacio repetiría ese botón en vez de dar la bolita.
-  $('#juego').addEventListener('click', (e) => { if (e.detail > 0) e.target.closest('button')?.blur(); });
   const enZona = (e) => { const r = $('#escena').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; return zonas.find((z) => x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h); };
+  let toque = null;
+  $('#escena').onpointerdown = (e) => { toque = [e.clientX, e.clientY]; };
   $('#escena').onclick = (e) => {
+    const dx = toque ? e.clientX - toque[0] : 0; toque = null;
     if (vista !== 'lab') return;
+    if (Math.abs(dx) > 30) return;
     const z = enZona(e); if (!z) return;
-    if (z.hueco) { p.comprar('caja'); pinta(); } else { mira(z.i); ponVista('iso'); }
+    if (z.hueco) { if (compra(sala === 'rata' ? 'caja' : 'cajaPaloma')) pinta(); else dice('Todavía no te llega para otra caja.', 'mal'); return; }
+    if (eligiendo) { const l = p.elegidas, j = l.indexOf(z.i); if (j < 0) l.push(z.i); else l.splice(j, 1); pinta(); return; }
+    mira(z.i); ponVista('caja');
+  };
+  $('#escena').onpointerup = (e) => {            // deslizar cambia de caja
+    if (vista === 'lab' || !toque || p.cajas.length < 2) return;
+    const dx = e.clientX - toque[0], dy = e.clientY - toque[1];
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) mira(p.mirando + (dx < 0 ? 1 : -1));
   };
   $('#escena').onpointermove = (e) => { $('#escena').style.cursor = vista === 'lab' && enZona(e) ? 'pointer' : 'default'; };
 
-  $('#vel').onclick = (e) => { vel = vel === 1 ? 5 : vel === 5 ? 20 : 1; e.target.textContent = `Velocidad ×${vel}`; };
-  $('#todo').onclick = () => { if (confirm('Se perderá la partida actual. ¿Ver el laboratorio completo?')) { p.todo(); mira(0); ponVista('lab'); p.guardar(); } };
-  $('#reiniciar').onclick = () => { if (confirm('¿Borrar la partida y empezar de cero?')) { p.nueva(); mira(0); ponVista('iso'); p.guardar(); } };
+  // ================= Botones principales =================
+  const bolita = () => {
+    const r = p.darBolita(); p.clic(); dice(r.txt, r.tipo === 'mal' ? 'mal' : 'bien'); suena(r.tipo === 'mal' ? 320 : r.tipo === 'fin' ? 1300 : 900, r.tipo !== 'mal');
+    avisos.push({ txt: r.tipo === 'mal' ? '…' : r.tipo === 'fin' ? '¡Aprendido!' : '¡Bien!', vida: 1, dx: 0 }); pinta();
+  };
+  // El botón grande hace siempre lo más urgente: montar la palanca, empezar a moldear o dar la bolita.
+  const urgente = () => {
+    if (!p.cajas[0].ap.palanca) return ['Montar la palanca, 5 $', () => { compra('palanca'); dice('Montada. La rata la mira y sigue a lo suyo.', 'bien'); }];
+    if (!p.stats.pasos && !p.caja.moldeo) return ['Premiar que se acerque', () => { p.caja.ponMoldeo('acercarse'); dice('Da la bolita cuando pise la zona marcada.', 'bien'); }];
+    return ['Dar bolita', bolita];
+  };
+  $('#bolita').onclick = () => { urgente()[1](); pinta(); };
+  $('#prensar').onclick = () => { p.prensar(); p.clic(); suena(200, false); pinta(); };
+  $('#arreglar').onclick = () => { p.desatascar(); p.clic(); pinta(); };
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space' || document.body.dataset.hoja !== 'juego' || vista === 'lab' || $('#ficha').open || e.target.closest?.('button, input, textarea, summary, select, a')) return;
+    e.preventDefault(); if (!e.repeat) $('#bolita').onclick();
+  });
+  // Tras un clic de ratón se suelta el foco: si no, el espacio repetiría ese botón en vez de dar la bolita.
+  $('#juego').addEventListener('click', (e) => { if (e.detail > 0) e.target.closest('button')?.blur(); });
+  const compra = (id) => { const si = p.comprar(id); p.clic(); if (si) suena(620, true); return si; };
 
+  // Acciones que no se deshacen: el primer toque pregunta y el segundo confirma.
+  const seguro = (b, pregunta, fn) => {
+    b.onclick = () => {
+      if (b.dataset.seguro) { delete b.dataset.seguro; clearTimeout(b.reloj); fn(); pinta(); return; }
+      const antes = b.textContent; b.dataset.seguro = 1; b.textContent = typeof pregunta === 'function' ? pregunta() : pregunta;
+      b.reloj = setTimeout(() => { delete b.dataset.seguro; b.textContent = antes; }, 3500);
+    };
+  };
+  seguro($('#baja'), () => '¿Seguro? Se pierde lo aprendido', () => { p.clic(); if (p.darDeBaja()) dice(p.diario[0], ''); });
+
+  // ================= Paneles =================
+  $$('.secciones button').forEach((b) => (b.onclick = () => { document.body.dataset.panel = b.dataset.panel; pinta(); }));
   // Las listas solo se reconstruyen si cambia su contenido; si no, se actualizan en sitio.
-  const lista = (el, items, crea, cambia) => {
-    const firma = items.map((i) => i.id).join();
-    if (el.dataset.firma !== firma) {
-      el.dataset.firma = firma; el.replaceChildren(...items.map((it) => { const b = document.createElement('button'); b.innerHTML = '<b></b><em></em><span></span>'; b.onclick = () => { crea(it); pinta(); }; return b; }));
-    }
+  const rehaz = (el, firma, crea) => { if (el.dataset.firma !== firma) { el.dataset.firma = firma; crea(); } };
+  const lista = (el, items, accion, cambia, vacio) => {
+    rehaz(el, items.map((i) => i.id).join() || '-', () => el.replaceChildren(...(items.length ? items.map((it) => { const b = document.createElement('button'); b.innerHTML = '<b></b><em></em><span></span>'; b.onclick = () => { accion(it.id); pinta(); }; return b; }) : [Object.assign(document.createElement('p'), { className: 'pie', textContent: vacio })])));
     items.forEach((it, i) => { const b = el.children[i], [tit, pre, txt, ok] = cambia(it); escribe(b.children[0], tit); escribe(b.children[1], pre); escribe(b.children[2], txt); b.disabled = !ok; });
   };
-  const pinta = () => {
-    const k = p.cajas[p.mirando];
+  const botones = (el, items, accion) => {       // items: [id, texto, pulsado, apagado, ayuda]
+    rehaz(el, items.map((i) => i[0]).join(), () => el.replaceChildren(...items.map(([id]) => { const b = document.createElement('button'); b.onclick = () => { accion(id); p.clic(); pinta(); }; return b; })));
+    items.forEach(([, txt, si, no, ayuda], i) => { const b = el.children[i]; escribe(b, txt); marca(b, si); b.disabled = !!no; b.title = ayuda || ''; });
+  };
+
+  const pinta = J.pinta = () => {
+    const k = p.caja, lab = vista === 'lab', ave = k.especie === 'paloma', hayPalomas = p.de('paloma').length > 0 || p.desc.palomar;
     escribe($('#rDatos'), num(p.datos)); escribe($('#rDinero'), num(p.dinero)); escribe($('#rBolitas'), num(p.bolitas));
-    escribe($('#rRitmo'), `${ritmo.toLocaleString('es-ES', { maximumFractionDigits: 1 })} por segundo`);
-    escribe($('#rPrensa'), p.ap.prensa ? `+${(p.ap.prensa * 0.4).toLocaleString('es-ES', { maximumFractionDigits: 1 })} por segundo` : 'a mano');
-    $('#cBolitas').classList.toggle('poco', p.bolitas < 8);
-    const o = p.objetivo(); escribe($('#objetivo'), o.txt);
-    $('#avance').hidden = o.b === undefined; if (o.b) { $('#avance').max = o.b; $('#avance').value = o.a; }
+    escribe($('#rRitmo'), `${num(p.ritmo, 1)} por segundo`);
+    escribe($('#rPrensa'), p.ap.prensa ? `+${num(p.ap.prensa * 0.5, 1)} por segundo` : 'a mano'); $('#cBolitas').classList.toggle('poco', p.bolitas < 8);
+    const o = p.objetivo(); escribe($('#objetivo'), o.txt); $('#avance').hidden = o.b === undefined; if (o.b) { $('#avance').max = o.b; $('#avance').value = o.a; }
 
-    escribe($('#cual'), `${k.nombre} (${p.mirando + 1} de ${p.cajas.length})`);
-    $('#antes').disabled = $('#despues').disabled = p.cajas.length < 2;
-    $('#arreglar').hidden = !k.atasco;
+    // Barra de la vista
+    $('#aLab').hidden = p.cajas.length < 2 && !p.desc.registro;
+    escribe($('#cual'), p.cajas.length > 1 ? `${k.animal.nombre} · ${p.mirando + 1} de ${p.cajas.length}` : k.animal.nombre);
+    $('#antes').hidden = $('#despues').hidden = p.cajas.length < 2; $('#paginas').hidden = lab;
+    $('#salas').hidden = !lab || !hayPalomas; $$('#salas button').forEach((b) => marca(b, b.dataset.sala === sala));
+    $('.barra').hidden = $('#aLab').hidden && p.cajas.length < 2;
+    $('#elegir').hidden = !lab || !p.ap.taller; escribe($('#elegir'), eligiendo ? `Listo (${p.elegidas.length})` : 'Elegir varias'); marca($('#elegir'), eligiendo);
+    $('#bolita').hidden = lab; $('#arreglar').hidden = lab || !k.atasco; $('#prensar').hidden = !p.stats.manuales;
+    const [txt] = urgente(); escribe($('#bolita'), txt); $('#bolita').classList.toggle('ahora', !p.desc.moldeamiento && (txt !== 'Dar bolita' || k.ahora));
 
-    lista($('#publicar'), [...p.pendientes(), { id: '_informe' }], (d) => (d.id === '_informe' ? p.publicarInforme() : p.publicar(d.id)), (d) => {
-      if (d.id === '_informe') { const i = p.informe(); return ['Informe rutinario', `+${num(i.dinero)} $`, `Cuesta ${num(i.datos)} datos. Se puede repetir.`, p.datos >= i.datos]; }
-      const [a, b] = d.juego.meta(p);
-      return [d.nombre, `+${d.juego.premio} $`, a < b ? `${d.juego.pista} (${num(Math.min(a, b))} de ${b})` : `Cuesta ${d.juego.datos} datos.`, p.lista(d)];
+    // Rótulos sobre el dibujo
+    const m = k.moldeo, T = m && J.TAREAS[m.id], ps = $('#paso'); ps.hidden = lab || !m;
+    if (m) escribe(ps, T.imposible ? `Premia ${J.texto(T.pasos[0].txt, k.especie)}` : `Paso ${m.paso + 1} de ${T.pasos.length}: ${J.texto(T.pasos[m.paso].txt, k.especie)}  ${'●'.repeat(m.van)}${'○'.repeat(J.ACIERTOS - m.van)}`);
+    $('#hace').hidden = lab; escribe($('#hace'), `${k.animal.nombre} ${k.estado}`);
+
+    // Caja: moldear
+    botones($('#tareas'), p.tareas(k).map((id) => [id, J.TAREAS[id].nombre[k.especie] + (k.sabe[id] ? ' ✓' : ''), m?.id === id]), (id) => k.ponMoldeo(id));
+    escribe($('#pieMoldeo'), !k.ap.palanca ? 'Primero hace falta una palanca.' : m ? (T.imposible ? 'Fíjate en si de verdad lo hace más.' : 'Da la bolita justo cuando lo haga. Con tres aciertos, el paso siguiente.')
+      : k.sabe.acercarse || k.fuerza > 0.4 ? 'Elige algo para enseñárselo a mano.' : k.ap.comedero ? 'No sabe usar la palanca. Sola tardará unos minutos; moldeada, menos de uno.' : 'Elige qué quieres que aprenda.');
+
+    // Caja: programa
+    const progs = p.programas(k); $('#bPrograma').hidden = !k.ap.comedero || progs.length < 2;
+    botones($('#programas'), progs.map((id) => { const g = J.PROGRAMAS[id]; return [id, g.nombre, k.programa === id, !k.puede(id), k.puede(id) ? '' : `Necesita: ${J.aparato(g.pide).nombre.toLowerCase()}`]; }), (id) => p.ponPrograma(id));
+    botones($('#modos'), [k.ap.luz && ['luzModo', 'Solo con luz', k.luzModo], k.ap.golpeador && ['golpeModo', 'Golpe al apretar', k.golpeModo], k.ap.altavoz && k.ap.rejilla && ['tonoModo', 'Tono y descarga', k.tonoModo]].filter(Boolean), (id) => p.ponModo(id, !k[id]));
+    const pc = (v) => Math.round(v * 100) + ' %', d = k.dos;
+    escribe($('#pieProg'), J.PROGRAMAS[k.programa].largo + (k.luzModo ? ` Con la luz apagada no cuenta. Ya la distingue al ${pc(k.discr)}.` : '') + (k.golpeModo ? ' Cada respuesta le da un golpe en las patas.' : '') + (k.tonoModo ? ` El tono la frena al ${pc(k.supresion)}.` : '')
+      + (k.programa === 'RP' ? ` Ahora pide ${k.razonP}.` : '') + (k.programa === 'CONC' && d[0] + d[1] > 20 ? ` El izquierdo se lleva el ${pc(d[0] / (d[0] + d[1]))} de los picotazos y da el ${pc(d[2] / (d[2] + d[3]))} de la comida.` : ''));
+
+    // Caja: el animal
+    escribe($('#rNombre'), k.animal.nombre); escribe($('#rRasgo'), `${k.rasgo.nombre}. ${k.rasgo.txt}`);
+    escribe($('#rAprende'), J.cuantoAprende(J.aprende(k.animal, p)).replace('Aprende ', '')); escribe($('#rSoltura0'), ave ? 'Soltura con el disco' : 'Soltura con la palanca'); $('#rSoltura').value = k.fuerza * 100;
+    const bj = $('#baja'); bj.hidden = p.cajas.length < 2; if (!bj.dataset.seguro) escribe(bj, `Cambiar por otra, ${num(p.precioBaja)} $`); bj.disabled = p.dinero < p.precioBaja;
+
+    // Para cuántas cajas
+    const dest = p.destinos(), iguales = p.de(k.especie).length;
+    $$('.alcance').forEach((el) => { el.hidden = !p.ap.taller || p.cajas.length < 2; if (!el.hidden) botones(el, [['esta', 'Esta caja', p.alcance === 'esta'], ['elegidas', `Elegidas (${p.elegidas.length})`, p.alcance === 'elegidas'], ['todas', `Todas (${iguales})`, p.alcance === 'todas']], (id) => { p.alcance = id; if (id === 'elegidas' && !p.elegidas.length) { sala = k.especie; ponVista('lab'); eligiendo = true; dice('Toca las cajas que quieras en el laboratorio.', ''); } }); });
+
+    // Publicar y tienda
+    const pend = p.pendientes(), listas = pend.filter((x) => p.lista(x)).length;
+    lista($('#publicar'), [...pend, ...(p.desc.efecto ? [{ id: '_informe' }] : [])], (id) => { p.clic(); if (id === '_informe') { p.publicarInforme(); suena(620, true); } else p.publicar(id); }, (x) => {
+      if (x.id === '_informe') { const i = p.informe(); return ['Informe rutinario', `+${num(i.dinero)} $`, `Cuesta ${num(i.datos)} datos. Se puede repetir.`, p.datos >= i.datos]; }
+      const [a, b] = x.juego.meta(p); return [x.nombre, x.juego.premio ? `+${num(x.juego.premio)} $` : '', a < b ? `${x.juego.pista} (${num(Math.min(a, b))} de ${num(b)})` : `Cuesta ${num(x.juego.datos)} datos.`, p.lista(x)];
     });
-    const venta = p.enVenta();
-    lista($('#tienda'), venta, (a) => p.comprar(a.id), (a) => {
-      const n = p.ap[a.id] || 0;
-      return [a.nombre + (a.juego.max > 1 && n ? ` (tienes ${n})` : ''), `${num(p.precio(a))} $`, a.juego.efecto, p.dinero >= p.precio(a)];
-    });
-    if (!venta.length) $('#tienda').textContent = 'Nada nuevo por ahora. Publica para que aparezcan más.', delete $('#tienda').dataset.firma;
+    const venta = p.enVenta(), deCaja = venta.filter((v) => v.a.para === 'caja'), deLab = venta.filter((v) => v.a.para === 'lab');
+    escribe($('#tCaja'), dest.length > 1 ? `Para ${dest.length} cajas` : `Para la caja de ${k.animal.nombre}`);
+    const fila = (v) => [v.a.nombre + (v.n > 1 ? ` × ${v.n}` : v.tengo && v.a.juego.max > 1 ? ` (tienes ${v.tengo})` : ''), `${num(v.precio)} $`, v.a.juego.efecto, p.dinero >= v.precio];
+    lista($('#tiendaCaja'), deCaja, compra, fila, 'Esta caja lo tiene todo, por ahora.'); lista($('#tiendaLab'), deLab, compra, fila, 'Publica para que aparezcan cosas.');
+    const globo = (el, n) => { el.hidden = !n; escribe(el, String(n)); };
+    globo($('#gPublicar'), listas); globo($('#gTienda'), venta.filter((v) => p.dinero >= v.precio).length);
+    $$('.secciones button').forEach((b) => marca(b, b.dataset.panel === document.body.dataset.panel));
 
-    const d = $('#diario'), f = p.diario.join('|');
-    if (d.dataset.firma !== f) { d.dataset.firma = f; d.replaceChildren(...p.diario.map((x) => Object.assign(document.createElement('li'), { textContent: x }))); }
-
-    // Programas descubiertos para la caja que miras.
-    const ids = Object.keys(J.PROGRAMAS).filter((id) => p.desc[J.PROGRAMAS[id].desc]), z = $('#programas');
-    z.hidden = ids.length < 2 || !p.ap.comedero;
-    const firma = ids.join() + !!p.ap.luz;
-    if (z.dataset.firma !== firma) {
-      z.dataset.firma = firma; z.innerHTML = ids.map((id) => `<button data-p="${id}">${J.PROGRAMAS[id].nombre}</button>`).join('') + (p.ap.luz ? '<label><input type="checkbox" id="luzModo"> Solo con luz</label>' : '') + '<p class="pie"></p>';
-      z.querySelectorAll('button').forEach((b) => (b.onclick = () => { p.cajas[p.mirando].ponPrograma(b.dataset.p); pinta(); }));
-      if (p.ap.luz) $('#luzModo').onchange = (e) => { p.cajas[p.mirando].luzModo = e.target.checked; pinta(); };
-    }
-    z.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.p === k.programa));
-    if (p.ap.luz) $('#luzModo').checked = k.luzModo;
-    escribe(z.querySelector('.pie'), J.PROGRAMAS[k.programa].largo + (k.luzModo ? `, y solo con la luz encendida. Discrimina al ${Math.round(k.discr * 100)} %.` : '.'));
+    // Notas
+    rehaz($('#diario'), p.diario.join('|'), () => $('#diario').replaceChildren(...p.diario.map((x) => Object.assign(document.createElement('li'), { textContent: x }))));
+    const hechas = J.INVESTIGACIONES.filter((x) => p.desc[x.id]); $('#dPublicadas').hidden = !hechas.length;
+    rehaz($('#publicadas'), hechas.map((x) => x.id).join(), () => $('#publicadas').replaceChildren(...hechas.map((x) => { const b = Object.assign(document.createElement('button'), { textContent: x.nombre }); b.onclick = () => ficha(x); return b; })));
   };
 
-  const dibujaJuego = () => {
-    const cv = $('#escena');
-    if (vista === 'lab') {
-      const c = J.APARATOS.find((a) => a.id === 'caja'), hueco = p.enVenta().includes(c) ? `+ Caja nueva, ${num(p.precio(c))} $` : null;
-      zonas = J.escenaLab(cv, est, p.cajas, p.ap, t, { hueco, marca: p.mirando });
-      return;
-    }
-    J.escenaCaja(cv, est, p.cajas[p.mirando], p.ap, t, vista === 'ambas' ? [J.VISTAS.iso, J.VISTAS.cenital] : [J.VISTAS[vista]], avisos);
-    const r = $('#registro');
-    J.enLienzo(r, J.estilos[0], 40, (c, w, h) => { J.registro(c, p.cajas[p.mirando], 0, 0, w, h); });
-  };
+  // ================= Ficha larga y final =================
+  const cuerpo = $('#fCuerpo'), dlg = $('#ficha');
+  const abre = (html) => { cuerpo.innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; cuerpo.querySelector('.gordo').onclick = () => dlg.close(); };
+  dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); };
+  const ficha = (d, nueva) => abre(`<p class="ano">${d.ano} · ${d.quien}</p><h2 id="fTitulo">${d.nombre}</h2><p class="frase">${d.juego.frase}</p>
+    <h3>Lo que pasó de verdad</h3><p>${d.hallazgo}</p>${d.juego.abre ? `<h3>Lo que cambia aquí</h3><p>${d.juego.abre}</p>` : ''}
+    <h3>Fuentes</h3><ul class="fuentes">${J.enlaces(d.fuentes)}</ul><p class="sello ${d.fiable}">${J.FIABLE[d.fiable]}</p><p><button class="gordo">${nueva ? 'Seguir' : 'Cerrar'}</button></p>`);
+  p.oye = (que, d) => { suena(1040, true); if (d.id === 'espejo') final(d); else if (aj.ficha) ficha(d, true); else dice(d.juego.frase, 'bien'); };
 
-  // ================= Investigaciones =================
-  const pintaFichas = (f) => {
-    $('#fichas').innerHTML = J.ETAPAS.map((e) => {
-      const l = J.INVESTIGACIONES.filter((i) => i.etapa === e.id && (f === 'todo' || (f === 'si') === !!i.juego));
-      return l.length ? `<section class="etapa"><h3>${e.nombre}</h3><p>${e.texto}</p>${l.map((i) => `<article class="ficha"><div class="ano">${i.ano}</div><div>
-        <h4>${i.nombre}</h4><p class="quien">${i.quien}. ${i.animal}.</p><p>${i.hallazgo}</p><p class="idea"><b>${i.juego ? 'Cómo se juega.' : 'Idea.'}</b> ${i.idea}</p>
-        <div class="sellos">${i.juego ? '<span class="sello si">En el juego</span>' : ''}<span class="sello ${i.fiable}">${J.FIABLE[i.fiable]}</span></div></div></article>`).join('')}</section>` : '';
-    }).join('');
-  };
-  $$('#filtros button').forEach((b) => (b.onclick = () => { $$('#filtros button').forEach((x) => x.setAttribute('aria-pressed', x === b)); pintaFichas(b.dataset.f); }));
-  pintaFichas('todo');
-
-  // ================= Aparatos =================
-  $('#listaAparatos').innerHTML = [['Ya en el juego', (a) => a.juego], ['Ideas para más adelante', (a) => !a.juego]].map(([n, fn]) =>
-    `<section class="etapa"><h3>${n}</h3>${J.APARATOS.filter(fn).map((a) => `<article class="ficha"><div class="ano">${a.epoca}</div><div><h4>${a.nombre}</h4><p>${a.real}</p><p class="idea"><b>${a.juego ? 'Efecto.' : 'Idea.'}</b> ${a.juego ? a.juego.efecto : a.idea}</p></div></article>`).join('')}</section>`).join('');
-
-  // Caja de muestra con todo puesto: no gasta ni guarda nada.
-  const TODO = { palanca: 1, comedero: 1, luz: 1, altavoz: 1, pulsador: 1, rueda: 1, bebedero: 1 };
-  const falso = { ap: TODO, gastaBolita: () => true, respuesta() {}, corre() {} };
-  const demo = [0, 1, 2, 3].map((i) => { const k = new J.CajaSkinner(i, 0.5); k.ponPrograma(['IV', 'RV', 'RFC', 'IF'][i]); k.luzModo = i === 0; return k; });
-
-  const lamina = () => {
-    const cv = $('#lamina'), w = cv.clientWidth, h = cv.clientHeight, chico = w < 620;
-    J.enLienzo(cv, est, h / 6, (c, W, H, q) => {
-      est.fondo(c, W, H, 'caja');
-      const m = (chico ? 0.04 : 0.17) * W, g = new J.Camara(c, est, J.VISTAS.iso).encuadra(J.volumen(TODO), m, H * 0.07, W - 2 * m, H * 0.86);
-      J.dibujaCaja(g, demo[0], TODO, t);
-      if (chico) return null;
-      const ps = [['Comedero', [-0.75, 1.95, 4.1], 0], ['Altavoz', [0.12, 1.95, 2.5], 0], ['Luz', [0.2, 3.05, 2.45], 0], ['Palanca', [0.6, 3.1, 1], 0],
-        ['Bebedero', [2.55, 0.3, 2.3], 1], ['Rueda', [5.3, 1.1, 2.3], 1], ['Pulsador', [0.15, 0.9, 0.9], 1], ['Suelo de varillas', [5.4, 3.2, 0], 1]].map(([n, v, l]) => [n, g.P(...v).map((x) => x * q), l]);
-      return (d) => {
-        d.font = `600 ${J.limita(w * 0.018, 13, 17)}px ${J.LETRA}`; d.fillStyle = d.strokeStyle = est.pal.texto; d.lineWidth = 1.4; d.textBaseline = 'middle';
-        for (const l of [0, 1]) ps.filter((x) => x[2] === l).sort((a, b) => a[1][1] - b[1][1]).forEach(([n, [x, y]], i) => {
-          const X = l ? w * 0.83 : w * 0.17, Y = h * (0.2 + i * 0.2);
-          d.textAlign = l ? 'left' : 'right'; d.fillText(n, X + (l ? 8 : -8), Y);
-          d.beginPath(); d.moveTo(X, Y); d.lineTo(x, y); d.stroke(); d.beginPath(); d.arc(x, y, 3, 0, J.TAU); d.fill();
-        });
-      };
+  const final = (d) => {
+    p.fin = true; const n = p.clics.reduce((a, b) => a + (b || 0), 0), premios = Object.keys(p.desc).length + p.informes, h = Math.floor(p.t / 3600), min = Math.round((p.t % 3600) / 60);
+    abre(`<p class="ano">Sujeto: tú</p><h2 id="fTitulo">${d.nombre}</h2><p>${d.hallazgo}</p>
+      <h3>Tu registro acumulativo</h3><canvas id="tuCurva" role="img" aria-label="Curva con todas tus pulsaciones"></canvas><p class="pie">${h ? `${h} h ` : ''}${min} min de sesión. Cada escalón son tus pulsaciones en medio minuto.</p>
+      <p>Has pulsado <b>${num(n)}</b> veces. Has dado <b>${num(p.stats.manuales)}</b> bolitas a mano y has prensado <b>${num(p.stats.prensadas)}</b>. A cambio, este juego te ha premiado <b>${num(premios)}</b> veces: una por cada ${num(n / Math.max(1, premios), 1)} pulsaciones, de media.</p>
+      <p class="frase">De media. Nunca has sabido cuál iba a ser. Eso tiene nombre, y es el de este juego: razón variable.</p>
+      <h3>Fuente</h3><ul class="fuentes">${J.enlaces(d.fuentes)}</ul><p>Aquí termina esta versión. El laboratorio sigue abierto.</p><p><button class="gordo">Una bolita más</button></p>`);
+    const cv = $('#tuCurva'); J.enLienzo(cv, (c, w, H) => {
+      c.fillStyle = '#1b1713'; c.fillRect(0, 0, w, H); const l = p.clics.length || 1, tope = Math.max(20, n / 4); let s = 0;
+      c.strokeStyle = '#efe5cf'; c.lineWidth = 2; c.lineJoin = 'round'; c.beginPath(); c.moveTo(4, H - 5);
+      for (let i = 0; i < l; i++) { const x = 4 + ((i + 1) / l) * (w - 12), a = Math.floor(s / tope); s += p.clics[i] || 0; const y = H - 5 - ((s % tope) / tope) * (H - 12); if (Math.floor(s / tope) !== a) { c.lineTo(x, 6); c.lineTo(x, H - 5); } c.lineTo(x, y); }
+      c.stroke();
     });
   };
+  J.final = () => final(J.inv('espejo'));
 
-  // ================= Estilos =================
-  let libre = est; const giro = $('#giro'), alto = $('#alto');
-  const ajusta = () => { $('#oGiro').textContent = giro.value + '°'; $('#oAlto').textContent = alto.value + '°'; $$('#fijas button').forEach((b) => { const v = J.VISTAS[b.dataset.v]; b.setAttribute('aria-pressed', v.giro === +giro.value && v.alto === +alto.value); }); };
-  giro.oninput = alto.oninput = ajusta;
-  $$('#fijas button').forEach((b) => (b.onclick = () => { const v = J.VISTAS[b.dataset.v]; giro.value = v.giro; alto.value = v.alto; ajusta(); }));
-  ajusta();
-  $('#chips').innerHTML = J.estilos.map((e) => `<button data-e="${e.id}">${e.nombre}</button>`).join('');
-  const eligeLibre = (e) => { libre = e; $$('#chips button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.e === e.id)); };
-  $$('#chips button').forEach((b) => (b.onclick = () => eligeLibre(estilo(b.dataset.e)))); eligeLibre(est);
-
-  $('#muestras').innerHTML = J.estilos.map((e, i) => `<article class="muestra" data-e="${e.id}"><header><div><h3>${i + 1}. ${e.nombre}</h3><p>${e.resumen}</p></div><button data-usar="${e.id}"></button></header>
-    <div class="tres"><canvas data-m="lab" role="img" aria-label="${e.nombre}, laboratorio de perfil"></canvas><canvas data-m="iso" role="img" aria-label="${e.nombre}, isométrica"></canvas><canvas data-m="cenital" role="img" aria-label="${e.nombre}, cenital"></canvas></div>
-    <dl><div><dt>Lo que cuesta</dt><dd>${e.coste}</dd></div><div><dt>A favor</dt><dd>${e.bueno}</dd></div><div><dt>En contra</dt><dd>${e.malo}</dd></div></dl></article>`).join('');
-  const usa = (e) => { est = e; pon('skinner-estilo', e.id); $$('[data-usar]').forEach((b) => { const si = b.dataset.usar === e.id; b.textContent = si ? 'En uso en el juego' : 'Usar en el juego'; b.setAttribute('aria-pressed', si); }); };
-  $$('[data-usar]').forEach((b) => (b.onclick = () => { usa(estilo(b.dataset.usar)); eligeLibre(est); })); usa(est);
-  const visibles = new Set(), ojo = new IntersectionObserver((l) => l.forEach((x) => (x.isIntersecting ? visibles.add(x.target) : visibles.delete(x.target))));
-  $$('.muestra').forEach((m) => ojo.observe(m));
-  const dibujaEstilos = () => {
-    J.escenaCaja($('#libre'), libre, demo[0], TODO, t, [{ giro: +giro.value, alto: +alto.value }]);
-    for (const m of visibles) for (const cv of m.querySelectorAll('canvas')) {
-      const e = estilo(m.dataset.e);
-      if (cv.dataset.m === 'lab') J.escenaLab(cv, e, demo, TODO, t, { rotulos: false });
-      else J.escenaCaja(cv, e, demo[0], TODO, t, [J.VISTAS[cv.dataset.m]]);
-    }
-  };
-
-  // ================= Rumbo y dudas =================
-  $('#textosRumbo').innerHTML = J.RUMBO.map((b) => `<section class="bloque"><h3>${b.t}</h3>${b.h}</section>`).join('');
-  const resp = lee('skinner-dudas', {});
-  $('#listaDudas').innerHTML = J.DUDAS.map((d, i) => `<fieldset class="duda" data-d="${d.id}"><legend>${i + 1}. ${d.p}</legend><p>${d.por}</p>
-    ${d.ops.map(([n, x], j) => `<label class="opcion"><input type="radio" name="d-${d.id}" value="${j}"><div><b>${n}</b>${j === d.rec ? '<small>Lo que yo haría</small>' : ''}<span>${x}</span></div></label>`).join('')}
-    <textarea rows="1" placeholder="Notas" aria-label="Notas sobre: ${d.p}"></textarea></fieldset>`).join('');
-  const cuenta = () => { const n = J.DUDAS.filter((d) => resp[d.id]?.op !== undefined).length; $('#cuentaDudas').textContent = `${n}/${J.DUDAS.length}`; };
-  $$('.duda').forEach((f) => {
-    const r = (resp[f.dataset.d] ||= {}), n = f.querySelector('textarea');
-    if (r.op !== undefined && f.querySelector(`[value="${r.op}"]`)) f.querySelector(`[value="${r.op}"]`).checked = true;
-    n.value = r.nota || '';
-    f.onchange = f.oninput = () => { const s = f.querySelector('input:checked'); if (s) r.op = +s.value; r.nota = n.value; pon('skinner-dudas', resp); cuenta(); };
-  });
-  cuenta();
-  $('#copiar').onclick = async () => {
-    const txt = J.DUDAS.map((d, i) => { const r = resp[d.id]; return `${i + 1}. ${d.p}\n   ${r.op === undefined ? '(sin contestar)' : d.ops[r.op][0]}${r.nota ? `\n   Nota: ${r.nota}` : ''}`; }).join('\n');
-    try { await navigator.clipboard.writeText(txt); $('#ecoCopia').textContent = 'Copiado. Pégalo en el chat.'; } catch { prompt('Copia el texto:', txt); }
-  };
+  // ================= Ajustes y atajos =================
+  const ponEstilo = (id) => { aj.estilo = id; guardaAj(); $('#escena').firma = null; };
+  $('#estilos').innerHTML = J.estilos.map((e) => `<button data-e="${e.id}">${e.nombre}</button>`).join('');
+  const marcaEst = () => $$('#estilos button').forEach((b) => marca(b, b.dataset.e === aj.estilo));
+  $$('#estilos button').forEach((b) => (b.onclick = () => { ponEstilo(b.dataset.e); marcaEst(); })); marcaEst();
+  for (const [id, x] of [['#oSonido', 'sonido'], ['#oFicha', 'ficha']]) { $(id).checked = aj[x]; $(id).onchange = (e) => { aj[x] = e.target.checked; guardaAj(); }; }
+  $('#vel').onclick = (e) => { vel = vel === 1 ? 5 : vel === 5 ? 20 : 1; e.target.textContent = `Velocidad ×${vel}`; };
+  const limpia = (v) => { avisos = []; sala = 'rata'; eligiendo = false; dice(''); ponVista(v); p.guardar(); };
+  $$('[data-salta]').forEach((b) => seguro(b, '¿Borrar y saltar?', () => { p.salta(b.dataset.salta); limpia('lab'); }));
+  seguro($('#reiniciar'), '¿Borrar todo?', () => { p.nueva(); document.body.dataset.panel = 'pCaja'; limpia('caja'); });
 
   // ================= Bucle =================
-  let antes = performance.now(), reloj = 0, guarda = 0, suma = 0, base = p.ganados, ultimo = 0, proximo = 0;
+  const dibuja = () => {
+    const cv = $('#escena'), est = J.estilo();
+    if (vista === 'lab') {
+      const id = sala === 'rata' ? 'caja' : 'cajaPaloma', v = p.enVenta().find((x) => x.id === id);
+      zonas = J.escenaLab(cv, est, p.de(sala), t, { hueco: v ? `Caja nueva\n${num(v.precio)} $` : null, marca: p.mirando, elegidas: eligiendo || p.alcance === 'elegidas' ? p.elegidas : null, brilla: p.interes?.i ?? -1 });
+      return;
+    }
+    J.escenaCaja(cv, est, p.caja, t, { avisos });
+    J.enLienzo($('#registro'), (c, w, h) => J.registro(c, p.caja, 0, 0, w, h, { ventana: w < 420 ? 50 : 75 }));
+  };
+  let antes = performance.now(), reloj = 0, guarda = 0, suma = 0, base = p.ganados, proximo = 0;
   const cuadro = (ahora) => {
     requestAnimationFrame(cuadro);
     const dt = Math.min(0.1, (ahora - antes) / 1000); antes = ahora; t += dt;
-    for (let r = dt * vel; r > 1e-6; r -= 1 / 60) p.paso(Math.min(r, 1 / 60));   // el laboratorio sigue en otras pestañas
-    for (const n of p.nuevos) if (avisos.length < 6) avisos.push({ txt: '+' + n.toLocaleString('es-ES', { maximumFractionDigits: 1 }), vida: 1, dx: ((p.stats.respuestas % 3) - 1) });
-    p.nuevos = []; avisos.forEach((a) => (a.vida -= dt * 1.3)); avisos = avisos.filter((a) => a.vida > 0);
-    suma += dt; if (suma > 3) { ritmo = Math.max(0, p.ganados - base) / suma; base = p.ganados; suma = 0; }
-    if (hoja === 'juego') {
-      // Si un estilo pesa mucho (cómic o cuaderno con 24 cajas), se dibuja menos veces por segundo.
-      if (ahora >= proximo) { const a = performance.now(); dibujaJuego(); const coste = performance.now() - a; proximo = coste > 12 ? ahora + Math.min(160, coste * 2.5) : 0; }
-      if ((reloj += dt) > 0.2) { reloj = 0; pinta(); } }
-    else if (hoja === 'estilos' || hoja === 'aparatos') {
-      demo.forEach((k) => k.paso(dt, falso));
-      if (ahora - ultimo > 32) { ultimo = ahora; hoja === 'estilos' ? dibujaEstilos() : lamina(); }
-    }
+    for (let r = dt * vel; r > 1e-6; r -= 1 / 60) p.paso(Math.min(r, 1 / 60));      // el laboratorio sigue en otras pestañas
+    p.nuevos.forEach((a, i) => { if (avisos.length < 6) avisos.push({ txt: a.txt, vida: 1, dx: ((p.stats.respuestas + i) % 3) - 1 }); });
+    p.nuevos.length = 0; avisos.forEach((a) => (a.vida -= dt * 1.2)); avisos = avisos.filter((a) => a.vida > 0);
+    if ((suma += dt) > 2) { const v = Math.max(0, p.ganados - base) / suma / vel; p.ritmo = p.ritmo ? J.mezcla(p.ritmo, v, 0.35) : v; base = p.ganados; suma = 0; }
+    if (document.body.dataset.hoja === 'juego') {
+      // Si el dispositivo va justo, se dibuja menos veces por segundo en vez de ir a tirones.
+      if (ahora >= proximo) { const a = performance.now(); dibuja(); const c = performance.now() - a; proximo = c > 11 ? ahora + Math.min(120, c * 2) : 0; }
+      if ((reloj += dt) > 0.15) { reloj = 0; pinta(); }
+    } else J.dibujaPestana?.(document.body.dataset.hoja, dt, t);
     if ((guarda += dt) > 5) { guarda = 0; p.guardar(); }
   };
+  // Al ocultar la página (o apagar la pantalla del móvil) se guarda; al volver, se suma lo anotado.
+  let oculta = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { oculta = Date.now(); p.guardar(); return; }
+    antes = performance.now(); const n = oculta ? p.ausencia((Date.now() - oculta) / 1000) : 0; base = p.ganados; oculta = 0; if (n) dice(p.diario[0], 'bien');
+  });
   window.addEventListener('pagehide', () => p.guardar());
-  ponVista('iso'); pinta(); abre(location.hash.slice(1) || 'juego'); requestAnimationFrame(cuadro);
+  if (ausente) { base = p.ganados; dice(p.diario[0], 'bien'); }
+  ponVista('caja'); requestAnimationFrame(cuadro);
 }

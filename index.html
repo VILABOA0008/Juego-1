@@ -2,19 +2,23 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Razón variable · borrador</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#22483d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Razón variable">
+<meta name="description" content="Alfa de un juego incremental sobre un laboratorio de conducta: ratas, palancas y descubrimientos reales.">
+<title>Razón variable · alfa</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1713'/><path d='M4 27h5v-5h4v-6h5v-6h5V5h5' fill='none' stroke='%23efe5cf' stroke-width='2.6'/></svg>">
 <link rel="stylesheet" href="css/estilo.css">
 </head>
-<body>
+<body data-hoja="juego" data-panel="pCaja">
 <header class="cabecera">
-  <h1>Razón variable <small>borrador, nombre provisional</small></h1>
+  <h1>Razón variable <small>alfa, nombre provisional</small></h1>
   <nav class="pestanas" role="tablist" aria-label="Secciones">
     <button role="tab" data-ir="juego">Juego</button>
     <button role="tab" data-ir="investigaciones">Investigaciones</button>
     <button role="tab" data-ir="aparatos">Aparatos</button>
-    <button role="tab" data-ir="estilos">Estilos visuales</button>
     <button role="tab" data-ir="rumbo">Rumbo</button>
     <button role="tab" data-ir="dudas">Dudas <span id="cuentaDudas" class="cuenta"></span></button>
   </nav>
@@ -23,115 +27,147 @@
 <main>
 <!-- ======================= JUEGO ======================= -->
 <section id="juego" class="hoja ancha" role="tabpanel">
-  <div class="recursos" id="recursos">
+  <div class="tira">
     <div><span>Datos</span><b id="rDatos"></b><i id="rRitmo"></i></div>
     <div><span>Dinero</span><b id="rDinero"></b><i>dólares</i></div>
     <div id="cBolitas"><span>Bolitas</span><b id="rBolitas"></b><i id="rPrensa"></i></div>
-    <p class="objetivo"><span>Ahora</span><b id="objetivo"></b><progress id="avance" max="1" value="0"></progress></p>
+    <p class="objetivo"><b id="objetivo"></b><progress id="avance" max="1" value="0"></progress></p>
   </div>
   <div class="mesa">
-    <div class="izq">
+    <div class="vista">
       <div class="barra">
-        <div class="grupo" id="vistas" role="group" aria-label="Vista">
-          <button data-vista="lab">Laboratorio</button>
-          <button data-vista="iso">Caja isométrica</button>
-          <button data-vista="cenital">Caja cenital</button>
-          <button data-vista="ambas">Las dos</button>
-        </div>
+        <button id="aLab" hidden>Laboratorio</button>
         <div class="grupo" id="paginas"><button id="antes" aria-label="Caja anterior">‹</button><span id="cual"></span><button id="despues" aria-label="Caja siguiente">›</button></div>
+        <div class="grupo" id="salas" role="group" aria-label="Sala" hidden><button data-sala="rata">Ratas</button><button data-sala="paloma">Palomas</button></div>
+        <button id="elegir" hidden>Elegir varias</button>
       </div>
-      <canvas id="escena" role="img" aria-label="Escena del laboratorio"></canvas>
-      <div id="deCaja">
-        <div class="mando">
-          <button id="bolita" class="gordo">Dar bolita <kbd>espacio</kbd></button>
-          <button id="prensar">Fabricar bolitas <small>+6</small></button>
-          <button id="arreglar" class="aviso" hidden>Desatascar comedero</button>
-          <p id="eco" aria-live="polite"></p>
-        </div>
-        <div class="programas" id="programas" hidden></div>
-        <canvas id="registro" role="img" aria-label="Registro acumulativo de la caja"></canvas>
-        <p class="pie">Cada escalón es una respuesta. Las marcas naranjas, bolitas. Cuanto más empinada, más rápido trabaja.</p>
+      <div class="lienzo">
+        <canvas id="escena" role="img" aria-label="La caja por dentro"></canvas>
+        <p id="paso" class="rotulo" hidden></p>
+        <p id="hace" class="rotulo abajo"></p>
+      </div>
+      <div class="dock">
+        <p id="eco" aria-live="polite"></p>
+        <button id="bolita" class="gordo">Dar bolita</button>
+        <button id="prensar">Fabricar <small>+6 bolitas</small></button>
+        <button id="arreglar" class="aviso" hidden>Desatascar</button>
       </div>
     </div>
+
+    <nav class="secciones" aria-label="Paneles">
+      <button data-panel="pCaja">Caja</button>
+      <button data-panel="pPublicar">Publicar<span class="globo" id="gPublicar" hidden></span></button>
+      <button data-panel="pTienda">Tienda<span class="globo" id="gTienda" hidden></span></button>
+      <button data-panel="pNotas">Notas</button>
+    </nav>
+
+    <div class="panel" id="pCaja">
+      <section class="bloqueCaja">
+        <h2>Moldear</h2>
+        <div class="chips" id="tareas" role="group" aria-label="Qué moldear"></div>
+        <p class="pie" id="pieMoldeo"></p>
+      </section>
+      <section class="bloqueCaja" id="bPrograma" hidden>
+        <h2>Programa de bolitas</h2>
+        <div class="alcance"></div>
+        <div class="chips" id="programas" role="group" aria-label="Programa"></div>
+        <div class="chips modos" id="modos"></div>
+        <p class="pie" id="pieProg"></p>
+      </section>
+      <section class="bloqueCaja">
+        <h2>Registro acumulativo</h2>
+        <canvas id="registro" role="img" aria-label="Registro acumulativo de la caja"></canvas>
+        <p class="pie">Cada escalón es una respuesta y cada marca naranja, una bolita. Cuanto más empinada, más rápido trabaja.</p>
+      </section>
+      <section class="bloqueCaja" id="bRata">
+        <h2 id="rNombre"></h2>
+        <p id="rRasgo"></p>
+        <dl class="medidas"><div><dt>Aprende</dt><dd id="rAprende"></dd></div><div><dt id="rSoltura0">Soltura con la palanca</dt><dd><progress id="rSoltura" max="100"></progress></dd></div></dl>
+        <button id="baja" class="flojo" hidden></button>
+      </section>
+    </div>
+
     <aside class="der">
-      <details class="nota" open><summary>Cómo se juega</summary>
-        <p>Da la bolita justo cuando la rata haga algo que te interese y lo repetirá. Con esas respuestas publicas descubrimientos, ganas dinero y compras aparatos.</p>
-        <p>Solo se anotan los datos de la caja que miras, hasta que tengas registrador.</p></details>
-      <h2>Publicar</h2><div id="publicar" class="lista"></div>
-      <h2>Aparatos</h2><div id="tienda" class="lista"></div>
-      <h2>Notas</h2><ul id="diario" class="diario"></ul>
-      <details class="nota"><summary>Atajos del borrador</summary>
-        <div class="atajos"><button id="vel">Velocidad ×1</button><button id="todo">Ver laboratorio completo</button><button id="reiniciar">Empezar de cero</button></div></details>
+      <section class="panel" id="pPublicar"><h2>Publicar</h2><div id="publicar" class="lista"></div></section>
+      <section class="panel" id="pTienda">
+        <h2>Tienda</h2>
+        <div class="alcance"></div>
+        <h3 id="tCaja">Para esta caja</h3><div id="tiendaCaja" class="lista"></div>
+        <h3>Para el laboratorio</h3><div id="tiendaLab" class="lista"></div>
+      </section>
+      <section class="panel" id="pNotas">
+        <h2>Notas</h2><ul id="diario" class="diario"></ul>
+        <details class="nota" id="dPublicadas"><summary>Investigaciones publicadas</summary><div class="chips" id="publicadas"></div></details>
+        <details class="nota"><summary>Cómo se juega</summary>
+          <p>Mira a la rata y da la bolita justo cuando haga lo que te interesa. Lo repetirá. Cada respuesta es un dato, con datos publicas, y al publicar llegan dinero y aparatos.</p>
+          <p>Las bolitas se acaban. Los programas que premian solo a veces gastan menos y, casi siempre, dan más respuestas.</p>
+          <p>Una caja sin registrador solo cuenta mientras la miras. Cuando una caja parpadea en el laboratorio, entra: vale el triple un rato.</p></details>
+        <details class="nota"><summary>Ajustes</summary>
+          <div class="ajuste"><span>Dibujo</span><div class="chips" id="estilos" role="group" aria-label="Estilo de dibujo"></div></div>
+          <label class="casilla"><input type="checkbox" id="oSonido"> Sonido y vibración al dar bolitas</label>
+          <label class="casilla"><input type="checkbox" id="oFicha"> Abrir la ficha larga al publicar</label></details>
+        <details class="nota"><summary>Atajos para probar</summary>
+          <p>Saltar a una fase borra la partida que tengas.</p>
+          <div class="chips"><button id="vel">Velocidad ×1</button><button data-salta="mesa">Ir a la mesa</button><button data-salta="bateria">Ir a la batería</button><button data-salta="palomar">Ir al palomar</button><button data-salta="final">Ir al final</button><button id="reiniciar">Empezar de cero</button></div></details>
+      </section>
     </aside>
   </div>
 </section>
 
 <!-- ======================= INVESTIGACIONES ======================= -->
 <section id="investigaciones" class="hoja" role="tabpanel" hidden>
-  <h2 class="titulo">Investigaciones reales y cómo jugarlas</h2>
-  <p class="entrada">Cada ficha cuenta qué se descubrió y qué haría yo con ello. Las marcadas como «En el juego» ya funcionan. Fíjate también en la fiabilidad: lo que pone «Por contrastar» está escrito de memoria y hay que revisarlo antes de publicarlo.</p>
-  <div class="grupo filtros" id="filtros" role="group" aria-label="Filtrar"><button data-f="todo" aria-pressed="true">Todas</button><button data-f="si" aria-pressed="false">En el juego</button><button data-f="no" aria-pressed="false">Ideas</button></div>
+  <h2 class="titulo">Investigaciones reales y cómo se juegan</h2>
+  <p class="entrada">Todo esto pasó de verdad. El orden es el del juego, no el histórico, y cada ficha enlaza a la fuente original. Debajo pone hasta dónde la he comprobado.</p>
+  <div class="chips" id="filtros" role="group" aria-label="Filtrar"><button data-f="todo" aria-pressed="true">Todas</button><button data-f="si" aria-pressed="false">En el juego</button><button data-f="no" aria-pressed="false">Ideas</button></div>
   <div id="fichas"></div>
 </section>
 
 <!-- ======================= APARATOS ======================= -->
 <section id="aparatos" class="hoja" role="tabpanel" hidden>
   <h2 class="titulo">Aparatos</h2>
-  <p class="entrada">Qué era cada cacharro y para qué sirve en el juego. Las fechas son orientativas y están por contrastar.</p>
+  <p class="entrada">Qué era cada cacharro y para qué sirve en el juego. Las fechas son orientativas.</p>
   <canvas id="lamina" role="img" aria-label="Caja con todos los aparatos señalados"></canvas>
+  <ol id="leyenda" class="leyenda"></ol>
   <div id="listaAparatos"></div>
-</section>
-
-<!-- ======================= ESTILOS ======================= -->
-<section id="estilos" class="hoja ancha" role="tabpanel" hidden>
-  <h2 class="titulo">Estilos visuales</h2>
-  <p class="entrada">Es la misma caja y la misma rata en todos; solo cambia el pincel. Mueve la cámara para decidir la vista y pulsa «Usar en el juego» para jugar con ese estilo.</p>
-  <div class="camara">
-    <canvas id="libre" role="img" aria-label="Prueba de cámara"></canvas>
-    <div class="ajustes">
-      <h3>Prueba de cámara</h3>
-      <label>Giro <output id="oGiro"></output><input type="range" id="giro" min="0" max="80" value="45"></label>
-      <label>Altura <output id="oAlto"></output><input type="range" id="alto" min="2" max="88" value="33"></label>
-      <div class="grupo" id="fijas" role="group" aria-label="Vistas fijas"><button data-v="lateral">Lateral</button><button data-v="iso">Isométrica</button><button data-v="cenital">Cenital</button></div>
-      <h3>Con este estilo</h3>
-      <div class="chips" id="chips" role="group" aria-label="Estilo"></div>
-      <p class="pie">La isométrica enseña mejor los aparatos. La cenital enseña mejor por dónde anda la rata. Casi en 90 grados la palanca deja de verse.</p>
-    </div>
-  </div>
-  <div id="muestras"></div>
 </section>
 
 <!-- ======================= RUMBO ======================= -->
 <section id="rumbo" class="hoja" role="tabpanel" hidden>
-  <h2 class="titulo">Hacia dónde puede ir</h2>
-  <p class="entrada">Propuestas para discutir, no decisiones. Lo que necesita tu respuesta está en Dudas.</p>
+  <h2 class="titulo">Hacia dónde va</h2>
+  <p class="entrada">Lo que ya está decidido, lo que propongo y lo que evitaría.</p>
   <div id="textosRumbo"></div>
 </section>
 
 <!-- ======================= DUDAS ======================= -->
 <section id="dudas" class="hoja" role="tabpanel" hidden>
-  <h2 class="titulo">Dudas por resolver</h2>
-  <p class="entrada">Marca lo que te convenza y añade notas. Se guarda solo en este navegador. Cuando termines, copia las respuestas y pégamelas en el chat.</p>
+  <h2 class="titulo">Dudas de esta versión</h2>
+  <p class="entrada">Han salido al hacer lo que pediste. Marca lo que te convenza, copia las respuestas y pégamelas en el chat. Se guardan solo en este navegador.</p>
   <p class="barraDudas"><button id="copiar" class="gordo">Copiar mis respuestas</button><span id="ecoCopia" aria-live="polite"></span></p>
+  <textarea id="aMano" rows="8" readonly hidden aria-label="Respuestas para copiar a mano"></textarea>
   <div id="listaDudas"></div>
+  <h2 class="titulo segundo">Lo que ya decidiste</h2>
+  <p class="entrada">Tus trece respuestas y cómo han quedado en el juego.</p>
+  <div id="decidido"></div>
 </section>
 </main>
 
+<dialog id="ficha" aria-labelledby="fTitulo"><div class="hojaFicha" id="fCuerpo"></div></dialog>
+
 <script src="js/util.js"></script>
 <script src="js/camara.js"></script>
+<script src="js/animales.js"></script>
 <script src="js/modelos.js"></script>
+<script src="js/moldeo.js"></script>
 <script src="js/simulacion.js"></script>
-<script src="js/estilos/1-plano.js"></script>
-<script src="js/estilos/2-pixel.js"></script>
-<script src="js/estilos/3-comic.js"></script>
-<script src="js/estilos/4-cuaderno.js"></script>
-<script src="js/estilos/5-juguete.js"></script>
-<script src="js/estilos/6-ahumado.js"></script>
+<script src="js/estilos/cuaderno.js"></script>
+<script src="js/estilos/plano.js"></script>
+<script src="js/datos/fuentes.js"></script>
 <script src="js/datos/descubrimientos.js"></script>
 <script src="js/datos/aparatos.js"></script>
 <script src="js/datos/textos.js"></script>
 <script src="js/partida.js"></script>
 <script src="js/escenas.js"></script>
 <script src="js/main.js"></script>
+<script src="js/pestanas.js"></script>
 </body>
 </html>

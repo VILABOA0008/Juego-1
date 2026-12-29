@@ -1,91 +1,92 @@
-// Junta cámara, pincel y modelos en un lienzo: interior de una caja, laboratorio
-// en vista lateral y registro acumulativo.
+// Junta cámara, estilo y modelos en un lienzo: la caja por dentro, el laboratorio
+// de perfil y el registro acumulativo.
 J.LETRA = 'Bahnschrift, "DIN Alternate", "Segoe UI", system-ui, sans-serif';
+J.quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-// Prepara el lienzo (nitidez y modo píxel) y llama a pinta(c, w, h, q). Si pinta
-// devuelve una función, se ejecuta encima a resolución completa (textos).
-J.enLienzo = (cv, est, tam, pinta) => {
+// Ajusta el lienzo a su tamaño en pantalla. Más de 2 píxeles por punto no se nota y en móvil pesa.
+J.enLienzo = (cv, pinta) => {
   const dpr = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
-  if (!w || !h) return;
-  const W = Math.round(w * dpr), H = Math.round(h * dpr);
-  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const c = cv.getContext('2d'); let encima;
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (est.pixel) {
-    const q = Math.max(2, Math.round(tam / 22)), a = Math.ceil(w / q), b = Math.ceil(h / q);
-    const s = cv.chico && cv.chico.width === a && cv.chico.height === b ? cv.chico : (cv.chico = J.lienzo(a, b));
-    encima = pinta(s.getContext('2d'), a, b, q);
-    c.imageSmoothingEnabled = false; c.drawImage(s, 0, 0, a * q, b * q);
-  } else encima = pinta(c, w, h, 1);
-  if (encima) encima(c);
+  if (!w || !h) return null;
+  const W = Math.round(w * dpr), H = Math.round(h * dpr), nuevo = cv.width !== W || cv.height !== H;
+  if (nuevo) { cv.width = W; cv.height = H; }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return pinta(c, w, h, dpr, nuevo);
 };
 
-// Interior: una o varias vistas de la misma caja, una al lado de otra.
-J.escenaCaja = (cv, est, k, ap, t, vistas, avisos = []) => {
-  const w = cv.clientWidth, h = cv.clientHeight, n = vistas.length;
-  J.enLienzo(cv, est, Math.min(h / 5.6, w / n / 8), (c, W, H, q) => {
-    const textos = [];
-    vistas.forEach((v, i) => {
-      const x = (W / n) * i, a = W / n, m = Math.min(a, H) * 0.03;
-      c.save(); c.beginPath(); c.rect(x, 0, a, H); c.clip(); c.translate(x, 0);
-      est.fondo(c, a, H, 'caja');
-      const g = new J.Camara(c, est, v).encuadra(J.volumen(ap), m, m * 1.4, a - m * 2, H - m * 2.6);
-      J.dibujaCaja(g, k, ap, t); c.restore();
-      const p = g.P(0.5, 3.05, 2.05); textos.push([(p[0] + x) * q, p[1] * q]);
-    });
-    return (c2) => {
-      c2.font = `700 ${Math.max(13, h * 0.034)}px ${J.LETRA}`; c2.textAlign = 'center';
-      for (const a of avisos) for (const [x0, y] of textos) {
-        const x = x0 + a.dx * h * 0.07;
-        c2.globalAlpha = J.limita(a.vida * 1.6, 0, 1); c2.lineWidth = 4; c2.lineJoin = 'round';
-        c2.strokeStyle = est.pal.muro; c2.fillStyle = est.pal.texto;
-        const Y = y - (1 - a.vida) * h * 0.07; c2.strokeText(a.txt, x, Y); c2.fillText(a.txt, x, Y);
-      }
-      c2.globalAlpha = 1;
-      if (n > 1) { c2.fillStyle = est.pal.texto; for (let i = 1; i < n; i++) c2.fillRect((w / n) * i - 1, 0, 2, h); }
-    };
-  });
+// Memoria de dibujo: lo que no se mueve se pinta una vez y luego se copia.
+{
+  const capas = new Map(); let puntos = 0;
+  J.capa = (clave, w, h, dpr, pinta) => {
+    let l = capas.get(clave);
+    if (l) { capas.delete(clave); capas.set(clave, l); return l; }
+    l = J.lienzo(Math.max(1, Math.round(w * dpr)), Math.max(1, Math.round(h * dpr)));
+    const c = l.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); pinta(c);
+    capas.set(clave, l); puntos += l.width * l.height;
+    for (const [k, v] of capas) { if (puntos < 14e6 || k === clave) break; puntos -= v.width * v.height; v.width = v.height = 0; capas.delete(k); }
+    return l;
+  };
+}
+J.version = (est) => (J.quieto || !est.versiones ? 0 : Math.floor(performance.now() / 190) % est.versiones);
+
+// ---- La caja por dentro, en isométrica ----
+J.escenaCaja = (cv, est, k, t, { avisos = [], zona = true, encima = null } = {}) => J.enLienzo(cv, (c, w, h, dpr) => {
+  const v = J.version(est), m = Math.min(w, h) * 0.03;
+  const camara = (ctx) => { const g = new J.Camara(ctx, est, J.VISTAS.iso).encuadra(J.volumen(k), m, m * 1.2, w - m * 2, h - m * 2.4); g.version = v; return g; };
+  const fija = J.capa(['iso', est.id, w, h, dpr, J.firmaCaja(k), v].join(), w, h, dpr, (q) => { est.fondo(q, w, h, 'caja'); J.capaFija(camara(q), k); });
+  c.drawImage(fija, 0, 0, w, h);
+  const g = camara(c); g.n = 500; J.capaViva(g, k, t, { zona });
+  if (encima) encima(c, g, w, h);
+  const [x0, y0] = g.P(0.5, 3.05, 2.05);
+  c.font = `700 ${J.limita(h * 0.05, 14, 24)}px ${J.LETRA}`; c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round';
+  for (const a of avisos) {
+    const x = x0 + a.dx * h * 0.07, y = y0 - (1 - a.vida) * h * 0.09;
+    c.globalAlpha = J.limita(a.vida * 1.6, 0, 1); c.strokeStyle = est.pal.muro; c.fillStyle = est.pal.texto; c.strokeText(a.txt, x, y); c.fillText(a.txt, x, y);
+  }
+  c.globalAlpha = 1;
+});
+
+// ---- El laboratorio de perfil ----
+// Se reparte en columnas según la forma de la pantalla, así que sirve en vertical.
+J.reparte = (n, w, h) => {
+  let mejor = [1, n], s = 0;
+  for (let c = 1; c <= Math.min(n, 8); c++) { const f = Math.ceil(n / c), e = Math.min(w / c / 8.4, h / f / 7.4); if (e > s * 1.02) { s = e; mejor = [c, f]; } }
+  return mejor;
 };
-
-J.reparte = (n) => (n <= 2 ? [2, 1] : n <= 3 ? [3, 1] : n <= 4 ? [2, 2] : n <= 6 ? [3, 2] : n <= 8 ? [4, 2] : n <= 12 ? [4, 3] : [6, Math.ceil(n / 6)]);
-
-// Laboratorio: estantes con todas las cajas de perfil. Devuelve las zonas de clic.
-J.escenaLab = (cv, est, cajas, ap, t, { hueco = null, marca = -1, rotulos = true } = {}) => {
-  const w = cv.clientWidth, h = cv.clientHeight, [cols, filas] = J.reparte(cajas.length + (hueco ? 1 : 0)), zonas = [];
-  const cw = w / cols, ch = h / filas;
-  for (let i = 0; i < cajas.length + (hueco ? 1 : 0); i++) zonas.push({ i, x: (i % cols) * cw, y: Math.floor(i / cols) * ch, w: cw, h: ch, hueco: i >= cajas.length });
-  J.enLienzo(cv, est, Math.min(cw / 8.4, ch / 6.6), (c, W, H, q) => {
-    est.fondo(c, W, H, 'lab');
-    const abajo = rotulos ? 0.3 : 0.1;
-    for (let f = 0; f < filas; f++) {
-      const g = new J.Camara(c, est, J.VISTAS.lateral); g.k = Math.min(1, cw / q / 260);
-      const y = ((f + 1) * ch - ch * abajo) / q, a = Math.max(2, (ch * 0.028) / q);
-      est.cara(g, [[0, y], [W, y], [W, y + a], [0, y + a]], 'estante', 1, {});
+// Cada vez redibuja solo unas cuantas cajas, por turnos: con 24 sigue yendo fluido.
+// Devuelve las zonas que se pueden pulsar.
+J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, elegidas = null, brilla = -1, presupuesto = 7 } = {}) => {
+  const n = cajas.length + (hueco ? 1 : 0), zonas = [];
+  let papel;
+  const celda = (c, z, cw, ch, dpr) => {
+    const abajo = 0.3, suelo = ch * (1 - abajo), f = J.limita(ch * 0.075, 10, 15), k = z.k;
+    c.save(); c.beginPath(); c.rect(z.x, z.y, cw, ch); c.clip(); c.translate(z.x, z.y);
+    const camara = (ctx) => { const g = new J.Camara(ctx, est, J.VISTAS.lateral).encuadra(J.volumen(k), cw * 0.06, ch * 0.06, cw * 0.88, ch * (0.92 - abajo)); g.oy += suelo - g.P(0, J.CAJA.D, -0.5)[1]; g.version = Math.abs(z.i) % 3; return g; };
+    const estante = (ctx) => { const g = new J.Camara(ctx, est, J.VISTAS.lateral), a = Math.max(3, ch * 0.028); g.k = Math.min(1, cw / 260); est.cara(g, [[-4, suelo], [cw + 4, suelo], [cw + 4, suelo + a], [-4, suelo + a]], 'estante', 1, {}); };
+    const base = J.capa(['lab', est.id, cw, ch, dpr, z.hueco ? 'hueco' : J.firmaCaja(k), Math.abs(z.i) % 3].join(), cw, ch, dpr, (q) => { estante(q); if (!z.hueco) J.capaFija(camara(q), k); });
+    c.drawImage(papel, z.x * dpr, z.y * dpr, cw * dpr, ch * dpr, 0, 0, cw, ch); c.drawImage(base, 0, 0, cw, ch);
+    const x = cw * 0.06, y = suelo + ch * 0.045, a = cw * 0.88, b = ch * (abajo - 0.075);
+    if (z.hueco) {
+      c.strokeStyle = c.fillStyle = est.pal.texto; c.globalAlpha = 0.6; c.lineWidth = 1.5; c.setLineDash([6, 6]); c.strokeRect(x, ch * 0.12, a, ch * (0.86 - abajo)); c.setLineDash([]); c.globalAlpha = 1;
+      c.textAlign = 'center'; c.font = `600 ${J.limita(f * 1.1, 12, 17)}px ${J.LETRA}`; hueco.split('\n').forEach((l, i) => c.fillText(l, x + a / 2, ch * 0.36 + i * f * 1.5));
+    } else {
+      const g = camara(c); g.n = 500; J.capaViva(g, k, t);
+      J.registro(c, k, x, y, a, b, { ventana: 60, tope: 50, mini: true });
+      c.font = `600 ${f}px ${J.LETRA}`; c.textAlign = 'left'; c.fillStyle = '#efe5cf'; c.fillText(k.animal.nombre + (k.atasco ? ': atascado' : ''), x + 5, y + f + 1);
+      const borde = (col, l) => { c.strokeStyle = col; c.lineWidth = l; c.strokeRect(3, 3, cw - 6, ch - 6); };
+      if (elegidas?.includes(z.i)) { c.fillStyle = 'rgba(47,97,83,.16)'; c.fillRect(3, 3, cw - 6, ch - 6); borde('#2f6153', 3); }
+      else if (z.i === brilla) { borde(Math.floor(t * 3) % 2 ? '#d2402f' : '#d9a441', 4); c.fillStyle = '#a93a28'; c.textAlign = 'right'; c.font = `700 ${f * 1.9}px ${J.LETRA}`; c.fillText('!', cw - 11, f * 2.1); }
+      else if (z.i === marca) borde('#d9a441', 2.5);
     }
-    for (const z of zonas) if (!z.hueco) {
-      const g = new J.Camara(c, est, J.VISTAS.lateral), v = J.volumen(ap);
-      g.encuadra(v, (z.x + cw * 0.06) / q, (z.y + ch * 0.06) / q, (cw * 0.88) / q, (ch * (0.92 - abajo)) / q);
-      g.oy += (z.y + ch * (1 - abajo)) / q - g.P(0, J.CAJA.D, -0.5)[1];   // apoyada en el estante
-      J.dibujaCaja(g, cajas[z.i], ap, t);
-    }
-    return (d) => {
-      const f = J.limita(ch * 0.062, 9, 15);
-      for (const z of zonas) {
-        const x = z.x + cw * 0.06, y = z.y + ch * (1 - abajo) + ch * 0.045, a = cw * 0.88, b = ch * (abajo - 0.075);
-        if (z.hueco) {
-          d.strokeStyle = est.pal.texto; d.globalAlpha = 0.55; d.lineWidth = 1.5; d.setLineDash([6, 6]);
-          d.strokeRect(x, z.y + ch * 0.12, a, ch * (0.86 - abajo)); d.setLineDash([]); d.globalAlpha = 1;
-          d.fillStyle = est.pal.texto; d.textAlign = 'center'; d.font = `600 ${f * 1.1}px ${J.LETRA}`;
-          d.fillText(hueco, x + a / 2, z.y + ch * 0.46);
-        } else if (rotulos) {
-          const k = cajas[z.i];
-          J.registro(d, k, x, y, a, b, { ventana: 60, tope: 50, mini: true });
-          d.font = `600 ${f}px ${J.LETRA}`; d.textAlign = 'left'; d.fillStyle = '#efe5cf';
-          d.fillText(k.nombre + (k.atasco ? ' · atascado' : ''), x + 6, y + f + 2);
-          if (z.i === marca) { d.strokeStyle = '#d9a441'; d.lineWidth = 2.5; d.strokeRect(z.x + 3, z.y + 3, cw - 6, ch - 6); }
-        }
-      }
-    };
+    c.restore();
+  };
+  J.enLienzo(cv, (c, w, h, dpr, nuevo) => {
+    const [cols, filas] = J.reparte(n, w, h), cw = Math.floor(w / cols), ch = Math.min(Math.floor(h / filas), Math.floor(cw * 0.98)), x0 = Math.floor((w - cw * cols) / 2), y0 = Math.floor((h - ch * filas) / 2);
+    papel = J.capa(['papel', est.id, w, h, dpr].join(), w, h, dpr, (q) => est.fondo(q, w, h, 'celda'));
+    for (let i = 0; i < n; i++) zonas.push({ i: i < cajas.length ? cajas[i].i : -1, k: cajas[i], x: x0 + (i % cols) * cw, y: y0 + Math.floor(i / cols) * ch, w: cw, h: ch, hueco: i >= cajas.length });
+    const firma = [est.id, w, h, n, hueco, cajas[0]?.i].join(), todo = nuevo || cv.firma !== firma;
+    if (todo) { cv.firma = firma; cv.turno = 0; c.drawImage(papel, 0, 0, w, h); }
+    const empieza = performance.now(); let hechas = 0;
+    while (hechas < n && (todo || performance.now() - empieza < presupuesto)) { celda(c, zonas[cv.turno++ % n], cw, ch, dpr); hechas++; }
   });
   return zonas;
 };
@@ -101,7 +102,8 @@ J.registro = (c, k, x, y, w, h, { ventana = 75, tope = 60, mini = false } = {}) 
   }
   const X = (t) => x + w * 0.97 * (1 - (k.t - t) / ventana), Y = (n) => y + h - 3 - ((n % tope) / tope) * (h - 8);
   c.strokeStyle = '#efe5cf'; c.lineWidth = mini ? 1.2 : 1.8; c.lineJoin = 'round'; c.beginPath();
-  const v = k.curva.filter((p) => p[0] > k.t - ventana);
+  let ini = k.curva.length; while (ini > 0 && k.curva[ini - 1][0] > k.t - ventana) ini--;
+  const v = k.curva.slice(ini);
   let n = v.length ? v[0][1] - 1 : k.total; c.moveTo(x, Y(n));
   for (const [t, m] of v) {
     c.lineTo(X(t), Y(n));

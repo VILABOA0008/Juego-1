@@ -1,41 +1,43 @@
-# Razón variable (nombre provisional)
+# Razón variable (nombre provisional, alfa)
 
-Borrador de un juego incremental sobre un laboratorio de conducta: ratas en cajas de Skinner, aparatos reales y los descubrimientos del conductismo radical como árbol de mejoras.
+Juego incremental sobre un laboratorio de conducta: ratas y palomas en cajas de Skinner, aparatos reales y los descubrimientos del conductismo radical como árbol de mejoras. Tiene final.
 
-JavaScript y Canvas, sin librerías ni compilación. **Para abrirlo, doble clic en `index.html`.**
+**Jugar: https://vilaboa0008.github.io/Juego-1/** (ordenador y móvil)
+
+JavaScript y Canvas, sin librerías ni compilación. También se abre con doble clic en `index.html`. La partida se guarda en el navegador.
 
 ## Pestañas
 
 | Pestaña | Qué hay |
 |---|---|
-| Juego | Laboratorio en vista lateral y cada caja por dentro, en isométrica, cenital o las dos |
-| Investigaciones | Experimentos reales, con su traducción a mecánica y lo fiable que es cada dato |
+| Juego | El laboratorio de perfil y cada caja por dentro, en isométrica |
+| Investigaciones | Experimentos reales, cómo se juegan y enlaces a las fuentes |
 | Aparatos | Qué era cada aparato y qué hace en el juego |
-| Estilos visuales | Seis estilos con los mismos modelos y una cámara que se puede mover |
-| Rumbo | Bucle, fases, por dónde tirar y por dónde no, ejemplos de textos |
-| Dudas | Decisiones pendientes, para contestar y copiar |
+| Rumbo | Bucle, fases, por dónde tirar y qué falta |
+| Dudas | Decisiones pendientes, para contestar y copiar, y las ya tomadas |
 
-En «Atajos del borrador» (pestaña Juego) se puede acelerar el tiempo o ver el laboratorio completo.
+Para probar sin jugarlo entero: Juego, Notas, «Atajos para probar». Salta a cualquier fase o acelera el tiempo.
 
 ## Dónde tocar
 
 | Quiero cambiar... | Archivo |
 |---|---|
-| Investigaciones, costes y premios | `js/datos/descubrimientos.js` |
+| Investigaciones, requisitos, costes y premios | `js/datos/descubrimientos.js` |
+| Fuentes y enlaces | `js/datos/fuentes.js` |
 | Aparatos y precios | `js/datos/aparatos.js` |
 | Textos de Rumbo y Dudas | `js/datos/textos.js` |
-| Cómo se comporta la rata | `js/simulacion.js` |
-| Economía y guardado | `js/partida.js` |
-| Formas de la caja, los aparatos y la rata | `js/modelos.js` |
-| Un estilo visual | `js/estilos/` |
-| Vistas (ángulos de cámara) | `J.VISTAS` en `js/camara.js` |
+| Qué se puede moldear y en qué pasos | `js/moldeo.js` |
+| Caracteres, programas y comportamiento del animal | `js/simulacion.js` |
+| Economía, guardado y fases de los atajos | `js/partida.js` |
+| Dibujo de la rata y la paloma | `js/animales.js` |
+| Formas de la caja y los aparatos | `js/modelos.js` |
+| Vista del laboratorio, de la caja y el registro | `js/escenas.js` |
+| Un estilo visual (cuaderno o plano) | `js/estilos/` |
+| Botones, paneles y bucle | `js/main.js` |
+| Diseño, también el de móvil | `css/estilo.css` |
 
-Un objeto se modela una vez en 3D y sirve para todas las vistas y todos los estilos. Un estilo es un «pincel» con siete funciones: `fondo`, `sombra`, `cara`, `trazo`, `bulto`, `vidrio` y `halo`.
+Un objeto se modela una vez en 3D y sirve para todas las vistas y estilos. Un estilo es un «pincel» con siete funciones: `fondo`, `sombra`, `cara`, `trazo`, `bulto`, `vidrio` y `halo`.
 
-## Fuentes consultadas
+## Fuentes
 
-- B. F. Skinner (1956), *A Case History in Scientific Method*, [PDF](https://aubreydaniels.com/sites/default/files/pdf/Skinner%20case%20history.pdf)
-- B. F. Skinner (1938), *The Behavior of Organisms*, [PDF](https://www.bfskinner.org/wp-content/uploads/2016/02/BoO.pdf)
-- G. B. Peterson (2004), sobre el descubrimiento del moldeamiento, [PMC1285014](https://pmc.ncbi.nlm.nih.gov/articles/PMC1285014)
-
-Las fichas marcadas «Por contrastar» están escritas de memoria.
+Cada ficha enlaza a su fuente y dice hasta dónde está comprobada: en el original, en el resumen o solo la referencia. Las de la última clase están por repasar.
