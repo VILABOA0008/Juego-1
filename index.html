@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Razón variable · borrador</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1713'/><path d='M4 27h5v-5h4v-6h5v-6h5V5h5' fill='none' stroke='%23efe5cf' stroke-width='2.6'/></svg>">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="cabecera">
+  <h1>Razón variable <small>borrador, nombre provisional</small></h1>
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <button role="tab" data-ir="juego">Juego</button>
+    <button role="tab" data-ir="investigaciones">Investigaciones</button>
+    <button role="tab" data-ir="aparatos">Aparatos</button>
+    <button role="tab" data-ir="estilos">Estilos visuales</button>
+    <button role="tab" data-ir="rumbo">Rumbo</button>
+    <button role="tab" data-ir="dudas">Dudas <span id="cuentaDudas" class="cuenta"></span></button>
+  </nav>
+</header>
+
+<main>
+<!-- ======================= JUEGO ======================= -->
+<section id="juego" class="hoja ancha" role="tabpanel">
+  <div class="recursos" id="recursos">
+    <div><span>Datos</span><b id="rDatos"></b><i id="rRitmo"></i></div>
+    <div><span>Dinero</span><b id="rDinero"></b><i>dólares</i></div>
+    <div id="cBolitas"><span>Bolitas</span><b id="rBolitas"></b><i id="rPrensa"></i></div>
+    <p class="objetivo"><span>Ahora</span><b id="objetivo"></b><progress id="avance" max="1" value="0"></progress></p>
+  </div>
+  <div class="mesa">
+    <div class="izq">
+      <div class="barra">
+        <div class="grupo" id="vistas" role="group" aria-label="Vista">
+          <button data-vista="lab">Laboratorio</button>
+          <button data-vista="iso">Caja isométrica</button>
+          <button data-vista="cenital">Caja cenital</button>
+          <button data-vista="ambas">Las dos</button>
+        </div>
+        <div class="grupo" id="paginas"><button id="antes" aria-label="Caja anterior">‹</button><span id="cual"></span><button id="despues" aria-label="Caja siguiente">›</button></div>
+      </div>
+      <canvas id="escena" role="img" aria-label="Escena del laboratorio"></canvas>
+      <div id="deCaja">
+        <div class="mando">
+          <button id="bolita" class="gordo">Dar bolita <kbd>espacio</kbd></button>
+          <button id="prensar">Fabricar bolitas <small>+6</small></button>
+          <button id="arreglar" class="aviso" hidden>Desatascar comedero</button>
+          <p id="eco" aria-live="polite"></p>
+        </div>
+        <div class="programas" id="programas" hidden></div>
+        <canvas id="registro" role="img" aria-label="Registro acumulativo de la caja"></canvas>
+        <p class="pie">Cada escalón es una respuesta. Las marcas naranjas, bolitas. Cuanto más empinada, más rápido trabaja.</p>
+      </div>
+    </div>
+    <aside class="der">
+      <details class="nota" open><summary>Cómo se juega</summary>
+        <p>Da la bolita justo cuando la rata haga algo que te interese y lo repetirá. Con esas respuestas publicas descubrimientos, ganas dinero y compras aparatos.</p>
+        <p>Solo se anotan los datos de la caja que miras, hasta que tengas registrador.</p></details>
+      <h2>Publicar</h2><div id="publicar" class="lista"></div>
+      <h2>Aparatos</h2><div id="tienda" class="lista"></div>
+      <h2>Notas</h2><ul id="diario" class="diario"></ul>
+      <details class="nota"><summary>Atajos del borrador</summary>
+        <div class="atajos"><button id="vel">Velocidad ×1</button><button id="todo">Ver laboratorio completo</button><button id="reiniciar">Empezar de cero</button></div></details>
+    </aside>
+  </div>
+</section>
+
+<!-- ======================= INVESTIGACIONES ======================= -->
+<section id="investigaciones" class="hoja" role="tabpanel" hidden>
+  <h2 class="titulo">Investigaciones reales y cómo jugarlas</h2>
+  <p class="entrada">Cada ficha cuenta qué se descubrió y qué haría yo con ello. Las marcadas como «En el juego» ya funcionan. Fíjate también en la fiabilidad: lo que pone «Por contrastar» está escrito de memoria y hay que revisarlo antes de publicarlo.</p>
+  <div class="grupo filtros" id="filtros" role="group" aria-label="Filtrar"><button data-f="todo" aria-pressed="true">Todas</button><button data-f="si" aria-pressed="false">En el juego</button><button data-f="no" aria-pressed="false">Ideas</button></div>
+  <div id="fichas"></div>
+</section>
+
+<!-- ======================= APARATOS ======================= -->
+<section id="aparatos" class="hoja" role="tabpanel" hidden>
+  <h2 class="titulo">Aparatos</h2>
+  <p class="entrada">Qué era cada cacharro y para qué sirve en el juego. Las fechas son orientativas y están por contrastar.</p>
+  <canvas id="lamina" role="img" aria-label="Caja con todos los aparatos señalados"></canvas>
+  <div id="listaAparatos"></div>
+</section>
+
+<!-- ======================= ESTILOS ======================= -->
+<section id="estilos" class="hoja ancha" role="tabpanel" hidden>
+  <h2 class="titulo">Estilos visuales</h2>
+  <p class="entrada">Es la misma caja y la misma rata en todos; solo cambia el pincel. Mueve la cámara para decidir la vista y pulsa «Usar en el juego» para jugar con ese estilo.</p>
+  <div class="camara">
+    <canvas id="libre" role="img" aria-label="Prueba de cámara"></canvas>
+    <div class="ajustes">
+      <h3>Prueba de cámara</h3>
+      <label>Giro <output id="oGiro"></output><input type="range" id="giro" min="0" max="80" value="45"></label>
+      <label>Altura <output id="oAlto"></output><input type="range" id="alto" min="2" max="88" value="33"></label>
+      <div class="grupo" id="fijas" role="group" aria-label="Vistas fijas"><button data-v="lateral">Lateral</button><button data-v="iso">Isométrica</button><button data-v="cenital">Cenital</button></div>
+      <h3>Con este estilo</h3>
+      <div class="chips" id="chips" role="group" aria-label="Estilo"></div>
+      <p class="pie">La isométrica enseña mejor los aparatos. La cenital enseña mejor por dónde anda la rata. Casi en 90 grados la palanca deja de verse.</p>
+    </div>
+  </div>
+  <div id="muestras"></div>
+</section>
+
+<!-- ======================= RUMBO ======================= -->
+<section id="rumbo" class="hoja" role="tabpanel" hidden>
+  <h2 class="titulo">Hacia dónde puede ir</h2>
+  <p class="entrada">Propuestas para discutir, no decisiones. Lo que necesita tu respuesta está en Dudas.</p>
+  <div id="textosRumbo"></div>
+</section>
+
+<!-- ======================= DUDAS ======================= -->
+<section id="dudas" class="hoja" role="tabpanel" hidden>
+  <h2 class="titulo">Dudas por resolver</h2>
+  <p class="entrada">Marca lo que te convenza y añade notas. Se guarda solo en este navegador. Cuando termines, copia las respuestas y pégamelas en el chat.</p>
+  <p class="barraDudas"><button id="copiar" class="gordo">Copiar mis respuestas</button><span id="ecoCopia" aria-live="polite"></span></p>
+  <div id="listaDudas"></div>
+</section>
+</main>
+
+<script src="js/util.js"></script>
+<script src="js/camara.js"></script>
+<script src="js/modelos.js"></script>
+<script src="js/simulacion.js"></script>
+<script src="js/estilos/1-plano.js"></script>
+<script src="js/estilos/2-pixel.js"></script>
+<script src="js/estilos/3-comic.js"></script>
+<script src="js/estilos/4-cuaderno.js"></script>
+<script src="js/estilos/5-juguete.js"></script>
+<script src="js/estilos/6-ahumado.js"></script>
+<script src="js/datos/descubrimientos.js"></script>
+<script src="js/datos/aparatos.js"></script>
+<script src="js/datos/textos.js"></script>
+<script src="js/partida.js"></script>
+<script src="js/escenas.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
