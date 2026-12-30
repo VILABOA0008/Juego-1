@@ -1,7 +1,7 @@
 // Aparatos. Los que tienen "juego" se compran, los "fijo" vienen de serie y el resto son ideas.
 //   para: 'caja' = se monta caja a caja;  'lab' = vale para todo el laboratorio
 //   coste(n) recibe cuántos tienes ya. El primero de cada aparato de caja es gratis: lo pone el departamento.
-//   solo: 'rata' o 'paloma'
+//   solo: 'rata' o 'paloma';  bolitas = sale en su propio apartado de la tienda
 J.APARATOS = [
   // ---- De cada caja ----
   { id: 'palanca', para: 'caja', nombre: 'Palanca', epoca: 'Años 30', real: 'Una barra horizontal que la rata baja con las patas y que cierra un interruptor. Sustituyó al pasillo y es el gesto que todo el mundo asocia a la caja.',
@@ -36,8 +36,14 @@ J.APARATOS = [
     juego: { efecto: 'Trae palanca, comedero y una rata sin entrenar, con su propio carácter.', coste: (n) => 40 + 10 * n, req: ['registro'], max: 12 } },
   { id: 'cajaPaloma', para: 'lab', nombre: 'Caja con paloma', epoca: 'Años 40', real: 'Un disco en la pared a la altura del pico y una tolva con grano. Picar es rapidísimo, así que las curvas son mucho más empinadas.',
     juego: { efecto: 'Pica más deprisa que una rata.', coste: (n) => 90 + 20 * n, req: ['palomar'], max: 4 } },
-  { id: 'prensa', para: 'lab', nombre: 'Máquina de bolitas', epoca: 'Años 30', real: 'Una máquina de hacer píldoras convertía una pasta de pienso en una docena de bolitas, que se secaban un día. Laborioso, según su propio relato.',
-    juego: { efecto: 'Veinte bolitas por minuto y una tolva más grande.', coste: (n) => [40, 70, 110, 160][n], req: ['intervalo'], max: 4 } },
+  { id: 'molde', para: 'lab', bolitas: true, nombre: 'Molde más grande', epoca: 'Años 30', real: 'Skinner hacía las bolitas a mano con una máquina de píldoras: una pasta de pienso, una docena por tanda y un día de secado. Laborioso, según su propio relato.',
+    juego: { efecto: 'Seis bolitas más en cada tanda que fabricas a mano.', coste: (n) => [10, 25, 50, 90][n], req: ['moldeamiento'], max: 4 } },
+  { id: 'rodillo', para: 'lab', bolitas: true, nombre: 'Rodillo de cortar', epoca: 'De farmacia', real: 'Las máquinas de píldoras tenían una tabla acanalada: la pasta se estiraba en un cilindro y se cortaba de una pasada.',
+    juego: { efecto: 'Fabricas cada tanda en menos tiempo, y antes vuelves a tener las manos libres.', coste: (n) => [10, 25, 50][n], req: ['moldeamiento'], max: 3 } },
+  { id: 'prensa', para: 'lab', bolitas: true, nombre: 'Máquina de bolitas', epoca: 'Invento del juego', real: 'La idea de una prensa que trabaja sola mientras tú miras a las ratas. Hoy las bolitas se compran ya hechas.',
+    juego: { efecto: 'Diez bolitas por minuto, sin que hagas nada.', coste: (n) => [30, 45, 60, 80, 100, 125, 150, 180][n], req: ['efecto'], max: 8 } },
+  { id: 'tolva', para: 'lab', bolitas: true, nombre: 'Tolva más grande', epoca: 'Años 30', real: 'El depósito donde esperan las bolitas antes de caer al comedero.',
+    juego: { efecto: 'Caben 60 bolitas más.', coste: (n) => [15, 30, 50, 75, 100][n], req: ['efecto'], max: 5 } },
   { id: 'taller', para: 'lab', nombre: 'Taller del departamento', epoca: 'Años 30', real: 'Skinner construía sus aparatos con piezas del trastero. Con la batería de 24 cajas ya hizo falta un taller y una beca.',
     juego: { efecto: 'Prepara de un toque todas las cajas de una investigación: aparatos, programa y modo.', coste: () => 90, req: ['control'], max: 1 } },
   { id: 'reles', para: 'lab', nombre: 'Armario de relés', epoca: 'Años 40–60', real: 'Racks llenos de relés y temporizadores que decidían cuándo tocaba comida. Programar era enchufar cables.',

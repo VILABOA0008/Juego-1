@@ -61,7 +61,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
 
   // ================= Botones principales =================
   const bolita = () => {
-    const r = p.darBolita(); p.clic(); dice(r.txt, r.tipo === 'mal' ? 'mal' : 'bien'); suena(r.tipo === 'mal' ? 320 : r.tipo === 'fin' ? 1300 : 900, r.tipo !== 'mal');
+    const r = p.darBolita(); if (r.tipo === 'ocupado') return; p.clic(); dice(r.txt, r.tipo === 'mal' ? 'mal' : 'bien'); suena(r.tipo === 'mal' ? 320 : r.tipo === 'fin' ? 1300 : 900, r.tipo !== 'mal');
     avisos.push({ txt: r.tipo === 'mal' ? '…' : r.tipo === 'fin' ? '¡Aprendido!' : '¡Bien!', vida: 1, dx: 0 }); pinta();
   };
   // El botón grande hace siempre lo más urgente: montar la palanca, empezar a moldear o dar la bolita.
@@ -71,11 +71,11 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     return ['Dar bolita', bolita];
   };
   $('#bolita').onclick = () => { urgente()[1](); pinta(); };
-  $('#prensar').onclick = () => { p.prensar(); p.clic(); suena(200, false); pinta(); };
+  $('#prensar').onclick = () => { if (!p.prensar()) return; p.clic(); suena(200, false); pinta(); };
   $('#arreglar').onclick = () => { p.desatascar(); p.clic(); pinta(); };
   document.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' || document.body.dataset.hoja !== 'juego' || vista === 'lab' || dlg.open || e.target.closest?.('button, input, textarea, summary, select, a')) return;
-    e.preventDefault(); if (!e.repeat) $('#bolita').onclick();
+    e.preventDefault(); if (!e.repeat && !$('#bolita').disabled) $('#bolita').onclick();
   });
   // Tras un clic de ratón se suelta el foco: si no, el espacio repetiría ese botón en vez de dar la bolita.
   $('#juego').addEventListener('click', (e) => { if (e.detail > 0) e.target.closest('button')?.blur(); });
@@ -127,7 +127,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   const pinta = J.pinta = () => {
     const k = p.caja, lab = vista === 'lab', ave = k.especie === 'paloma', hayPalomas = p.desc.palomar, suya = p.runDe(k);
     p.viendo = !lab && document.body.dataset.hoja === 'juego';
-    escribe($('#rDinero'), `${num(p.dinero)} $`); escribe($('#rBolitas'), num(p.bolitas)); $('#cBolitas').classList.toggle('poco', p.bolitas < 8);
+    escribe($('#rDinero'), `${num(p.dinero)} $`); escribe($('#rBolitas'), num(p.bolitas)); escribe($('#rTolva'), ` / ${p.tolva}`); $('#cBolitas').classList.toggle('poco', p.bolitas < 8);
     escribe($('#rPublicadas'), `${Object.keys(p.desc).length} de ${J.INVESTIGACIONES.filter((d) => d.juego).length}`);
     const o = p.objetivo(); escribe($('#objetivo b'), o.txt); $('#avance').hidden = o.b === undefined; if (o.b) $('#avance').value = o.a; $('#objetivo').className = `objetivo${o.bien ? ' bien' : o.mal ? ' mal' : ''}`; $('#objetivo').disabled = !o.ir && !o.arbol;
 
@@ -138,7 +138,9 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     $('#salas').hidden = !lab || !hayPalomas; $$('#salas button').forEach((b) => marca(b, b.dataset.sala === sala));
     $('.barra').hidden = $('#aLab').hidden && p.cajas.length < 2;
     $('#bolita').hidden = lab; $('#arreglar').hidden = lab || !k.atasco; $('#prensar').hidden = !p.stats.manuales;
-    const [txt] = urgente(); escribe($('#bolita'), txt); $('#bolita').classList.toggle('ahora', !p.desc.moldeamiento && (txt !== 'Dar bolita' || k.ahora));
+    const [txt] = urgente(), ocupado = p.fabrica > 0, lleno = p.bolitas >= p.tolva, pr = $('#prensar');
+    escribe($('#bolita'), txt); $('#bolita').disabled = ocupado && txt === 'Dar bolita'; $('#bolita').classList.toggle('ahora', !ocupado && !p.desc.moldeamiento && (txt !== 'Dar bolita' || k.ahora));
+    escribe(pr.children[0], ocupado ? 'Fabricando' : 'Fabricar'); escribe(pr.children[1], lleno && !ocupado ? 'no caben más' : `+${p.tanda} bolitas`); pr.disabled = ocupado || lleno; pr.classList.toggle('ocupado', ocupado); if (ocupado) pr.style.setProperty('--dura', `${p.tarda / vel}s`);
 
     // Rótulos sobre el dibujo
     const m = k.moldeo, T = m && J.TAREAS[m.id], ps = $('#paso'); ps.hidden = lab || !m;
@@ -151,7 +153,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
 
     // Caja: moldear
     botones($('#tareas'), p.tareas(k).map((id) => [id, J.TAREAS[id].nombre[k.especie] + (k.sabe[id] ? ' ✓' : ''), m?.id === id]), (id) => k.ponMoldeo(id));
-    escribe($('#pieMoldeo'), !k.ap.palanca ? 'Primero hace falta una palanca.' : m ? (T.imposible ? 'Fíjate en si de verdad lo hace más.' : 'Da la bolita justo cuando lo haga. A destiempo pierdes los aciertos, y con otro fallo retrocede.')
+    escribe($('#pieMoldeo'), !k.ap.palanca ? 'Primero hace falta una palanca.' : m ? (T.imposible ? 'Fíjate en si de verdad lo hace más.' : 'Da la bolita justo cuando lo haga. A destiempo se le va un acierto, pero lo aprendido se queda.')
       : k.sabe.acercarse || k.fuerza > 0.4 ? 'Elige algo para enseñárselo a mano.' : `No sabe usar ${ave ? 'el disco' : 'la palanca'}. Sola tardará un cuarto de hora; moldeada, un par de minutos.`);
 
     // Caja: comedero
@@ -183,15 +185,16 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     lista($('#libres'), libres, (id) => abreInv(id), (x) => [x.nombre, x.juego.premio ? `+${x.juego.premio} $` : '', x.juego.pista, true], p.marcha.length ? 'Cuando publiques, se abrirán más.' : '');
 
     // Tienda
-    const venta = p.enVenta(), deCaja = venta.filter((v) => v.a.para === 'caja'), deLab = venta.filter((v) => v.a.para === 'lab');
-    escribe($('#tCaja'), `Para la caja de ${k.animal.nombre}`);
+    const venta = p.enVenta(), deCaja = venta.filter((v) => v.a.para === 'caja'), deLab = venta.filter((v) => v.a.para === 'lab' && !v.a.bolitas), deBol = venta.filter((v) => v.a.bolitas);
+    escribe($('#tCaja'), `Para la caja de ${k.animal.nombre}`); $('#tCaja').hidden = $('#tiendaCaja').hidden = !deCaja.length; $('#tLab').hidden = $('#tiendaLab').hidden = !deLab.length;
     const fila = (v) => [v.a.nombre + (v.tengo && v.a.juego.max > 1 ? ` (tienes ${v.tengo})` : ''), v.precio ? `${num(v.precio)} $` : 'Gratis', v.a.juego.efecto + (v.precio ? '' : ' El primero lo pone el departamento.'), p.dinero >= v.precio];
-    lista($('#tiendaCaja'), deCaja, compra, fila, 'Esta caja lo tiene todo, por ahora.'); lista($('#tiendaLab'), deLab, compra, fila, 'Publica para que aparezcan cosas.');
+    lista($('#tiendaCaja'), deCaja, compra, fila, 'Esta caja lo tiene todo, por ahora.'); lista($('#tiendaLab'), deLab, compra, fila, 'Publica para que aparezcan cosas.'); lista($('#tiendaBol'), deBol, compra, fila, p.desc.efecto ? 'Ya lo tienes todo.' : 'Se abre al publicar la primera investigación.');
     const globo = (el, n) => { el.hidden = !n; escribe(el, String(n)); }, listas = p.marcha.filter((r) => p.lista(r)).length;
     globo($('#gPublicar'), listas); globo($('#gArbol'), document.body.dataset.hoja === 'arbol' ? 0 : libres.length); globo($('#gTienda'), venta.filter((v) => p.dinero >= v.precio).length);
     $$('.secciones button').forEach((b) => marca(b, b.dataset.panel === document.body.dataset.panel));
 
     // Notas
+    escribe($('#guardado'), p.guardada ? `Guardada a las ${new Date(p.guardada).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}.` : p.guardada === null ? 'Este navegador no deja guardar. Si cierras, se pierde.' : 'Se guardará en unos segundos.');
     rehaz($('#diario'), p.diario.join('|'), () => $('#diario').replaceChildren(...p.diario.map((x) => Object.assign(document.createElement('li'), { textContent: x }))));
     const hechas = J.INVESTIGACIONES.filter((x) => p.desc[x.id]); $('#dPublicadas').hidden = !hechas.length;
     rehaz($('#publicadas'), hechas.map((x) => x.id).join(), () => $('#publicadas').replaceChildren(...hechas.map((x) => { const b = Object.assign(document.createElement('button'), { textContent: x.nombre }); b.onclick = () => ficha(x); return b; })));
@@ -252,6 +255,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   });
 
   p.oye = (que, d) => {
+    if (que === 'tanda') { suena(260, false); return; }
     if (que === 'moldeo') return dice(d.txt, d.tipo || 'mal');
     if (que === 'lista') { suena(780, true); return; }
     suena(1040, true); J.pintaArbol?.(true); if (d.id === 'espejo') final(d); else if (aj.ficha || dlg.open) ficha(d, true); else dice(d.juego.frase, 'bien');

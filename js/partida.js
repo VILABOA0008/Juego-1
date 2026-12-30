@@ -7,7 +7,7 @@ J.Partida = class {
   constructor() { this.clave = 'skinner-alfa-2'; this.oye = () => {}; this.nueva(); }
   nueva() {
     Object.assign(this, {
-      dinero: 5, bolitas: 40, t: 0, mirando: 0, ap: {}, desc: {}, ensenado: {}, marcha: [], diario: [], clics: [], fin: false, atascos: 0, nuevos: [], viendo: true, segundo: 0,
+      dinero: 5, bolitas: 40, t: 0, mirando: 0, ap: {}, desc: {}, ensenado: {}, marcha: [], diario: [], clics: [], fin: false, fabrica: 0, atascos: 0, nuevos: [], viendo: true, segundo: 0,
       stats: { respuestas: 0, reforzadas: 0, manuales: 0, entregadas: 0, prensadas: 0, bajas: 0, fallos: 0 },
     });
     // La primera es siempre la misma: aplicada y rápida, para que el tutorial salga bien.
@@ -149,16 +149,22 @@ J.Partida = class {
 
   paso(dt) {
     this.t += dt;
-    this.bolitas = Math.min(this.tolva, this.bolitas + ((this.ap.prensa || 0) * dt) / 3);
-    if (Math.floor(this.t / 300) > Math.floor((this.t - dt) / 300) && this.desc.registro) this.dinero += 15;        // asignación del departamento
+    this.guarda(((this.ap.prensa || 0) * dt) / 6);
+    if (this.fabrica > 0 && (this.fabrica -= dt) <= 0) { this.fabrica = 0; this.guarda(this.tanda); this.stats.prensadas += this.tanda; this.oye('tanda', this.tanda); }
+    if (Math.floor(this.t / 60) > Math.floor((this.t - dt) / 60) && this.desc.efecto) this.dinero += 3;        // asignación del departamento
     for (const k of this.cajas) k.paso(dt);
     if ((this.segundo += dt) >= 0.5) { this.avanza(this.segundo); this.segundo = 0; }
   }
-  get tolva() { return 120 + (this.ap.prensa || 0) * 60; }
+  get tolva() { return 60 + (this.ap.tolva || 0) * 60; }
+  guarda(n) { this.bolitas = Math.max(this.bolitas, Math.min(this.tolva, this.bolitas + n)); }
+  // Fabricar a mano: cuántas salen por tanda y cuántos segundos te ocupa las manos.
+  get tanda() { return 6 + (this.ap.molde || 0) * 6; }
+  get tarda() { return [3, 2.2, 1.6, 1][this.ap.rodillo || 0]; }
 
   // ================= Acciones del jugador =================
   clic() { const i = Math.floor(this.t / 30); this.clics[i] = (this.clics[i] || 0) + 1; }   // para tu propia curva, al final
   darBolita() {
+    if (this.fabrica > 0) return { tipo: 'ocupado', txt: 'Tienes las manos en la masa.' };
     if (this.bolitas < 1) return { tipo: 'mal', txt: 'No quedan bolitas. Fabrica más.' };
     this.bolitas--; this.stats.entregadas++; this.stats.manuales++;
     const k = this.caja, sabia = k.sabe.acercarse, r = k.aMano();
@@ -167,7 +173,7 @@ J.Partida = class {
     if (r.que === 'fallo') this.stats.fallos++;
     return r;
   }
-  prensar() { this.bolitas = Math.min(this.tolva, this.bolitas + 6); this.stats.prensadas += 6; }
+  prensar() { if (this.fabrica > 0 || this.bolitas >= this.tolva) return false; this.fabrica = this.tarda; return true; }
   desatascar(k = this.caja) { k.atasco = false; k.desdeRef = 0; }
   mira(i) { this.mirando = (i + this.cajas.length) % this.cajas.length; }
   tareas(k = this.caja) { return Object.keys(J.TAREAS).filter((id) => { const T = J.TAREAS[id]; return T.nombre[k.especie] && (!T.req || this.desc[T.req]) && (!T.pide || k.ap[T.pide]); }); }
@@ -239,7 +245,7 @@ J.Partida = class {
     for (const id of hechas[fase]) this.desc[id] = true;
     Object.assign(this.ensenado, { acercarse: true, erguir: true, girar: true }); this.atascos = 1;
     const n = { mesa: 2, bateria: 5, palomar: 8, final: 12 }[fase], tarde = fase === 'palomar' || fase === 'final';
-    Object.assign(this.ap, { prensa: { mesa: 0, bateria: 2, palomar: 3, final: 4 }[fase], ...(fase !== 'mesa' ? { taller: 1, clicker: 1 } : {}), ...(tarde ? { cria: 1 } : {}), ...(fase === 'final' ? { enriquecida: 1, auto: 1 } : {}) });
+    Object.assign(this.ap, { prensa: { mesa: 0, bateria: 4, palomar: 6, final: 8 }[fase], tolva: { mesa: 1, bateria: 3, palomar: 4, final: 5 }[fase], molde: { mesa: 0, bateria: 1, palomar: 2, final: 3 }[fase], rodillo: fase === 'mesa' ? 0 : 2, ...(fase !== 'mesa' ? { taller: 1, clicker: 1 } : {}), ...(tarde ? { cria: 1 } : {}), ...(fase === 'final' ? { enriquecida: 1, auto: 1 } : {}) });
     while (this.cajas.length < n) this.nuevaCaja('rata');
     if (tarde) for (let i = 0; i < (fase === 'final' ? 4 : 2); i++) this.nuevaCaja('paloma');
     const pr = { mesa: ['RFC', 'RFC'], bateria: ['RV', 'RF', 'IV', 'IF'], palomar: ['RV', 'IV', 'IF', 'RF', 'DRL'], final: ['RV', 'IV', 'RF', 'RP', 'DRL', 'IF'] }[fase];
@@ -253,20 +259,24 @@ J.Partida = class {
     Object.assign(this.stats, { manuales: 60, reforzadas: 200, respuestas: 500, entregadas: 300 }); this.anota('Has saltado a esta fase para probarla. La partida anterior se ha borrado.');
   }
 
-  // ================= Guardado. Al cerrar, todo se para. =================
+  // ================= Guardado =================
+  // Se guarda en el navegador de cada persona. No se apunta dónde estaba cada animal: al volver, cada uno
+  // empieza en un sitio cualquiera de su caja. Al cerrar, todo se para.
   guardar() {
     try {
-      const f = ['dinero', 'bolitas', 't', 'ap', 'desc', 'ensenado', 'marcha', 'stats', 'diario', 'atascos', 'derivo', 'clics', 'fin', 'mirando'], g = {};
+      const f = ['dinero', 'bolitas', 't', 'ap', 'desc', 'ensenado', 'marcha', 'stats', 'diario', 'atascos', 'derivo', 'clics', 'fin', 'mirando'], g = { v: 3 };
       for (const x of f) g[x] = this[x];
       const c = ['especie', 'ap', 'programa', 'ns', 'luzModo', 'tonoModo', 'golpeModo', 'atasco', 'total', 'animal', 'fuerza', 'pico', 'habitual', 'habitos', 'manias', 'sabe', 'moldeo', 'discr', 'supresion', 'evita', 'paciencia', 'razonP', 'deriva', 'dos'];
       g.cajas = this.cajas.map((k) => Object.fromEntries(c.map((x) => [x, k[x]])));
-      localStorage.setItem(this.clave, JSON.stringify(g));
-    } catch { /* sin almacenamiento: se juega igual */ }
+      localStorage.setItem(this.clave, JSON.stringify(g)); this.guardada = Date.now();
+    } catch { this.guardada = null; /* sin almacenamiento: se juega igual */ }
   }
   cargar() {
     try {
       const g = JSON.parse(localStorage.getItem(this.clave)); if (!g) return false;
-      const { cajas, stats, ...resto } = g;
+      const { cajas, stats, v, ...resto } = g;
+      // Antes la máquina daba el doble y traía la tolva: se cambia por lo equivalente de ahora.
+      if (!v) { const n = resto.ap.prensa || 0; Object.assign(resto.ap, { prensa: n * 2, tolva: n + 1 }); }
       Object.assign(this, resto); Object.assign(this.stats, stats);
       this.cajas = cajas.map((d, i) => Object.assign(new J.Caja(this, i, d.especie, d.animal), d));
       this.mirando = J.limita(this.mirando || 0, 0, this.cajas.length - 1); return true;

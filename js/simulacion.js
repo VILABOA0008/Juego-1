@@ -101,15 +101,14 @@ J.Caja = class {
     if (!this.dentro || this.t - this.vale < 0.8) return;
     this.dentro = false; if (!this.lab.atiende?.(this) || J.TAREAS[m.id].imposible) return;
     if (++m.ign < 5) return;
-    m.ign = 0; const h = this.habitos, x = J.TAREAS[m.id].habito; h[x] *= 0.9;
-    this.lab.desanima?.(this, this.retrocede(m));
+    m.ign = 0; this.lab.desanima?.(this, this.descuenta(m));
   }
-  // Un error cuesta los aciertos de este paso. Si no había ninguno, vuelve al paso anterior.
-  retrocede(m) {
-    if (m.van > 0) { m.van = 0; return 'Empieza de cero este paso.'; }
-    if (m.paso === 0) return '';
-    m.paso--; if (m.id === 'acercarse') this.habitos.acercarse = Math.min(this.habitos.acercarse, [0.15, 0.45, 0.75][m.paso]);
-    return `Retrocede: otra vez ${J.texto(J.TAREAS[m.id].pasos[m.paso].txt, this.especie)}.`;
+  // Un error cuesta un acierto. Los pasos superados y lo aprendido no se pierden.
+  descuenta(m) { if (!m.van) return ''; m.van--; return `Un acierto menos: ${m.van} de ${J.ACIERTOS}.`; }
+  // Aunque se le esté pidiendo otra cosa, puede apretar la palanca. Si eso se premia, se salta los pasos que faltaban.
+  adelanta(m) {
+    if (m.id !== 'acercarse' || m.paso >= 3 || this.t - this.tocada > 1.2) return false;
+    m.paso = 3; m.van = 0; this.habitos.acercarse = Math.max(this.habitos.acercarse, 0.8); this.lab.subePaso(this, m); return true;
   }
   get ahora() { return this.t - this.vale < 0.12; }        // está cumpliendo el paso que se moldea
 
@@ -156,7 +155,7 @@ J.Caja = class {
       explorar: 1.5 * calma, olisquear: 0.4 * calma + q.olisquear * 4, asear: 0.28 * calma * (R.asea || 1) + h.patas * 3.5 + q.patas * 4 + (this.moldeo?.id === 'cara' ? 0.5 : 0),
       girar: 0.12 + h.girar * 5 + q.girar * 5 + (this.moldeo?.id === 'girar' ? 0.6 : 0), erguir: 0.22 + h.erguir * 5 + q.erguir * 5 + (this.moldeo?.id === 'erguir' ? 0.4 : 0), quieta: (R.pausa ? 0.7 : 0.05) + quieto,
       // Al cubo: a medio aprender, aprieta de vez en cuando; bien aprendido, se pone en serio.
-      palanca: ap.palanca ? 0.022 + h.acercarse * (this.moldeo?.id === 'acercarse' && this.moldeo.paso === 3 ? 0.75 : 0.035) + Math.max(this.fuerza ** 3, this.programa === 'EVI' ? this.evita * 0.7 : 0) * this.ganas() : 0,
+      palanca: ap.palanca ? 0.022 + h.acercarse * (this.moldeo?.id !== 'acercarse' ? 0.035 : this.moldeo.paso === 3 ? 0.5 : 0.13) + Math.max(this.fuerza ** 3, this.programa === 'EVI' ? this.evita * 0.7 : 0) * this.ganas() : 0,
       rueda: ap.rueda ? 0.13 : 0, canica: ap.canica ? 0.12 + h.canica * 5 + (this.moldeo?.id === 'canica' ? 0.6 : 0) : 0,
       // Falk, 1961: con comida intermitente y agua al lado, bebe muchísimo justo después de comer.
       beber: ap.bebedero ? (['IF', 'IV', 'TF'].includes(this.programa) && this.desdeRef < 5 ? 9 : 0.08) : 0,
@@ -181,9 +180,11 @@ J.Caja = class {
     }[tipo]();
     Object.assign(this.accion, { tipo, t: 0 });
   }
-  rumbo(rnd) {                                  // adónde pasea: si acercarse se ha premiado, ronda la palanca
+  // Adónde pasea. Si acercarse se ha premiado, ronda la palanca, pero sigue yéndose a las esquinas de vez en cuando.
+  rumbo(rnd) {
     const { ap, habitos: h } = this, P = J.SITIOS.palanca, y0 = ap.rueda ? 1.9 : 1, x1 = ap.canica ? 4.2 : 4.9;
-    if (Math.random() < h.acercarse * 0.85) { const r = J.mezcla(2.1, 0.5, h.acercarse); return { x: J.limita(P.x + rnd(-0.1, r), 1.2, x1), y: J.limita(P.y + rnd(-r, r * 0.7), y0, 3.7) }; }
+    if (Math.random() < h.acercarse * 0.7) { const r = J.mezcla(2.1, 0.5, h.acercarse); return { x: J.limita(P.x + rnd(-0.1, r), 1.2, x1), y: J.limita(P.y + rnd(-r, r * 0.7), y0, 3.7) }; }
+    if (Math.random() < 0.3) return { x: Math.random() < 0.7 ? x1 : 1.4, y: Math.random() < 0.5 ? y0 : 3.7 };
     return { x: rnd(1.3, x1), y: rnd(y0, 3.7) };
   }
   camina(d0, dt) {
@@ -246,7 +247,7 @@ J.Caja = class {
     if (this.curva.length > 700) this.curva.shift();
     if (this.golpeModo) { this.golpe = 0.3; this.miedo = Math.min(1, this.miedo + 0.3 * (this.rasgo.susto || 1)); lab.avisa(this, '¡clac!'); }
     lab.respuesta(this, donde, ref);
-    if (ref) { if (p === 'CONC') { this.dos[2] *= 0.96; this.dos[3] *= 0.96; this.dos[2 + lado]++; this.cebo[lado] = (0.4 + Math.random() * 1.2) * (lado ? 18 : 6); } if (p === 'RP') this.razonP = Math.ceil(this.razonP * 1.18 + 0.5); this.entrega(); if (m?.id === 'acercarse' && m.paso === 3) { this.lab.desanima?.(this, this.acierta(m, true).txt, 'bien'); return; } this.refuerza(0.07); return; }
+    if (ref) { if (p === 'CONC') { this.dos[2] *= 0.96; this.dos[3] *= 0.96; this.dos[2 + lado]++; this.cebo[lado] = (0.4 + Math.random() * 1.2) * (lado ? 18 : 6); } if (p === 'RP') this.razonP = Math.ceil(this.razonP * 1.18 + 0.5); this.entrega(); if (m?.id === 'acercarse') { this.lab.desanima?.(this, this.acierta(m, true).txt, 'bien'); return; } this.refuerza(0.07); return; }
     if (this.luzModo && !this.luzOn) { this.discr = Math.min(1, this.discr + 0.024 * this.ritmo * (this.rasgo.discr || 1)); return; }
     // Aflojar: solo cuando lleva más respuestas sin comida de las que está acostumbrada a hacer.
     if (['EVI', 'AUTO', 'TF', 'DRL', 'CONC'].includes(p) || this.cuentaRef <= this.tolera) return;
@@ -273,24 +274,24 @@ J.Caja = class {
   aMano() {
     this.entrega();
     const m = this.moldeo, voz = J.CONDUCTAS[this.especie], tarde = this.t - this.tocada;
-    if (m && this.t - this.vale < 0.8) return this.acierta(m);
+    if (m && (this.t - this.vale < 0.8 || (m.id === 'acercarse' && tarde < 1.2))) return this.acierta(m);
     if (this.ultima?.tipo === 'palanca' && tarde < 3) {      // cada segundo de retraso le quita fuerza
       this.marca(); this.refuerza(0.085 * (1 - tarde * 0.2));
       return { tipo: 'bien', que: 'palanca', txt: tarde < 1 ? `Justo a tiempo: has premiado ${voz.palanca}.` : 'Un poco tarde. Cuenta, pero menos.' };
     }
     if (this.t < this.espera || this.comida > 1) return { tipo: 'mal', txt: 'Espera a que se la coma.' };
-    const antes = this.fuerza, q = this.sinVenir(0.24, 0.08), atras = m ? this.retrocede(m) : '';
+    const antes = this.fuerza, flojo = this.lab.desc?.efecto ? 1 : 0.4, q = this.sinVenir(0.24 * flojo, 0.08 * flojo), atras = m ? this.descuenta(m) : '';   // al principio, los errores pesan menos
     const que = q ? `A destiempo: has premiado ${voz[q === 'patas' ? 'asear' : q]}.` : 'A destiempo: no venía a cuento de nada.';
     return { tipo: 'mal', que: 'fallo', txt: `${que} ${atras || (antes > 0.15 ? 'La palanca pierde sentido.' : '')}`.trim() };
   }
   marca() { const f = this.curva[this.curva.length - 1]; if (f && this.t - this.tocada < 1.5) f[2] = 1; }
   acierta(m, solo) {                              // solo: la bolita la ha dado el comedero
-    const T = J.TAREAS[m.id], h = this.habitos, paso = T.pasos[m.paso]; this.vale = -9; this.dentro = false; m.ign = 0; this.espera = this.t + 1.1;
+    const T = J.TAREAS[m.id], h = this.habitos, salto = this.adelanta(m); this.vale = -9; this.dentro = false; m.ign = 0; this.espera = this.t + 1.1;
     h[T.habito] = Math.min(1, h[T.habito] + 0.15 * this.ritmo * (1 - h[T.habito] * 0.4));
     if (T.imposible) return { tipo: 'mal', que: 'cara', txt: 'Has premiado lavarse la cara… y ahora se lava más las patas.' };
     if (m.id === 'acercarse' && m.paso === 3) { if (!solo) this.marca(); this.refuerza(0.09); }
     this.lab.aproxima(this);
-    if (++m.van < J.ACIERTOS) return { tipo: 'bien', que: m.id, txt: `Bien: ${m.van} de ${J.ACIERTOS}.` };
+    if (++m.van < J.ACIERTOS) return { tipo: 'bien', que: m.id, txt: `${salto ? `Se ha adelantado: ${this.especie === 'paloma' ? 'ha picado el disco' : 'ha apretado la palanca'} sin que se lo pidieras.` : 'Bien:'} ${m.van} de ${J.ACIERTOS}.` };
     m.van = 0; m.paso++; this.lab.subePaso(this, m);
     if (m.id === 'acercarse') h.acercarse = Math.max(h.acercarse, [0, 0.4, 0.7, 0.95, 1][m.paso]);
     if (m.paso < T.pasos.length) return { tipo: 'bien', que: m.id, txt: `Paso superado. Ahora, ${J.texto(T.pasos[m.paso].txt, this.especie)}.` };

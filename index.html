@@ -30,7 +30,7 @@
 <section id="juego" class="hoja ancha" role="tabpanel">
   <div class="tira">
     <div><span>Dinero</span><b id="rDinero"></b></div>
-    <div id="cBolitas"><span>Bolitas</span><b id="rBolitas"></b></div>
+    <div id="cBolitas"><span>Bolitas</span><b><em id="rBolitas"></em><i id="rTolva"></i></b></div>
     <div><span>Publicadas</span><b id="rPublicadas"></b></div>
     <button class="objetivo" id="objetivo"><b></b><progress id="avance" max="1" value="0"></progress></button>
   </div>
@@ -49,7 +49,7 @@
       <div class="dock">
         <p id="eco" aria-live="polite"></p>
         <button id="bolita" class="gordo">Dar bolita</button>
-        <button id="prensar">Fabricar <small>+6 bolitas</small></button>
+        <button id="prensar"><span>Fabricar</span> <small></small></button>
         <button id="arreglar" class="aviso" hidden>Desatascar</button>
       </div>
     </div>
@@ -93,16 +93,22 @@
       <section class="panel" id="pTienda">
         <h2>Tienda</h2>
         <h3 id="tCaja">Para esta caja</h3><div id="tiendaCaja" class="lista"></div>
-        <h3>Para el laboratorio</h3><div id="tiendaLab" class="lista"></div>
+        <h3>Bolitas</h3><div id="tiendaBol" class="lista"></div>
+        <h3 id="tLab">Para el laboratorio</h3><div id="tiendaLab" class="lista"></div>
       </section>
       <section class="panel" id="pNotas">
         <h2>Notas</h2><ul id="diario" class="diario"></ul>
         <details class="nota" id="dPublicadas"><summary>Investigaciones publicadas</summary><div class="chips" id="publicadas"></div></details>
         <details class="nota"><summary>Cómo se juega</summary>
-          <p>Mira a la rata y da la bolita justo cuando haga lo que te interesa. Lo repetirá. Si la das a destiempo pierdes los aciertos de ese paso, o retrocedes, y puedes crearle una manía.</p>
+          <p>Mira a la rata y da la bolita justo cuando haga lo que te interesa. Lo repetirá. Si la das a destiempo pierde un acierto, nunca lo aprendido. Si te pasa mucho, puede coger una manía. Mientras aprende sigue siendo una rata: se va a otra esquina, vuelve o aprieta la palanca antes de tiempo. Eso último también se puede premiar.</p>
+          <p>Fabricar bolitas te ocupa las manos unos segundos, y entonces no puedes dar ninguna. En la tienda hay formas de tardar menos, de hacer más por tanda y de que se hagan solas.</p>
           <p>El comedero se programa: apagado, con cada palanca, y luego lo que vayas descubriendo. Premiar siempre enseña rápido, pero gasta mucho.</p>
           <p>Cada investigación pide un montaje, una caja y tiempo. Con más ratas va más deprisa, hasta cuatro. A partir de ahí hay que esperar, y es mejor empezar otra.</p>
           <p>El tiempo solo pasa con el juego abierto. Una rata de verdad tardaría unas tres veces más.</p></details>
+        <details class="nota"><summary>Tu partida</summary>
+          <p>Se guarda sola en este navegador, cada pocos segundos y al salir. <b id="guardado"></b></p>
+          <p>Cada persona tiene la suya en su móvil, aunque entréis en la misma dirección. No pasa de un aparato a otro, y se borra si limpias los datos del navegador.</p>
+          <p>En iPhone, Safari puede borrarla si pasas una semana sin entrar. Se evita añadiendo la página a la pantalla de inicio, que lleva su propia partida.</p></details>
         <details class="nota"><summary>Ajustes</summary>
           <div class="ajuste"><span>Dibujo</span><div class="chips" id="estilos" role="group" aria-label="Estilo de dibujo"></div></div>
           <label class="casilla"><input type="checkbox" id="oSonido"> Sonido y vibración al dar bolitas</label>

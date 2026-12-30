@@ -65,6 +65,9 @@ progress::-webkit-progress-bar { background: var(--linea); } progress::-webkit-p
 .rotulo.abajo { top: auto; bottom: 8px; left: auto; right: 8px; font-weight: 400; }
 .dock { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .dock .gordo { min-width: 220px; min-height: 50px; } .dock small { font-size: 13px; }
+.dock .gordo:disabled { border-color: var(--linea); }
+#prensar { position: relative; overflow: hidden; } #prensar > * { position: relative; } #prensar.ocupado::before { content: ''; position: absolute; inset: 0; background: var(--laton); opacity: .45; transform-origin: left; animation: llena var(--dura, 3s) linear both; } @keyframes llena { from { transform: scaleX(0); } }
+.tira em { font-style: normal; } .tira i { font: 600 14px var(--rotulo); color: var(--gris); }
 #eco { flex: 1 1 100%; min-height: 25px; font-weight: 600; } #eco.bien { color: var(--verde2); } #eco.mal { color: var(--rojo); }
 .gordo.ahora { box-shadow: 0 0 0 4px rgba(217, 164, 65, .55); }
 
