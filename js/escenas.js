@@ -55,17 +55,18 @@ J.reparte = (n, w, h) => {
 // Cada vez redibuja solo unas cuantas cajas, por turnos: con 24 sigue yendo fluido.
 // Devuelve las zonas que se pueden pulsar.
 J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, rotulo = () => null, presupuesto = 7 } = {}) => {
-  const n = cajas.length + (hueco ? 1 : 0), zonas = [];
+  const n = Math.max(4, cajas.length + (hueco ? 1 : 0)), zonas = [];      // siempre se ven al menos cuatro estantes
   let papel;
   const celda = (c, z, cw, ch, dpr) => {
     const abajo = 0.3, suelo = ch * (1 - abajo), f = J.limita(ch * 0.075, 10, 15), k = z.k;
     c.save(); c.beginPath(); c.rect(z.x, z.y, cw, ch); c.clip(); c.translate(z.x, z.y);
-    const camara = (ctx) => { const g = new J.Camara(ctx, est, J.VISTAS.lateral).encuadra(J.volumen(k), cw * 0.06, ch * 0.06, cw * 0.88, ch * (0.92 - abajo)); g.oy += suelo - g.P(0, J.CAJA.D, -0.5)[1]; g.version = Math.abs(z.i) % 3; return g; };
+    const camara = (ctx) => { const g = new J.Camara(ctx, est, J.VISTAS.lateral).encuadra(J.volumen(k || { ap: { comedero: 1 } }), cw * 0.06, ch * 0.06, cw * 0.88, ch * (0.92 - abajo)); g.oy += suelo - g.P(0, J.CAJA.D, -0.5)[1]; g.version = Math.abs(z.i) % 3; return g; };
     const estante = (ctx) => { const g = new J.Camara(ctx, est, J.VISTAS.lateral), a = Math.max(3, ch * 0.028); g.k = Math.min(1, cw / 260); est.cara(g, [[-4, suelo], [cw + 4, suelo], [cw + 4, suelo + a], [-4, suelo + a]], 'estante', 1, {}); };
-    const base = J.capa(['lab', est.id, cw, ch, dpr, z.hueco ? 'hueco' : J.firmaCaja(k), Math.abs(z.i) % 3].join(), cw, ch, dpr, (q) => { estante(q); if (!z.hueco) J.capaFija(camara(q), k); });
+    const base = J.capa(['lab', est.id, cw, ch, dpr, k ? J.firmaCaja(k) : z.vacio ? 'trasto' + (z.n % 3) : 'hueco', Math.abs(z.i) % 3].join(), cw, ch, dpr, (q) => { estante(q); if (k) J.capaFija(camara(q), k); else if (z.vacio) J.trasto(camara(q), z.n % 3); });
     c.drawImage(papel, z.x * dpr, z.y * dpr, cw * dpr, ch * dpr, 0, 0, cw, ch); c.drawImage(base, 0, 0, cw, ch);
     const x = cw * 0.06, y = suelo + ch * 0.045, a = cw * 0.88, b = ch * (abajo - 0.075);
-    if (z.hueco) {
+    if (z.vacio) { /* un estante sin caja: solo lo que haya encima */ }
+    else if (z.hueco) {
       c.strokeStyle = c.fillStyle = est.pal.texto; c.globalAlpha = 0.6; c.lineWidth = 1.5; c.setLineDash([6, 6]); c.strokeRect(x, ch * 0.12, a, ch * (0.86 - abajo)); c.setLineDash([]); c.globalAlpha = 1;
       c.textAlign = 'center'; c.font = `600 ${J.limita(f * 1.1, 12, 17)}px ${J.LETRA}`; hueco.split('\n').forEach((l, i) => c.fillText(l, x + a / 2, ch * 0.36 + i * f * 1.5));
     } else {
@@ -81,7 +82,7 @@ J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, rotulo = () => nul
   J.enLienzo(cv, (c, w, h, dpr, nuevo) => {
     const [cols, filas] = J.reparte(n, w, h), cw = Math.floor(w / cols), ch = Math.min(Math.floor(h / filas), Math.floor(cw * 0.98)), x0 = Math.floor((w - cw * cols) / 2), y0 = Math.floor((h - ch * filas) / 2);
     papel = J.capa(['papel', est.id, w, h, dpr].join(), w, h, dpr, (q) => est.fondo(q, w, h, 'celda'));
-    for (let i = 0; i < n; i++) zonas.push({ i: i < cajas.length ? cajas[i].i : -1, k: cajas[i], x: x0 + (i % cols) * cw, y: y0 + Math.floor(i / cols) * ch, w: cw, h: ch, hueco: i >= cajas.length });
+    for (let i = 0; i < n; i++) zonas.push({ i: i < cajas.length ? cajas[i].i : -1, k: cajas[i], x: x0 + (i % cols) * cw, y: y0 + Math.floor(i / cols) * ch, w: cw, h: ch, n: i, hueco: !!hueco && i === cajas.length, vacio: i > cajas.length || (!hueco && i === cajas.length) });
     const firma = [est.id, w, h, n, hueco, cajas[0]?.i].join(), todo = nuevo || cv.firma !== firma;
     if (todo) { cv.firma = firma; cv.turno = 0; c.drawImage(papel, 0, 0, w, h); }
     const empieza = performance.now(); let hechas = 0;

@@ -35,5 +35,7 @@ J.FUENTES = {
   garcia1966: { cita: 'Garcia, J. y Koelling, R. A. (1966). Relation of cue to consequence in avoidance learning. Psychonomic Science, 4, 123–124.', url: 'https://doi.org/10.3758/BF03342209' },
   hammond1980: { cita: 'Hammond, L. J. (1980). The effect of contingency upon the appetitive conditioning of free-operant behavior. JEAB, 34, 297–304.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1333008/', libre: true },
   chomsky1959: { cita: 'Chomsky, N. (1959). A review of B. F. Skinner’s Verbal Behavior. Language, 35, 26–58.', url: 'https://doi.org/10.2307/411334' },
+  broomer2023: { cita: 'Broomer, M. C. y Bouton, M. E. (2023). A comparison of renewal, spontaneous recovery, and reacquisition after punishment and extinction. Learning & Behavior, 51, 262–273.', url: 'https://link.springer.com/article/10.3758/s13420-022-00552-2', libre: true },
+  bouton2012: { cita: 'Bouton, M. E., Winterbauer, N. E. y Todd, T. P. (2012). Relapse processes after the extinction of instrumental learning. Behavioural Processes, 90, 130–141.', url: 'https://doi.org/10.1016/j.beproc.2012.03.004' },
   staddon1971: { cita: 'Staddon, J. E. R. y Simmelhag, V. L. (1971). The «superstition» experiment: a reexamination. Psychological Review, 78, 3–43.', url: 'https://doi.org/10.1037/h0030305' },
 };

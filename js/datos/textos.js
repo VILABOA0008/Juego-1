@@ -3,7 +3,7 @@ J.RUMBO = [
   { t: 'La idea en una frase', h: `<p class="grande">Llevas un laboratorio de conducta desde los años 30. Montas experimentos con ratas en cajas, esperas a que ocurra lo que tiene que ocurrir y lo publicas.</p>
     <p>Cada investigación te da algo nuevo que hacer: otra forma de programar el comedero, otro aparato, otra especie. Con el dinero vas comprando cajas, aparatos y mejores formas de hacer bolitas.</p>` },
   { t: 'El bucle', h: `<ol><li><b>Entrenar.</b> Un animal nuevo no sabe nada. Le enseñas a mano, paso a paso, o esperas a que descubra la palanca solo.</li><li><b>Montar.</b> Eliges una investigación del árbol, qué cajas participan y cómo se programa su comedero.</li><li><b>Esperar y mirar.</b> Cada una pide un tiempo y que pase algo concreto. Mientras tanto montas otra.</li><li><b>Publicar.</b> Cobras un premio fijo y se abren las siguientes.</li></ol>
-    <p>Lo que frena es el tiempo y las cajas: cada caja solo puede estar en una investigación. Dos ratas en la misma van más rápido, y con cuatro tardas la mitad. La quinta ya no suma, así que compensa abrir otra investigación.</p>
+    <p>Lo que frena es el tiempo y las cajas: cada caja solo puede estar en una investigación. Con dos ratas en la misma acaba antes, y con cuatro tardas la mitad. La quinta ya no suma, así que compensa abrir otra investigación.</p>
     <p>La caja de control es opcional y vale para una sola investigación: con ella se tarda un cuarto menos.</p>` },
   { t: 'Las fases', h: `<div class="tabla"><table><thead><tr><th>Fase</th><th>Qué haces</th><th>Qué cambia</th></tr></thead><tbody>
     <tr><td>1. Una rata</td><td>Montas la palanca, moldeas a mano y programas el comedero</td><td>Todo es atención y puntería</td></tr>
@@ -11,16 +11,25 @@ J.RUMBO = [
     <tr><td>3. La batería</td><td>Hasta 12 ratas, con ramas: miedo, paciencia, sed, cría, canica</td><td>Repartes cajas y miras curvas</td></tr>
     <tr><td>4. El palomar</td><td>Hasta 4 palomas, más rápidas y con sus rarezas</td><td>La máquina ya moldea por ti</td></tr>
     <tr><td>5. El final</td><td>Una última investigación</td><td>El sujeto eres tú</td></tr></tbody></table></div>
-    <p>Un jugador automático, que no lee ni se distrae y casi siempre tiene cuatro investigaciones en marcha, termina en unas dos horas y cuarto. Una persona debería quedar dentro de las 3 a 6 que pediste, pero eso hay que comprobarlo jugando.</p>` },
+    <p>Un jugador automático, que no lee ni se distrae y casi siempre tiene cuatro investigaciones en marcha, termina en unas dos horas y media. Una persona debería quedar dentro de las 3 a 6 que pediste, pero eso hay que comprobarlo jugando.</p>` },
   { t: 'Qué hay de real en cómo se porta la rata', h: `<p>He tomado como guía las cifras de <a href="https://www.bfskinner.org/wp-content/uploads/2016/02/BoO.pdf" target="_blank" rel="noopener">«The Behavior of Organisms»</a> (Skinner, 1938). En el juego todo va unas <b>tres veces más rápido</b>, para que no sea eterno.</p>
     <div class="tabla"><table><thead><tr><th>Situación</th><th>En sus ratas</th><th>En el juego</th></tr></thead><tbody>
     <tr><td>Dejas de darle comida tras unos 100 premios</td><td>86 respuestas en una hora, a rachas</td><td>Unas 80 en 20 minutos</td></tr>
     <tr><td>Una bolita cada cierto tiempo</td><td>De 3 a 6 respuestas por minuto, con esperas de 3 a 9 minutos</td><td>Unas 20 por minuto, con esperas de 20 segundos</td></tr>
     <tr><td>Una bolita cada muchas respuestas</td><td>Carreras de más de 100 por minuto y pausas al comer</td><td>Unas 70 por minuto contando las pausas</td></tr>
     <tr><td>Pedirle demasiado de golpe</td><td>Dos ratas no pasaron de 64 respuestas por bolita, y una dejó de responder</td><td>De 1 a 40 se planta. De 1 a 20 lo supera</td></tr>
-    <tr><td>Comida gratis, haga lo que haga</td><td>Baja hasta una cuarta parte, sin llegar a cero</td><td>Baja más, de 19 a 2 o 3 por minuto, y tampoco llega a cero</td></tr></tbody></table></div>
-    <p>Por eso ahora aprieta menos cuando ha medio aprendido: come despacio, se distrae y solo coge ritmo con práctica.</p>
-    <p><b>Lo que es invención mía:</b> que haya pasos y aciertos contados, cuánto dura una manía y que una investigación se acorte con más cajas. Dar comida a destiempo sí debilita lo aprendido, pero nadie lo ha medido en aciertos.</p>` },
+    <tr><td>Comida gratis, haga lo que haga</td><td>Baja hasta una cuarta parte, sin llegar a cero</td><td>Baja más, de 19 a 1 o 2 por minuto, y tampoco llega a cero</td></tr>
+    <tr><td>Pasa el tiempo sin ver la palanca</td><td>86 respuestas sin comida al momento, 69 tras 45 días</td><td>El tiempo no borra nada. Baja al hacerlo sin premio</td></tr></tbody></table></div>
+    <p>Lo de olvidar y volver a aprender lo he sacado de aquí:</p>
+    <div class="tabla"><table><thead><tr><th>Situación</th><th>En los estudios</th><th>En el juego</th></tr></thead><tbody>
+    <tr><td>Se pone de pie sin que nadie la premie</td><td><a href="https://doi.org/10.1371/journal.pone.0185129" target="_blank" rel="noopener">19 veces en 5 minutos</a>, en un recinto nuevo: una cada 15 segundos</td><td>Una cada 20 segundos</td></tr>
+    <tr><td>Se lava</td><td>Menos de una vez en esos 5 minutos</td><td>Una cada medio minuto. Exagerado, para que se vea</td></tr>
+    <tr><td>Da una vuelta</td><td>No he encontrado ninguna cifra fiable</td><td>Gira cada 25 segundos y completa la vuelta cada 2 minutos. Es a ojo</td></tr>
+    <tr><td>La vuelves a premiar cuando ya lo había dejado</td><td><a href="https://link.springer.com/article/10.3758/s13420-022-00552-2" target="_blank" rel="noopener">Aprende antes que la primera vez</a></td><td>De 3 a 5 bolitas, en vez de 11 a 13</td></tr>
+    <tr><td>La vuelves a premiar después de castigarla</td><td>Ni antes ni después que la primera vez</td><td>Las mismas bolitas que la primera</td></tr></tbody></table></div>
+    <p>También anda distinto. <a href="https://doi.org/10.1007/s004220050446" target="_blank" rel="noopener">Las ratas exploran</a> pegadas a las paredes y vuelven siempre a un mismo rincón, así que aquí hacen lo mismo. Y <a href="https://doi.org/10.1631/jzus.b2300562" target="_blank" rel="noopener">se lavan en orden</a>: patas, cara y cuerpo.</p>
+    <p>Cuando ha medio aprendido aprieta poco: come despacio, se distrae y solo coge ritmo con práctica.</p>
+    <p><b>Lo que es invención mía:</b> que haya pasos y aciertos contados, que olvidar un movimiento lleve unos cinco minutos, que quede justo una quinta parte y que una investigación se acorte con más cajas. Dar comida a destiempo sí debilita lo aprendido, pero nadie lo ha medido en aciertos.</p>` },
   { t: 'Qué se puede moldear y qué no', h: `<p>Preguntabas si es real que algunas cosas no se dejan. Lo es, con un matiz: <b>dar vueltas sí se puede</b>. Es casi el ejemplo clásico, Skinner lo hacía con palomas en minutos. Lo que se resiste son algunos gestos de aseo.</p>
     <p>En 1979 premiaron con comida tres gestos de aseo en ratas. Lavarse las patas y lavarse el cuerpo aumentaron. Lavarse la cara, no. Y al premiar la cara, lo que subía era lavarse las patas. En el juego pasa exactamente eso.</p>
     <p>Hay un segundo límite más adelante: la rata de la canica, que sabe hacer la secuencia perfecta y un día empieza a quedarse la canica para morderla. Es la «mala conducta» que describieron los Breland.</p>` },
@@ -62,6 +71,12 @@ J.DECIDIDO = [
   ['¿Y si acaba de cambiar a otra cosa?', 'Cuenta', 'Tienes algo más de un segundo de margen. Y si casi lo hace, la bolita ni suma ni resta.'],
   ['¿Cómo sé en qué paso está?', 'Cada paso, su postura', 'Levantar las patas, ponerse de pie y estirarse hasta arriba se distinguen a la vista, y el texto de abajo a la derecha usa las mismas palabras que el paso. Dar vueltas y la canica van igual.'],
   ['¿Hace la rata solo lo que toca?', 'No, va por libre', 'Aunque esté aprendiendo se va a la otra esquina, y desde la palanca también. Puede apretarla antes de que se lo pidas: si la premias, se salta los pasos que faltaban.'],
+  ['¿Da vueltas o se levanta sin enseñárselo?', 'Sí, de vez en cuando', 'Al azar, cada 20 o 30 segundos. Solo lo hace mucho si lo premias.'],
+  ['¿Se olvida lo que aprende?', 'Sí, hasta un mínimo', 'Cada vez que lo hace sin bolita, baja. Queda algo más que al principio, y por debajo no cae. Vale para la palanca y para los demás movimientos.'],
+  ['¿Y si lo vuelves a premiar?', 'Lo aprende mucho antes', 'Tenías razón, está medido en ratas. En el moldeamiento basta un acierto por paso en vez de tres. Hay una investigación nueva sobre esto, «Lo olvidado vuelve antes».'],
+  ['¿Cómo se ve lo que sabe?', 'Una barra por movimiento', 'En la caja, con las veces que lo hace por minuto y una raya que marca lo que conservaría.'],
+  ['¿Cómo se mueve?', 'Menos artificial', 'Hace curvas, acelera, frena, se para a oler y mira a los lados. Va pegada a la pared y tiene su rincón. Arrastra la cola y come sentada.'],
+  ['¿Se ven todas las cajas desde el inicio?', 'Sí, con un botón', '«Ver todas las cajas» enseña los estantes de perfil, aunque solo tengas una.'],
   ['¿Fabricar bolitas es gratis?', 'Te ocupa las manos', 'Tres segundos por tanda, y mientras tanto no puedes dar ninguna ni empezar otra. El comedero sigue a lo suyo.'],
   ['¿Se puede ir comprando?', 'Sí, las compras siguen', 'Apartado de bolitas en la tienda desde el principio: molde, rodillo, máquina y tolva, con varios niveles cada uno.'],
   ['¿Cómo se comporta la rata?', 'Más real y algo más ágil', 'Ajustada a las cifras de Skinner, a triple velocidad. Aprieta poco cuando ha medio aprendido. La comparación está en Rumbo.'],
@@ -77,6 +92,18 @@ J.DECIDIDO = [
 
 // rec = índice de la opción que recomiendo
 J.DUDAS = [
+  { id: 'cajas', p: '¿Se entiende ahora lo de las cajas?', por: 'Una caja es una rata. Eliges cuáles participan en cada investigación y, con más ratas en la misma, acaba antes. Al tocar una rata libre te propone dónde ponerla.', rec: 0,
+    ops: [['Sí, así', 'Repartir ratas es la decisión principal a partir de la segunda caja.'], ['Que se repartan solas', 'Cada rata libre se apunta a lo que más falta haga, y tú la cambias si quieres.'], ['Una rata, una investigación', 'Sin equipos. Más cajas solo sirven para tener más cosas a la vez.']] },
+  { id: 'olvido', p: '¿Olvida al ritmo adecuado?', por: 'Si dejas de premiar un movimiento, en dos minutos lo hace la mitad y en unos cinco casi lo ha perdido. Para la palanca hay cifras reales. Para los demás movimientos no las he encontrado, así que esto es a ojo.', rec: 0,
+    ops: [['Está bien', 'Se nota sin tener que estar pendiente.'], ['Más lento', 'Lo que enseñas te dura un buen rato.'], ['Más rápido', 'Obliga a elegir qué mantienes.']] },
+  { id: 'resto', p: '¿Cuánto le queda de lo olvidado?', por: 'Ahora, una quinta parte de lo mejor que llegó a hacerlo. Que queda algo está comprobado. Cuánto, no lo he encontrado.', rec: 1,
+    ops: [['Siempre igual', 'Una quinta parte. Fácil de entender.'], ['Depende de la práctica', 'Cuanto más la hayas entrenado, más le queda. Me parece lo natural, pero no tengo el dato.'], ['Se puede borrar', 'Con castigo, o tras muchas extinciones, vuelve a cero.']] },
+  { id: 'mantener', p: '¿Quién premia los demás movimientos?', por: 'El comedero solo se entera de la palanca. Si quieres que siga dando vueltas, tienes que darle tú las bolitas.', rec: 1,
+    ops: [['Solo tú', 'Son trucos a mano, y se pierden si los dejas.'], ['Un aparato más adelante', 'Un sensor que se compra y permite programar «una bolita cada dos vueltas», como con la palanca.'], ['Los dos desde el inicio', 'Más cosas que configurar en la primera caja.']] },
+  { id: 'castigar', p: '¿Se pueden castigar otros movimientos?', por: 'Ahora solo se castiga la palanca, con el golpe. Tras un castigo no recupera antes lo aprendido, y eso también es real.', rec: 0,
+    ops: [['No, solo la palanca', 'Una investigación y ya está dicho lo que enseña.'], ['Sí, más adelante', 'Quitarle una manía castigándola, y ver que vuelve.'], ['Menos castigo', 'Que el que hay dure lo mínimo.']] },
+  { id: 'natural', p: '¿Qué le falta todavía a la rata?', por: 'He cambiado cómo se mueve. El dibujo es casi el mismo.', rec: 1,
+    ops: [['Nada, vale', 'Pasamos a otra cosa.'], ['Mejor dibujo', 'Cuerpo más fino, pelo, patas de verdad y manchas distintas en cada una.'], ['Más vida', 'Que duerma, que se acerque a ti cuando vas a dar comida, que se asuste si tocas el cristal.'], ['Sonido', 'Pasos, roer y el clic de la palanca.']] },
   { id: 'control2', p: '¿Así la caja de control?', por: 'Te la dejaste sin contestar porque aún no la habías probado. La he hecho como decías: mejora solo la investigación en la que la pones.', rec: 0,
     ops: [['Sí, así', 'Opcional. Apartas una rata y esa investigación tarda un cuarto menos.'], ['Obligatoria en más', 'Ahora solo la exige una. Podría pedirla también el castigo, la superstición o la comida porque sí.'], ['Que cambie el resultado', 'Sin control se puede publicar, pero la ficha queda con un «quizá» hasta que la repitas.']] },
   { id: 'espera', p: '¿Cuánto debe durar una investigación?', por: 'Las primeras, de 2 a 10 minutos con una rata. Las últimas, cerca de 40, que con cuatro ratas se quedan en 20.', rec: 0,

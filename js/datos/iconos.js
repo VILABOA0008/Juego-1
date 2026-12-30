@@ -13,6 +13,7 @@
     otras: '<path d="M33 9a13 11 0 1 0 2 10"/><path d="M35 3v8h-8"/><circle class="b" cx="22" cy="16" r="2"/>',
     aseo: '<path d="M12 27c-4-8-2-18 10-18s14 10 10 18"/><path d="M13 11C9 9 9 3 14 4M31 11c4-2 4-8-1-7"/><path class="m" d="M6 4l32 24"/>',
     extincion: c((x) => 0.9 * (1 - Math.exp(-3.4 * x)) + 0.035 * Math.sin(x * 17) * (1 - x)),
+    reaprender: c((x) => (x < 0.42 ? 0.42 * (1 - Math.exp(-8 * x)) : x < 0.64 ? 0.406 : 0.406 + (x - 0.64) * 1.7), [0.68, 0.78, 0.88]),
     intervalo: c(feston, [0.333, 0.666, 0.995]),
     click: '<path d="M5 11h7l8-7v22l-8-7H5z"/><path class="m" d="M26 10c3 3 3 7 0 10M31 6c6 5 6 13 0 18M36 2c9 8 9 18 0 26"/>',
     control: `${c((x) => x * 0.95)}<path class="m" d="M2 27h14v-3h16v-2h10"/>`,

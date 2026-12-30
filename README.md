@@ -29,7 +29,7 @@ Para probar sin jugarlo entero: Juego, Notas, «Atajos para probar». Salta a cu
 | Aparatos y precios | `js/datos/aparatos.js` |
 | Textos de Rumbo y Dudas | `js/datos/textos.js` |
 | Qué se puede moldear y en qué pasos | `js/moldeo.js` |
-| Caracteres, programas y comportamiento del animal | `js/simulacion.js` |
+| Caracteres, programas, movimiento y cómo aprende y olvida | `js/simulacion.js` |
 | Marcha de las investigaciones, economía, guardado y atajos | `js/partida.js` |
 | Dibujo de la rata y la paloma | `js/animales.js` |
 | Formas de la caja y los aparatos | `js/modelos.js` |

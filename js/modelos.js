@@ -39,6 +39,14 @@ J.capaFija = (g, k) => {
   if (ap.bebedero) { g.caja(2.3, 0.02, 1.55, 0.5, 0.42, 1.15, 'agua'); g.trazo([[2.55, 0.25, 1.55], [2.55, 0.42, 1]], 0.1, 'metal'); }
 };
 
+// Lo que hay en los estantes que todavía no tienen caja.
+J.trasto = (g, n) => {
+  const S = -0.5, frasco = (x, y, r, h, col) => { g.bulto([[x, y, S + r, r], [x, y, S + r * 1.25, r * 0.97], [x, y, S + r * 1.6, r * 0.8]], col); g.caja(x - r * 0.42, y - r * 0.42, S + r * 2.3, r * 0.84, r * 0.84, h * 0.2, 'madera'); };
+  if (n === 0) { [['rojo', 0, 2.5], ['verde', 0.12, 2.3], ['laton', -0.08, 2.6]].forEach(([col, d, l], i) => g.caja(0.6 + d, 1, S + i * 0.34, l, 1.6, 0.3, col)); frasco(4.5, 1.8, 0.5, 1.7, 'agua'); }
+  else if (n === 1) { g.caja(0.4, 0.8, S, 2.4, 2, 1.5, 'madera'); g.caja(0.3, 0.7, S + 1.5, 2.6, 2.2, 0.14, 'madera'); g.caja(3.6, 1, S, 1.7, 1.5, 0.95, 'metal'); g.trazo([[3.9, 2.5, S + 0.95], [4.45, 2.5, S + 1.35], [5, 2.5, S + 0.95]], 0.1, 'laton', { curva: true }); }
+  else { frasco(1.1, 1.6, 0.42, 1.4, 'pellet'); frasco(2.3, 1.7, 0.5, 1.8, 'canica'); g.caja(3.6, 1, S, 2, 1.5, 0.28, 'baseAve'); g.caja(3.7, 1.05, S + 0.28, 1.8, 1.4, 0.24, 'laton'); }
+};
+
 J.capaViva = (g, k, t, { zona = false } = {}) => {
   const { W, D, H } = J.CAJA, { ap } = k, ave = k.especie === 'paloma', cosas = [], pon = (x, y, f) => cosas.push([g.hondo(x, y), f]);
   if (ap.comedero) g.aro(-0.75, 1.95, 4.05, 0.45, 'xy', 8, k.disco).forEach((p, i) => i && g.bulto([[...p, 0.075]], 'pellet', { liso: true }));

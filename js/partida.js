@@ -147,6 +147,13 @@ J.Partida = class {
   subePaso(k, m) { const r = this.runDe(k); if (r && m.id === 'acercarse') r.m.pasos = Math.max(r.m.pasos || 0, m.paso); }
   aprendido(k, id) { if (!this.ensenado[id]) { this.ensenado[id] = true; this.anota(`${k.animal.nombre} ya sabe ${J.CONDUCTAS[k.especie][id === 'acercarse' ? 'palanca' : id].replace('jugar con', 'llevar')}.`); } }
 
+  // Lo aprendido se va si deja de haber comida, y vuelve mucho antes que la primera vez.
+  olvida(k, x) { this.anota(`${k.animal.nombre} ${x === 'palanca' ? 'casi ha dejado de' : 'se está olvidando de'} ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x]}. Hace rato que no le vale de nada.`); }
+  reaprende(k, x, n) {
+    this.anota(`${k.animal.nombre} vuelve a ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x]}${n ? ` tras ${n} bolitas${k.primera > n ? `. La primera vez hicieron falta ${k.primera}` : ''}` : ', y mucho antes que la primera vez'}.`);
+    if (x === 'palanca') { const r = this.apunta(k, 'vuelta'); if (r && r.control !== k.i) Object.assign(r.m, { antes: k.primera, ahora: n }); }
+  }
+
   paso(dt) {
     this.t += dt;
     this.guarda(((this.ap.prensa || 0) * dt) / 6);
@@ -239,7 +246,7 @@ J.Partida = class {
   salta(fase) {
     this.nueva(); this.marcha = [];
     const hechas = { mesa: ['moldeamiento', 'efecto', 'registro', 'otras'] };
-    hechas.bateria = [...hechas.mesa, 'aseo', 'extincion', 'intervalo', 'control', 'click', 'razon', 'gratis', 'variables', 'bateria'];
+    hechas.bateria = [...hechas.mesa, 'aseo', 'extincion', 'reaprender', 'intervalo', 'control', 'click', 'razon', 'gratis', 'variables', 'bateria'];
     hechas.palomar = [...hechas.bateria, 'castigo', 'discriminacion', 'supersticion', 'drl', 'razonprog', 'polidipsia', 'herencia', 'cadena', 'palomar'];
     hechas.final = J.INVESTIGACIONES.filter((d) => d.juego && d.id !== 'espejo').map((d) => d.id);
     for (const id of hechas[fase]) this.desc[id] = true;
@@ -253,7 +260,7 @@ J.Partida = class {
       k.ap.palanca = 1; if (tarde && i % 2) k.ap.insonora = 1;
       if (k.especie === 'rata' && fase !== 'mesa') for (const [a, m, x] of [['luz', 3, 0], ['bebedero', 5, 4], ...(fase === 'final' ? [['rueda', 4, 1], ['canica', 6, 2]] : [])]) if (i % m === x) k.ap[a] = 1;
       k.ponPrograma(pr[i % pr.length]); if (k.especie === 'paloma') k.ponPrograma(['RV', 'IV'][i % 2]);
-      Object.assign(k, { fuerza: 0.85, pico: 0.85, habitual: 5, sabe: { acercarse: true }, paciencia: 0.8 }); k.habitos.acercarse = 1;
+      Object.assign(k, { fuerza: 0.85, pico: 0.85, habitual: 5, sabe: { acercarse: true }, paciencia: 0.8 }); k.habitos.acercarse = 1; k.repasa();
     });
     Object.assign(this, { dinero: { mesa: 90, bateria: 220, palomar: 320, final: 400 }[fase], bolitas: this.tolva, diario: [], mirando: 0 });
     Object.assign(this.stats, { manuales: 60, reforzadas: 200, respuestas: 500, entregadas: 300 }); this.anota('Has saltado a esta fase para probarla. La partida anterior se ha borrado.');
@@ -266,7 +273,7 @@ J.Partida = class {
     try {
       const f = ['dinero', 'bolitas', 't', 'ap', 'desc', 'ensenado', 'marcha', 'stats', 'diario', 'atascos', 'derivo', 'clics', 'fin', 'mirando'], g = { v: 3 };
       for (const x of f) g[x] = this[x];
-      const c = ['especie', 'ap', 'programa', 'ns', 'luzModo', 'tonoModo', 'golpeModo', 'atasco', 'total', 'animal', 'fuerza', 'pico', 'habitual', 'habitos', 'manias', 'sabe', 'moldeo', 'discr', 'supresion', 'evita', 'paciencia', 'razonP', 'deriva', 'dos'];
+      const c = ['especie', 'ap', 'programa', 'ns', 'luzModo', 'tonoModo', 'golpeModo', 'atasco', 'total', 'animal', 'fuerza', 'pico', 'habitual', 'habitos', 'manias', 'sabe', 'moldeo', 'discr', 'supresion', 'evita', 'paciencia', 'razonP', 'deriva', 'dos', 'tope', 'racha', 'sube', 'olvido', 'castigo', 'refs', 'primera', 'rincon', 'vuelveA'];
       g.cajas = this.cajas.map((k) => Object.fromEntries(c.map((x) => [x, k[x]])));
       localStorage.setItem(this.clave, JSON.stringify(g)); this.guardada = Date.now();
     } catch { this.guardada = null; /* sin almacenamiento: se juega igual */ }
@@ -278,7 +285,7 @@ J.Partida = class {
       // Antes la máquina daba el doble y traía la tolva: se cambia por lo equivalente de ahora.
       if (!v) { const n = resto.ap.prensa || 0; Object.assign(resto.ap, { prensa: n * 2, tolva: n + 1 }); }
       Object.assign(this, resto); Object.assign(this.stats, stats);
-      this.cajas = cajas.map((d, i) => Object.assign(new J.Caja(this, i, d.especie, d.animal), d));
+      this.cajas = cajas.map((d, i) => { const k = Object.assign(new J.Caja(this, i, d.especie, d.animal), d); k.repasa(); return k; });
       this.mirando = J.limita(this.mirando || 0, 0, this.cajas.length - 1); return true;
     } catch { this.nueva(); return false; }
   }

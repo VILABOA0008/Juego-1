@@ -37,7 +37,7 @@
   <div class="mesa">
     <div class="vista">
       <div class="barra">
-        <button id="aLab" hidden>Laboratorio</button>
+        <button id="aLab">Ver todas las cajas</button>
         <div class="grupo" id="paginas"><button id="antes" aria-label="Caja anterior">‹</button><span id="cual"></span><button id="despues" aria-label="Caja siguiente">›</button></div>
         <div class="grupo" id="salas" role="group" aria-label="Sala" hidden><button data-sala="rata">Ratas</button><button data-sala="paloma">Palomas</button></div>
       </div>
@@ -67,6 +67,15 @@
         <h2>Moldear a mano</h2>
         <div class="chips" id="tareas" role="group" aria-label="Qué moldear"></div>
         <p class="pie" id="pieMoldeo"></p>
+        <button id="apagar" hidden>Apagar el comedero mientras tanto</button>
+      </section>
+      <section class="bloqueCaja" id="bRata">
+        <h2 id="rNombre"></h2>
+        <p id="rRasgo"></p>
+        <h3>Lo que ha aprendido</h3>
+        <ul class="saberes" id="saberes"></ul>
+        <p class="pie" id="pieSaberes"></p>
+        <button id="baja" class="flojo" hidden></button>
       </section>
       <section class="bloqueCaja" id="bPrograma">
         <h2>Comedero</h2>
@@ -80,16 +89,10 @@
         <canvas id="registro" role="img" aria-label="Registro acumulativo de la caja"></canvas>
         <p class="pie">Cada escalón es una respuesta y cada marca naranja, una bolita. Cuanto más empinada, más rápido trabaja.</p>
       </section>
-      <section class="bloqueCaja" id="bRata">
-        <h2 id="rNombre"></h2>
-        <p id="rRasgo"></p>
-        <dl class="medidas"><div><dt>Aprende</dt><dd id="rAprende"></dd></div><div><dt id="rSoltura0">Palanca</dt><dd><progress id="rSoltura" max="100"></progress></dd></div><div id="dMania" hidden><dt>Manía</dt><dd id="rMania"></dd></div></dl>
-        <button id="baja" class="flojo" hidden></button>
-      </section>
     </div>
 
     <aside class="der">
-      <section class="panel" id="pPublicar"><h2>En marcha</h2><div id="marcha"></div><h3 id="tLibres">Puedes empezar</h3><div id="libres" class="lista"></div><p class="verArbol"><button data-ir="arbol">Ver el árbol</button></p></section>
+      <section class="panel" id="pPublicar"><h2>En marcha</h2><p class="pie" id="pieMarcha"></p><div id="marcha"></div><h3 id="tLibres">Puedes empezar</h3><div id="libres" class="lista"></div><p class="verArbol"><button data-ir="arbol">Ver el árbol</button></p></section>
       <section class="panel" id="pTienda">
         <h2>Tienda</h2>
         <h3 id="tCaja">Para esta caja</h3><div id="tiendaCaja" class="lista"></div>
@@ -101,9 +104,10 @@
         <details class="nota" id="dPublicadas"><summary>Investigaciones publicadas</summary><div class="chips" id="publicadas"></div></details>
         <details class="nota"><summary>Cómo se juega</summary>
           <p>Mira a la rata y da la bolita justo cuando haga lo que te interesa. Lo repetirá. Tienes algo más de un segundo: si acaba de cambiar a otra cosa, cuenta igual. Si casi lo hace, ni suma ni resta. Si no tiene nada que ver, pierde un acierto, nunca lo aprendido. Si te pasa mucho, puede coger una manía. Mientras aprende sigue siendo una rata: se va a otra esquina, vuelve o aprieta la palanca antes de tiempo. Eso último también se puede premiar.</p>
+          <p>Ponerse de pie, dar vueltas y lavarse lo hace sola de vez en cuando. Lo que premies lo hará más. Si dejas de premiarlo, cada vez que lo haga en balde lo irá perdiendo, hasta un mínimo. Desde ahí lo recupera con muchas menos bolitas. Lo ves en las barras de cada rata.</p>
           <p>Fabricar bolitas te ocupa las manos unos segundos, y entonces no puedes dar ninguna. En la tienda hay formas de tardar menos, de hacer más por tanda y de que se hagan solas.</p>
           <p>El comedero se programa: apagado, con cada palanca, y luego lo que vayas descubriendo. Premiar siempre enseña rápido, pero gasta mucho.</p>
-          <p>Cada investigación pide un montaje, una caja y tiempo. Con más ratas va más deprisa, hasta cuatro. A partir de ahí hay que esperar, y es mejor empezar otra.</p>
+          <p>Una caja es una rata. Tú eliges qué ratas participan en cada investigación, y cada una solo puede estar en una. Con más ratas en la misma acaba antes, hasta cuatro. Una quinta no ayuda: mejor empezar otra.</p>
           <p>El tiempo solo pasa con el juego abierto. Una rata de verdad tardaría unas tres veces más.</p></details>
         <details class="nota"><summary>Tu partida</summary>
           <p>Se guarda sola en este navegador, cada pocos segundos y al salir. <b id="guardado"></b></p>
