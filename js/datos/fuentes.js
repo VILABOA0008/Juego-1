@@ -33,6 +33,7 @@ J.FUENTES = {
   premack1962: { cita: 'Premack, D. (1962). Reversibility of the reinforcement relation. Science, 136, 255–257.', url: 'https://doi.org/10.1126/science.136.3512.255' },
   tolman1948: { cita: 'Tolman, E. C. (1948). Cognitive maps in rats and men. Psychological Review, 55, 189–208.', url: 'https://psychclassics.yorku.ca/Tolman/Maps/maps.htm', libre: true },
   garcia1966: { cita: 'Garcia, J. y Koelling, R. A. (1966). Relation of cue to consequence in avoidance learning. Psychonomic Science, 4, 123–124.', url: 'https://doi.org/10.3758/BF03342209' },
+  hammond1980: { cita: 'Hammond, L. J. (1980). The effect of contingency upon the appetitive conditioning of free-operant behavior. JEAB, 34, 297–304.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1333008/', libre: true },
   chomsky1959: { cita: 'Chomsky, N. (1959). A review of B. F. Skinner’s Verbal Behavior. Language, 35, 26–58.', url: 'https://doi.org/10.2307/411334' },
   staddon1971: { cita: 'Staddon, J. E. R. y Simmelhag, V. L. (1971). The «superstition» experiment: a reexamination. Psychological Review, 78, 3–43.', url: 'https://doi.org/10.1037/h0030305' },
 };

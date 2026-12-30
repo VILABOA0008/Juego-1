@@ -40,15 +40,15 @@ J.cuantoAprende = (v) => (v < 0.78 ? 'Aprende despacio' : v < 1.15 ? 'Aprende bi
       nombre: { rata: 'Acercarse a la palanca', paloma: 'Acercarse al disco' }, habito: 'acercarse', pide: 'palanca',
       pasos: [zona('que entre en la zona marcada', 2.2), zona('que se acerque más', 1.5), zona('que se quede justo delante', 0.85),
         { txt: { rata: 'que apriete la palanca', paloma: 'que pique el disco' }, si: (k) => k.t - k.tocada < 0.25 }],
-      fin: 'Ya sabe para qué sirve. A partir de aquí lo hará cada vez más.',
+      fin: 'Ya sabe para qué sirve. Ahora, bolita cada vez que apriete.',
     },
-    erguir: { nombre: { rata: 'Ponerse de pie' }, habito: 'erguir', req: 'efecto', premio: 25, pasos: [pie('que levante las patas de delante', 0.3), pie('que se ponga de pie del todo', 0.62), pie('que aguante de pie', 0.62, 1.1)], fin: 'De pie y cuando tú quieres.' },
-    girar: { nombre: { rata: 'Dar vueltas', paloma: 'Dar vueltas' }, habito: 'girar', req: 'efecto', premio: 25, pasos: [gira('que gire un poco', 1.1), gira('que dé media vuelta', 2.9), gira('que dé la vuelta entera', 5.6)], fin: 'Una vuelta completa, a cambio de casi nada.' },
+    erguir: { nombre: { rata: 'Ponerse de pie' }, habito: 'erguir', req: 'efecto', pasos: [pie('que levante las patas de delante', 0.3), pie('que se ponga de pie del todo', 0.62), pie('que aguante de pie', 0.62, 1.1)], fin: 'De pie y cuando tú quieres.' },
+    girar: { nombre: { rata: 'Dar vueltas', paloma: 'Dar vueltas' }, habito: 'girar', req: 'efecto', pasos: [gira('que gire un poco', 1.1), gira('que dé media vuelta', 2.9), gira('que dé la vuelta entera', 5.6)], fin: 'Una vuelta completa, a cambio de casi nada.' },
     cara: {
       nombre: { rata: 'Lavarse la cara' }, habito: 'patas', req: 'otras', imposible: true,
       pasos: [{ txt: 'que se lave la cara (con las patas en el hocico)', si: (k) => k.accion?.tipo === 'asear' && k.accion.parte === 'cara' && k.rata.alza > 0.6 }],
     },
-    canica: { nombre: { rata: 'Llevar la canica' }, habito: 'canica', req: 'bateria', pide: 'canica', premio: 400, pasos: [canica('que tire de la cuerda', 1), canica('que coja la canica', 2), canica('que la lleve hasta el tubo', 3), canica('que la suelte dentro', 4)], fin: 'Cuerda, canica, tubo. La prensa pide fotos.' },
+    canica: { nombre: { rata: 'Llevar la canica' }, habito: 'canica', req: 'bateria', pide: 'canica', pasos: [canica('que tire de la cuerda', 1), canica('que coja la canica', 2), canica('que la lleve hasta el tubo', 3), canica('que la suelte dentro', 4)], fin: 'Cuerda, canica, tubo. La secuencia entera.' },
   };
 }
 J.ACIERTOS = 3;                       // bolitas que hacen falta en cada paso

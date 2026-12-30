@@ -7,17 +7,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Razón variable">
-<meta name="description" content="Alfa de un juego incremental sobre un laboratorio de conducta: ratas, palancas y descubrimientos reales.">
+<meta name="description" content="Alfa de un juego sobre un laboratorio de conducta: ratas, palancas y descubrimientos reales.">
 <title>Razón variable · alfa</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1713'/><path d='M4 27h5v-5h4v-6h5v-6h5V5h5' fill='none' stroke='%23efe5cf' stroke-width='2.6'/></svg>">
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body data-hoja="juego" data-panel="pCaja">
 <header class="cabecera">
-  <h1>Razón variable <small>alfa, nombre provisional</small></h1>
+  <h1>Razón variable <small>alfa</small></h1>
   <nav class="pestanas" role="tablist" aria-label="Secciones">
     <button role="tab" data-ir="juego">Juego</button>
-    <button role="tab" data-ir="investigaciones">Investigaciones</button>
+    <button role="tab" data-ir="arbol">Árbol<span class="globo" id="gArbol" hidden></span></button>
+    <button role="tab" data-ir="investigaciones">Fichas</button>
     <button role="tab" data-ir="aparatos">Aparatos</button>
     <button role="tab" data-ir="rumbo">Rumbo</button>
     <button role="tab" data-ir="dudas">Dudas <span id="cuentaDudas" class="cuenta"></span></button>
@@ -28,10 +29,10 @@
 <!-- ======================= JUEGO ======================= -->
 <section id="juego" class="hoja ancha" role="tabpanel">
   <div class="tira">
-    <div><span>Datos</span><b id="rDatos"></b><i id="rRitmo"></i></div>
-    <div><span>Dinero</span><b id="rDinero"></b><i>dólares</i></div>
-    <div id="cBolitas"><span>Bolitas</span><b id="rBolitas"></b><i id="rPrensa"></i></div>
-    <p class="objetivo"><b id="objetivo"></b><progress id="avance" max="1" value="0"></progress></p>
+    <div><span>Dinero</span><b id="rDinero"></b></div>
+    <div id="cBolitas"><span>Bolitas</span><b id="rBolitas"></b></div>
+    <div><span>Publicadas</span><b id="rPublicadas"></b></div>
+    <button class="objetivo" id="objetivo"><b></b><progress id="avance" max="1" value="0"></progress></button>
   </div>
   <div class="mesa">
     <div class="vista">
@@ -39,7 +40,6 @@
         <button id="aLab" hidden>Laboratorio</button>
         <div class="grupo" id="paginas"><button id="antes" aria-label="Caja anterior">‹</button><span id="cual"></span><button id="despues" aria-label="Caja siguiente">›</button></div>
         <div class="grupo" id="salas" role="group" aria-label="Sala" hidden><button data-sala="rata">Ratas</button><button data-sala="paloma">Palomas</button></div>
-        <button id="elegir" hidden>Elegir varias</button>
       </div>
       <div class="lienzo">
         <canvas id="escena" role="img" aria-label="La caja por dentro"></canvas>
@@ -56,25 +56,26 @@
 
     <nav class="secciones" aria-label="Paneles">
       <button data-panel="pCaja">Caja</button>
-      <button data-panel="pPublicar">Publicar<span class="globo" id="gPublicar" hidden></span></button>
+      <button data-panel="pPublicar">En marcha<span class="globo" id="gPublicar" hidden></span></button>
       <button data-panel="pTienda">Tienda<span class="globo" id="gTienda" hidden></span></button>
       <button data-panel="pNotas">Notas</button>
     </nav>
 
     <div class="panel" id="pCaja">
-      <section class="bloqueCaja">
-        <h2>Moldear</h2>
+      <section class="bloqueCaja" id="bEstudio" hidden><button id="estudio" class="estudioCaja"><b></b><span></span></button></section>
+      <section class="bloqueCaja" id="bMoldear">
+        <h2>Moldear a mano</h2>
         <div class="chips" id="tareas" role="group" aria-label="Qué moldear"></div>
         <p class="pie" id="pieMoldeo"></p>
       </section>
-      <section class="bloqueCaja" id="bPrograma" hidden>
-        <h2>Programa de bolitas</h2>
-        <div class="alcance"></div>
-        <div class="chips" id="programas" role="group" aria-label="Programa"></div>
+      <section class="bloqueCaja" id="bPrograma">
+        <h2>Comedero</h2>
+        <div class="chips" id="programas" role="group" aria-label="Cuándo da bolitas el comedero"></div>
+        <div class="escala" id="bEscala" hidden><span id="uEscala"></span><div class="chips" id="escala" role="group" aria-label="Valor del programa"></div></div>
         <div class="chips modos" id="modos"></div>
         <p class="pie" id="pieProg"></p>
       </section>
-      <section class="bloqueCaja">
+      <section class="bloqueCaja" id="bRegistro" hidden>
         <h2>Registro acumulativo</h2>
         <canvas id="registro" role="img" aria-label="Registro acumulativo de la caja"></canvas>
         <p class="pie">Cada escalón es una respuesta y cada marca naranja, una bolita. Cuanto más empinada, más rápido trabaja.</p>
@@ -82,16 +83,15 @@
       <section class="bloqueCaja" id="bRata">
         <h2 id="rNombre"></h2>
         <p id="rRasgo"></p>
-        <dl class="medidas"><div><dt>Aprende</dt><dd id="rAprende"></dd></div><div><dt id="rSoltura0">Soltura con la palanca</dt><dd><progress id="rSoltura" max="100"></progress></dd></div></dl>
+        <dl class="medidas"><div><dt>Aprende</dt><dd id="rAprende"></dd></div><div><dt id="rSoltura0">Palanca</dt><dd><progress id="rSoltura" max="100"></progress></dd></div><div id="dMania" hidden><dt>Manía</dt><dd id="rMania"></dd></div></dl>
         <button id="baja" class="flojo" hidden></button>
       </section>
     </div>
 
     <aside class="der">
-      <section class="panel" id="pPublicar"><h2>Publicar</h2><div id="publicar" class="lista"></div></section>
+      <section class="panel" id="pPublicar"><h2>En marcha</h2><div id="marcha"></div><h3 id="tLibres">Puedes empezar</h3><div id="libres" class="lista"></div><p class="verArbol"><button data-ir="arbol">Ver el árbol</button></p></section>
       <section class="panel" id="pTienda">
         <h2>Tienda</h2>
-        <div class="alcance"></div>
         <h3 id="tCaja">Para esta caja</h3><div id="tiendaCaja" class="lista"></div>
         <h3>Para el laboratorio</h3><div id="tiendaLab" class="lista"></div>
       </section>
@@ -99,9 +99,10 @@
         <h2>Notas</h2><ul id="diario" class="diario"></ul>
         <details class="nota" id="dPublicadas"><summary>Investigaciones publicadas</summary><div class="chips" id="publicadas"></div></details>
         <details class="nota"><summary>Cómo se juega</summary>
-          <p>Mira a la rata y da la bolita justo cuando haga lo que te interesa. Lo repetirá. Cada respuesta es un dato, con datos publicas, y al publicar llegan dinero y aparatos.</p>
-          <p>Las bolitas se acaban. Los programas que premian solo a veces gastan menos y, casi siempre, dan más respuestas.</p>
-          <p>Una caja sin registrador solo cuenta mientras la miras. Cuando una caja parpadea en el laboratorio, entra: vale el triple un rato.</p></details>
+          <p>Mira a la rata y da la bolita justo cuando haga lo que te interesa. Lo repetirá. Si la das a destiempo pierdes los aciertos de ese paso, o retrocedes, y puedes crearle una manía.</p>
+          <p>El comedero se programa: apagado, con cada palanca, y luego lo que vayas descubriendo. Premiar siempre enseña rápido, pero gasta mucho.</p>
+          <p>Cada investigación pide un montaje, una caja y tiempo. Con más ratas va más deprisa, hasta cuatro. A partir de ahí hay que esperar, y es mejor empezar otra.</p>
+          <p>El tiempo solo pasa con el juego abierto. Una rata de verdad tardaría unas tres veces más.</p></details>
         <details class="nota"><summary>Ajustes</summary>
           <div class="ajuste"><span>Dibujo</span><div class="chips" id="estilos" role="group" aria-label="Estilo de dibujo"></div></div>
           <label class="casilla"><input type="checkbox" id="oSonido"> Sonido y vibración al dar bolitas</label>
@@ -114,10 +115,15 @@
   </div>
 </section>
 
-<!-- ======================= INVESTIGACIONES ======================= -->
+<!-- ======================= ÁRBOL ======================= -->
+<section id="arbol" class="hoja mapaHoja" role="tabpanel" hidden>
+  <div id="mapa" class="mapa" tabindex="-1"><div id="ramas" class="ramas"><svg id="lineas" aria-hidden="true"></svg></div></div>
+</section>
+
+<!-- ======================= FICHAS ======================= -->
 <section id="investigaciones" class="hoja" role="tabpanel" hidden>
   <h2 class="titulo">Investigaciones reales y cómo se juegan</h2>
-  <p class="entrada">Todo esto pasó de verdad. El orden es el del juego, no el histórico, y cada ficha enlaza a la fuente original. Debajo pone hasta dónde la he comprobado.</p>
+  <p class="entrada">Todo esto pasó de verdad. El orden es el del juego, no el histórico. Cada ficha enlaza a la fuente original y dice hasta dónde la he comprobado. Aquí se cuenta todo, también lo que aún no has descubierto.</p>
   <div class="chips" id="filtros" role="group" aria-label="Filtrar"><button data-f="todo" aria-pressed="true">Todas</button><button data-f="si" aria-pressed="false">En el juego</button><button data-f="no" aria-pressed="false">Ideas</button></div>
   <div id="fichas"></div>
 </section>
@@ -146,7 +152,7 @@
   <textarea id="aMano" rows="8" readonly hidden aria-label="Respuestas para copiar a mano"></textarea>
   <div id="listaDudas"></div>
   <h2 class="titulo segundo">Lo que ya decidiste</h2>
-  <p class="entrada">Tus trece respuestas y cómo han quedado en el juego.</p>
+  <p class="entrada">Tus respuestas y cómo han quedado en el juego.</p>
   <div id="decidido"></div>
 </section>
 </main>
@@ -164,10 +170,12 @@
 <script src="js/datos/fuentes.js"></script>
 <script src="js/datos/descubrimientos.js"></script>
 <script src="js/datos/aparatos.js"></script>
+<script src="js/datos/iconos.js"></script>
 <script src="js/datos/textos.js"></script>
 <script src="js/partida.js"></script>
 <script src="js/escenas.js"></script>
 <script src="js/main.js"></script>
+<script src="js/arbol.js"></script>
 <script src="js/pestanas.js"></script>
 </body>
 </html>

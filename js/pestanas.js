@@ -7,7 +7,7 @@
     if (!hojas().some((h) => h.id === id)) id = 'juego';
     document.body.dataset.hoja = id; hojas().forEach((h) => (h.hidden = h.id !== id));
     $$('.pestanas button').forEach((b) => { const si = b.dataset.ir === id; b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; if (si) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); if (id === 'arbol') J.centraArbol(); else J.pinta?.();
   };
   $$('.pestanas button').forEach((b, i, todos) => {
     b.onclick = () => { location.hash = b.dataset.ir; };
@@ -28,17 +28,17 @@
   pintaFichas('todo');
 
   // ================= Aparatos =================
-  const grupos = [['De cada caja', (a) => a.juego && a.para === 'caja'], ['Para todo el laboratorio', (a) => a.juego && a.para === 'lab'], ['Ideas para más adelante', (a) => !a.juego]];
+  const grupos = [['De cada caja', (a) => (a.juego || a.fijo) && a.para === 'caja'], ['Para todo el laboratorio', (a) => a.juego && a.para === 'lab'], ['Ideas para más adelante', (a) => !a.juego && !a.fijo]];
   $('#listaAparatos').innerHTML = grupos.map(([n, fn]) => `<section class="etapa"><h3>${n}</h3>${J.APARATOS.filter(fn).map((a) => `<article class="ficha"><div class="ano">${a.epoca}</div><div><h4>${a.nombre}</h4><p>${a.real}</p>
-    <p class="idea"><b>${a.juego ? 'En el juego.' : 'Idea.'}</b> ${a.juego ? a.juego.efecto : a.idea}${a.solo ? ` Solo para ${a.solo}s.` : ''}</p></div></article>`).join('')}</section>`).join('');
+    <p class="idea"><b>${a.juego || a.fijo ? 'En el juego.' : 'Idea.'}</b> ${a.juego ? a.juego.efecto : a.fijo || a.idea}${a.solo ? ` Solo para ${a.solo}s.` : ''}</p></div></article>`).join('')}</section>`).join('');
 
   // Caja de muestra con todo puesto: no gasta ni guarda nada.
-  const nada = () => {}, falso = { ap: {}, gastaBolita: () => true, respuesta: nada, corre: nada, traga: nada, canica: nada, avisa: nada, aproxima: nada, subePaso: nada, aprendido: nada };
+  const nada = () => {}, falso = { ap: {}, gastaBolita: () => true, respuesta: nada, atiende: () => false, desanima: nada, corre: nada, traga: nada, canica: nada, avisa: nada, aproxima: nada, subePaso: nada, aprendido: nada };
   const demo = new J.Caja(falso, 0, 'rata', { nombre: 'Muestra', rasgo: 'curiosa', pelo: 1, aprende: 1 });
-  Object.assign(demo.ap, { comedero: 1, luz: 1, altavoz: 1, pulsador: 1, rueda: 1, bebedero: 1, canica: 1, golpeador: 1 }); demo.fuerza = 0.5; demo.sabe.canica = true; demo.habitos.canica = 0.3; demo.ponPrograma('IV'); demo.luzModo = true;
+  Object.assign(demo.ap, { comedero: 1, luz: 1, altavoz: 1, rueda: 1, bebedero: 1, canica: 1, golpeador: 1 }); demo.fuerza = 0.5; demo.sabe.canica = true; demo.habitos.canica = 0.3; demo.ponPrograma('IV'); demo.fuerza = 0.8; demo.luzModo = true;
   // [nombre, punto en la caja, lado del rótulo]
   const PIEZAS = [['Comedero', [-0.75, 1.95, 4.1], 0], ['Altavoz', [0.12, 1.95, 2.5], 0], ['Luz de señal', [0.2, 3.05, 2.45], 0], ['Palanca', [0.75, 2.95, 1.3], 0], ['Golpeador', [0.2, 3.1, 0.4], 0],
-    ['Bebedero', [2.55, 0.3, 2.3], 1], ['Rueda', [5.3, 1.1, 2.3], 1], ['Botón de hocico', [0.15, 0.9, 0.9], 1], ['Cuerda y canica', [5.35, 2.6, 1.6], 1], ['Tubo', [4.15, 3.72, 0.7], 1]];
+    ['Bebedero', [2.55, 0.3, 2.3], 1], ['Rueda', [5.3, 1.1, 2.3], 1], ['Cuerda y canica', [5.35, 2.6, 1.6], 1], ['Tubo', [4.15, 3.72, 0.7], 1]];
   $('#leyenda').innerHTML = PIEZAS.map(([n]) => `<li>${n}</li>`).join('');
   const lamina = (t) => {
     const chico = $('#lamina').clientWidth < 700;                   // en pantallas estrechas, números y leyenda debajo
@@ -61,7 +61,7 @@
   // ================= Rumbo y dudas =================
   $('#textosRumbo').innerHTML = J.RUMBO.map((b) => `<section class="bloque"><h3>${b.t}</h3>${b.h}</section>`).join('');
   $('#decidido').innerHTML = J.DECIDIDO.map(([p, r, como]) => `<article class="ficha"><div class="ano">${r}</div><div><h4>${p}</h4><p>${como}</p></div></article>`).join('');
-  const resp = J.lee('skinner-dudas-2', {});
+  const resp = J.lee('skinner-dudas-3', {});
   $('#listaDudas').innerHTML = J.DUDAS.map((d, i) => `<fieldset class="duda" data-d="${d.id}"><legend>${i + 1}. ${d.p}</legend><p>${d.por}</p>
     ${d.ops.map(([n, x], j) => `<label class="opcion"><input type="radio" name="d-${d.id}" value="${j}"><div><b>${n}</b>${j === d.rec ? '<small>Lo que yo haría</small>' : ''}<span>${x}</span></div></label>`).join('')}
     <textarea rows="1" placeholder="Notas" aria-label="Notas sobre: ${d.p}"></textarea></fieldset>`).join('');
@@ -70,7 +70,7 @@
     const r = (resp[f.dataset.d] ||= {}), n = f.querySelector('textarea');
     if (r.op !== undefined && f.querySelector(`[value="${r.op}"]`)) f.querySelector(`[value="${r.op}"]`).checked = true;
     n.value = r.nota || '';
-    f.onchange = f.oninput = () => { const s = f.querySelector('input:checked'); if (s) r.op = +s.value; r.nota = n.value; J.pon('skinner-dudas-2', resp); cuenta(); };
+    f.onchange = f.oninput = () => { const s = f.querySelector('input:checked'); if (s) r.op = +s.value; r.nota = n.value; J.pon('skinner-dudas-3', resp); cuenta(); };
   });
   cuenta();
   $('#copiar').onclick = async () => {

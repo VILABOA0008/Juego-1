@@ -54,7 +54,7 @@ J.reparte = (n, w, h) => {
 };
 // Cada vez redibuja solo unas cuantas cajas, por turnos: con 24 sigue yendo fluido.
 // Devuelve las zonas que se pueden pulsar.
-J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, elegidas = null, brilla = -1, presupuesto = 7 } = {}) => {
+J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, rotulo = () => null, presupuesto = 7 } = {}) => {
   const n = cajas.length + (hueco ? 1 : 0), zonas = [];
   let papel;
   const celda = (c, z, cw, ch, dpr) => {
@@ -72,10 +72,9 @@ J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, elegidas = null, b
       const g = camara(c); g.n = 500; J.capaViva(g, k, t);
       J.registro(c, k, x, y, a, b, { ventana: 60, tope: 50, mini: true });
       c.font = `600 ${f}px ${J.LETRA}`; c.textAlign = 'left'; c.fillStyle = '#efe5cf'; c.fillText(k.animal.nombre + (k.atasco ? ': atascado' : ''), x + 5, y + f + 1);
-      const borde = (col, l) => { c.strokeStyle = col; c.lineWidth = l; c.strokeRect(3, 3, cw - 6, ch - 6); };
-      if (elegidas?.includes(z.i)) { c.fillStyle = 'rgba(47,97,83,.16)'; c.fillRect(3, 3, cw - 6, ch - 6); borde('#2f6153', 3); }
-      else if (z.i === brilla) { borde(Math.floor(t * 3) % 2 ? '#d2402f' : '#d9a441', 4); c.fillStyle = '#a93a28'; c.textAlign = 'right'; c.font = `700 ${f * 1.9}px ${J.LETRA}`; c.fillText('!', cw - 11, f * 2.1); }
-      else if (z.i === marca) borde('#d9a441', 2.5);
+      const q = rotulo(k);                       // en qué investigación está; en naranja si le falta algo
+      if (q) { c.font = `${f * 0.86}px ${J.LETRA}`; c.fillStyle = q[1] ? '#a9cdbb' : '#f2b04e'; let s = q[0]; while (s.length > 4 && c.measureText(s).width > a - 10) s = `${s.slice(0, -2).trimEnd()}…`; c.fillText(s, x + 5, y + f * 2.05 + 1); }
+      if (z.i === marca) { c.strokeStyle = '#d9a441'; c.lineWidth = 2.5; c.strokeRect(3, 3, cw - 6, ch - 6); }
     }
     c.restore();
   };

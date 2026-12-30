@@ -1,22 +1,32 @@
-// La conducta. Es un modelo de juguete, pero respeta lo esencial: lo que se
-// refuerza se repite, lo que deja de reforzarse se apaga, y cada programa deja su
-// propia forma en la curva acumulativa.
+// La conducta. Es un modelo de juguete, pero las proporciones salen de Skinner (1938),
+// con el tiempo unas tres veces más rápido:
+//   - Comer una bolita le llevaba unos 10 segundos: premiando siempre, el ritmo lo pone la boca.
+//   - Sin entrenar, entre 1 y 10 respuestas por hora.
+//   - Tras 100 bolitas seguidas, la extinción dio unas 86 respuestas en una hora, en oleadas.
+//   - Con intervalos, de 3 a 6 respuestas por minuto y unas 20 por cada bolita.
+//   - Con razones altas, pausa después de comer y carreras de más de 100 por minuto.
+//   - Una bolita 2 segundos tarde pierde un tercio del efecto.
+//   - Si la comida cae sin relación con la palanca, el ritmo baja a la cuarta parte, sin llegar a cero.
+//
 //   desc = investigación que lo desbloquea; pide = aparato que necesita la caja
+//   escala = valores que se pueden elegir; n = el de partida
 J.PROGRAMAS = {
-  RFC: { nombre: 'Continuo', largo: 'Cada respuesta tiene bolita.', desc: 'efecto' },
-  EXT: { nombre: 'Extinción', largo: 'Ninguna respuesta tiene bolita. El comedero suena vacío.', desc: 'extincion' },
-  IF: { nombre: 'Intervalo fijo', largo: 'Bolita a la primera respuesta pasados 10 segundos.', desc: 'intervalo' },
-  RF: { nombre: 'Razón fija', largo: 'Bolita cada 8 respuestas.', desc: 'razon' },
-  IV: { nombre: 'Intervalo variable', largo: 'Bolita tras un tiempo que cambia, 8 segundos de media.', desc: 'variables' },
-  RV: { nombre: 'Razón variable', largo: 'Bolita tras un número de respuestas que cambia, 8 de media.', desc: 'variables' },
-  CTRL: { nombre: 'Control', largo: 'Sin bolitas nunca. No produce, pero da valor a los datos de las demás porque hay con qué comparar.', desc: 'control' },
-  DRL: { nombre: 'Paciencia', largo: 'Solo cuenta si han pasado 6 segundos desde la respuesta anterior.', desc: 'variables' },
-  RP: { nombre: 'Razón progresiva', largo: 'Cada bolita cuesta más respuestas que la anterior, hasta que se planta.', desc: 'variables' },
-  TF: { nombre: 'Tiempo fijo', largo: 'Una bolita cada 12 segundos, haga lo que haga.', desc: 'palomar' },
-  EVI: { nombre: 'Evitación', largo: 'Sin comida. Cada respuesta retrasa 8 segundos la próxima descarga.', desc: 'ansiedad', pide: 'rejilla', solo: 'rata' },
-  AUTO: { nombre: 'Luz y grano', largo: 'El disco se enciende y luego cae grano, haga lo que haga.', desc: 'palomar', solo: 'paloma' },
-  CONC: { nombre: 'Dos discos', largo: 'El de la izquierda paga el triple que el de la derecha.', desc: 'palomar', pide: 'disco2', solo: 'paloma' },
+  EXT: { nombre: 'Apagado', largo: () => 'El comedero no hace nada. Solo caen las bolitas que des tú.' },
+  RFC: { nombre: 'Con cada palanca', ave: 'Con cada picotazo', largo: () => 'Cada respuesta tiene bolita. Aprende rápido, gasta mucho y se harta.' },
+  RUI: { nombre: 'Solo el ruido', largo: () => 'El comedero suena con cada respuesta, pero no cae nada.', desc: 'extincion' },
+  IF: { nombre: 'Intervalo fijo', escala: [10, 20, 40, 60], n: 20, uni: 's', largo: (n) => `Bolita a la primera respuesta pasados ${n} segundos.`, desc: 'registro' },
+  RF: { nombre: 'Razón fija', escala: [2, 5, 10, 20, 40], n: 2, uni: 'resp.', largo: (n) => `Bolita cada ${n} respuestas. Si subes de golpe, se planta.`, desc: 'intervalo' },
+  TF: { nombre: 'Por reloj', escala: [10, 20, 40], n: 10, uni: 's', largo: (n) => `Una bolita cada ${n} segundos, haga lo que haga.`, desc: 'intervalo' },
+  IV: { nombre: 'Intervalo variable', escala: [10, 20, 40], n: 20, uni: 's', largo: (n) => `Bolita tras un tiempo que cambia, ${n} segundos de media.`, desc: 'razon' },
+  RV: { nombre: 'Razón variable', escala: [5, 10, 20, 40], n: 5, uni: 'resp.', largo: (n) => `Bolita tras un número de respuestas que cambia, ${n} de media.`, desc: 'razon' },
+  DRL: { nombre: 'Paciencia', escala: [4, 8, 12], n: 8, uni: 's', largo: (n) => `Solo cuenta si han pasado ${n} segundos desde la respuesta anterior.`, desc: 'variables' },
+  RP: { nombre: 'Razón progresiva', largo: () => 'Cada bolita cuesta más respuestas que la anterior, hasta que se planta.', desc: 'variables' },
+  EVI: { nombre: 'Evitación', largo: () => 'Sin comida. Cada respuesta retrasa 8 segundos la próxima descarga.', desc: 'ansiedad', pide: 'rejilla', solo: 'rata' },
+  AUTO: { nombre: 'Luz y grano', largo: () => 'El disco se enciende y luego cae grano, haga lo que haga.', desc: 'palomar', solo: 'paloma' },
+  CONC: { nombre: 'Dos discos', largo: () => 'El de la izquierda paga el triple que el de la derecha.', desc: 'palomar', pide: 'disco2', solo: 'paloma' },
 };
+J.nombreProg = (id, especie) => (especie === 'paloma' && J.PROGRAMAS[id].ave) || J.PROGRAMAS[id].nombre;
+J.MODOS = { luzModo: 'Solo con luz', golpeModo: 'Golpe al apretar', tonoModo: 'Tono y descarga' };
 J.CONDUCTAS = {
   rata: { palanca: 'apretar la palanca', pulsador: 'apretar el botón', acercarse: 'acercarse a la palanca', girar: 'dar vueltas', asear: 'acicalarse', erguir: 'ponerse de pie', olisquear: 'olisquear el suelo', rueda: 'correr en la rueda', beber: 'beber', canica: 'jugar con la canica' },
   paloma: { palanca: 'picar el disco', pulsador: 'picar el otro disco', acercarse: 'acercarse al disco', girar: 'dar vueltas', asear: 'atusarse las plumas', erguir: 'estirarse', olisquear: 'picotear el suelo' },
@@ -29,14 +39,14 @@ J.HACE_PALOMA = { olisquear: 'picotea el suelo', erguir: 'se estira', palanca: '
 
 J.Caja = class {
   constructor(lab, i, especie, animal) {
-    Object.assign(this, { lab, i, especie, ap: { palanca: 1 }, programa: 'RFC', luzModo: false, tonoModo: false, golpeModo: false, atasco: false, t: 0, total: 0, curva: [], giroRueda: 0, disco: 0, relojLuz: 0 });
+    Object.assign(this, { lab, i, especie, ap: { palanca: 1, comedero: 1 }, programa: 'RFC', ns: {}, luzModo: false, tonoModo: false, golpeModo: false, atasco: false, t: 0, total: 0, curva: [], giroRueda: 0, disco: 0, relojLuz: 0 });
     this.acoge(animal);
   }
   // Entra un animal nuevo. Lo aprendido se va con el anterior.
   acoge(animal) {
     Object.assign(this, {
-      animal, fuerza: 0.005, habitos: { acercarse: 0, girar: 0, erguir: 0, patas: 0, olisquear: 0, canica: 0 }, mania: 0, sabe: {}, moldeo: null,
-      desdeRef: 0, desdeResp: 99, cuentaRef: 0, meta: 1, resistencia: 1, saciedad: 0, comida: 0, discr: 0, miedo: 0, supresion: 0, evita: 0, paciencia: 0, razonP: 2, deriva: 0,
+      animal, fuerza: 0.005, pico: 0, habitos: { acercarse: 0, girar: 0, erguir: 0, patas: 0, canica: 0 }, manias: { girar: 0, erguir: 0, patas: 0, olisquear: 0 }, sabe: {}, moldeo: null,
+      desdeRef: 0, desdeResp: 99, cuentaRef: 0, meta: 1, habitual: 1, enfado: 0, saciedad: 0, dentro: false, sinAtasco: 0, comida: 0, discr: 0, miedo: 0, supresion: 0, evita: 0, paciencia: 0, razonP: 2, deriva: 0,
       palancaBaja: 0, pulsadorBaja: 0, golpe: 0, chispa: 0, relojTono: 0, tono: false, relojGratis: 0, discoOn: false, amenaza: 8, dos: [0, 0, 1, 1], cebo: [4, 12],
       vale: -9, tocada: -9, comio: -9, espera: 0, ultima: null, accion: null, canicaEn: 'cuerda',
       rata: { i: animal.pelo, x: 3 + Math.random() * 1.2, y: 2 + Math.random(), z: 0, ang: 2, alza: 0, pico: 0, fase: 0, anda: false, mueve: false, gesto: null },
@@ -44,24 +54,33 @@ J.Caja = class {
   }
   get rasgo() { return J.RASGOS[this.animal.rasgo]; }
   get ritmo() { return J.aprende(this.animal, this.lab); }
+  // Cuántas respuestas aguanta sin comida antes de aflojar: depende de lo que ya esté acostumbrada a trabajar.
+  get tolera() { return this.habitual * 1.7 + 6; }
+  get n() { return this.ns[this.programa] ?? J.PROGRAMAS[this.programa].n; }
+  get mania() { return Math.max(...Object.values(this.manias)); }
+  get cualMania() { return Object.keys(this.manias).reduce((a, b) => (this.manias[b] > this.manias[a] ? b : a)); }
+  get plantada() { return ['RF', 'RV', 'RP'].includes(this.programa) && this.cuentaRef > this.tolera + 3 && this.fuerza < 0.62; }
   puede(p) { const g = J.PROGRAMAS[p]; return (!g.solo || g.solo === this.especie) && (!g.pide || !!this.ap[g.pide]); }
   ponPrograma(p) {
     if (!this.puede(p)) return;
     Object.assign(this, { programa: p, desdeRef: 0, cuentaRef: 0, relojGratis: 0, razonP: 2, amenaza: 8, discoOn: false });
-    if (p !== 'EXT') this.resistencia = p === 'RFC' ? 1 : 5;      // lo intermitente resiste más la extinción
     this.sortea();
   }
-  sortea() { this.meta = this.programa === 'RV' ? 1 + Math.floor(Math.random() * 15) : 2 + Math.random() * 12; }
-  ponMoldeo(id) { this.moldeo = id && this.moldeo?.id !== id ? { id, paso: 0, van: 0 } : null; this.vale = -9; }
+  ponN(n) { this.ns[this.programa] = n; this.sortea(); }
+  sortea() { const n = this.n || 1; this.meta = this.programa === 'RV' ? 1 + Math.floor(Math.random() * (2 * n - 1)) : n * (0.2 + Math.random() * 1.6); }
+  ponMoldeo(id) { this.moldeo = id && this.moldeo?.id !== id ? { id, paso: 0, van: 0, ign: 0 } : null; this.vale = -9; this.dentro = false; }
 
   paso(dt) {
     const h = this.habitos;
     this.t += dt; this.desdeRef += dt; this.desdeResp += dt;
-    this.saciedad = Math.max(0, this.saciedad - dt * 0.012 * (this.rasgo.hambre || 1));
+    this.saciedad = Math.max(0, this.saciedad - dt * 0.005 * (this.rasgo.hambre || 1));
+    this.enfado = Math.max(0, this.enfado - dt * 0.055); this.pico = Math.max(this.pico, this.fuerza);
     this.palancaBaja -= dt; this.pulsadorBaja -= dt; this.golpe -= dt; this.chispa -= dt;
     this.miedo = Math.max(0, this.miedo - dt * 0.04);
     for (const x in h) if (h[x] > 0.12 && x !== 'acercarse' && this.moldeo?.id !== x) h[x] -= dt * 0.0016;
-    if (this.mania > 0.1) this.mania -= dt * 0.0008;
+    for (const x in this.manias) this.manias[x] = Math.max(0, this.manias[x] - dt * 0.0016);
+    // Recuperación espontánea: tras un rato sin probar, vuelve a intentarlo.
+    if ((this.programa === 'EXT' || this.programa === 'RUI') && this.desdeResp > 45 && this.fuerza < this.pico * 0.3) { this.fuerza = this.pico * 0.36; this.pico *= 0.8; this.cuentaRef = this.tolera; this.desdeResp = 0; }
     if (this.ap.luz) { this.relojLuz += dt; this.luzOn = !this.luzModo || this.relojLuz % 24 < 12; } else this.luzOn = false;
     if (this.tonoModo) this.suena(dt); else { this.tono = false; this.supresion = Math.max(0, this.supresion - dt * 0.004); }
     if (this.programa === 'EVI') { if ((this.amenaza -= dt) <= 0) { this.descarga(0.25); this.amenaza = 5; this.evita = Math.min(1, this.evita + 0.05 * this.ritmo); } }
@@ -73,7 +92,24 @@ J.Caja = class {
     const a = this.accion;
     if (a.dest && !a.llego) a.llego = this.camina(a.dest, dt);
     else { a.t += dt; this.hace(a, dt); if (a.t >= a.dur) { r.z = 0; this.accion = null; } }
-    if (this.moldeo && this.t > this.espera && J.TAREAS[this.moldeo.id].pasos[this.moldeo.paso].si(this)) this.vale = this.t;
+    if (this.moldeo) this.vigila();
+  }
+  // Mientras se moldea: ¿lo está haciendo? Si lo hace varias veces y no ve comida, se desanima.
+  vigila() {
+    const m = this.moldeo;
+    if (this.t > this.espera && J.TAREAS[m.id].pasos[m.paso].si(this)) { this.vale = this.t; this.dentro = true; return; }
+    if (!this.dentro || this.t - this.vale < 0.8) return;
+    this.dentro = false; if (!this.lab.atiende?.(this) || J.TAREAS[m.id].imposible) return;
+    if (++m.ign < 5) return;
+    m.ign = 0; const h = this.habitos, x = J.TAREAS[m.id].habito; h[x] *= 0.9;
+    this.lab.desanima?.(this, this.retrocede(m));
+  }
+  // Un error cuesta los aciertos de este paso. Si no había ninguno, vuelve al paso anterior.
+  retrocede(m) {
+    if (m.van > 0) { m.van = 0; return 'Empieza de cero este paso.'; }
+    if (m.paso === 0) return '';
+    m.paso--; if (m.id === 'acercarse') this.habitos.acercarse = Math.min(this.habitos.acercarse, [0.15, 0.45, 0.75][m.paso]);
+    return `Retrocede: otra vez ${J.texto(J.TAREAS[m.id].pasos[m.paso].txt, this.especie)}.`;
   }
   get ahora() { return this.t - this.vale < 0.12; }        // está cumpliendo el paso que se moldea
 
@@ -84,42 +120,44 @@ J.Caja = class {
   }
   descarga(m) { this.chispa = 0.35; this.miedo = Math.min(1, this.miedo + m * (this.rasgo.susto || 1)); this.lab.avisa(this, '¡zas!'); }
   gratis(dt) {
-    const antes = this.relojGratis, ciclo = this.programa === 'TF' ? 12 : 14; this.relojGratis = (antes + dt) % ciclo;
+    const antes = this.relojGratis, ciclo = this.programa === 'TF' ? this.n : 14; this.relojGratis = (antes + dt) % ciclo;
     this.discoOn = this.programa === 'AUTO' && this.relojGratis > 9;
     if (this.relojGratis >= antes || !this.ap.comedero || this.atasco || !this.lab.gastaBolita()) return;
     this.entrega();
     if (this.programa === 'AUTO') this.fuerza = Math.min(1, this.fuerza + 0.06 * this.ritmo);
-    else { const q = this.suelto(3); if (q) this.sinQuerer(q, 0.2); }       // premia lo que casualmente estuviera haciendo
+    else this.sinVenir(0.11, 0.065);   // premia lo que casualmente estuviera haciendo
   }
 
   // Cuánto "tira" la palanca ahora mismo.
   ganas() {
-    let v = 1; const s = this.desdeRef;
-    if (this.luzModo && !this.luzOn) return 1 - this.discr * 0.95;
+    let v = 1; const s = this.desdeRef, n = this.n;
     switch (this.programa) {
-      case 'IF': v = 0.04 + 2.6 * Math.pow(Math.min(1, s / 10), 3); break;      // festón: acelera al acercarse la hora
-      case 'RF': v = s < 2.4 ? 0.06 : 5; break;                                  // pausa y carrera
-      case 'RV': v = 5; break;                                                   // alta y sin pausas
-      case 'IV': case 'CONC': v = 1.1; break;                                    // moderada y constante
-      case 'EXT': v = this.cuentaRef < 12 ? 3 : 1.2; break;                      // estallido inicial
-      case 'DRL': v = this.desdeResp < 6 ? 0.7 * (1 - this.paciencia) : 2.4; break;
-      case 'RP': v = s < 2 ? 0.1 : 5 * Math.max(0.02, 1 - this.razonP / (34 * (this.rasgo.terca || 1))); break;
-      case 'TF': v = 0.12; break;
-      case 'AUTO': v = this.discoOn ? 5 : 0.3; break;
-      case 'EVI': v = 0.4 + this.evita * 5 * Math.pow(J.limita(1 - this.amenaza / 8, 0, 1), 1.5); break;
-      default: v = 1.5 * (1 - this.saciedad * 0.8);
+      case 'IF': v = 0.1 + 5 * Math.pow(Math.min(1.1, s / n), 3); break;        // festón: acelera al acercarse la hora
+      case 'RF': v = s < 1.5 + n * 0.22 ? 0.05 : 16; break;                          // pausa, más larga cuanto más pide, y carrera
+      case 'RV': v = 12; break;                                                    // alta y casi sin pausas
+      case 'IV': v = 1.7; break;                                                   // moderada y constante
+      case 'CONC': v = 4; break;
+      case 'EXT': case 'RUI': v = (this.cuentaRef < 12 ? 9 : 3.2) * (1 - this.enfado * 0.9); break;   // estallido y luego oleadas
+      case 'DRL': v = this.desdeResp < n ? 1.6 * (1 - this.paciencia) : 7; break;
+      case 'RP': v = s < 1.5 + this.razonP * 0.22 ? 0.05 : 16; break;
+      case 'TF': v = 1.7; break;
+      case 'AUTO': v = this.discoOn ? 14 : 0.6; break;
+      case 'EVI': v = 0.8 + this.evita * 14 * Math.pow(J.limita(1 - this.amenaza / 8, 0, 1), 1.5); break;
+      default: v = 4.4 * (1 - this.saciedad * 0.75);
     }
+    if (this.luzModo && !this.luzOn) v *= 1 - this.discr * 0.95;
     return v * (1 - this.miedo * 0.92) * (this.tono ? 1 - this.supresion * 0.96 : 1);
   }
   decide() {
-    const { ap, habitos: h, rasgo: R } = this, S = J.SITIOS, ave = this.especie === 'paloma';
-    if (this.comida > 0) { this.accion = { tipo: 'comer', t: 0, dur: 0.55, dest: S.comer }; return; }
+    const { ap, habitos: h, manias: q, rasgo: R } = this, S = J.SITIOS, ave = this.especie === 'paloma';
+    if (this.comida > 0) { this.accion = { tipo: 'comer', t: 0, dur: ave ? 0.8 : 1.5, dest: S.comer }; return; }
     const calma = (ap.insonora ? 0.55 : 1) * (R.explora || 1), quieto = this.miedo * 5 + (this.tono ? this.supresion * 5 : 0);
     const pesos = {
-      explorar: 1.5 * calma, olisquear: 0.4 * calma + h.olisquear * 4, asear: 0.28 * calma * (R.asea || 1) + h.patas * 3.5 + (this.moldeo?.id === 'cara' ? 0.5 : 0),
-      girar: 0.12 + h.girar * 5, erguir: 0.22 + h.erguir * 5, quieta: (R.pausa ? 0.7 : 0.05) + quieto,
-      palanca: ap.palanca ? (0.035 + h.acercarse * 0.45 + this.fuerza * 9) * this.ganas() : 0,
-      rueda: ap.rueda ? 0.13 : 0, canica: ap.canica ? 0.12 + h.canica * 5 : 0,
+      explorar: 1.5 * calma, olisquear: 0.4 * calma + q.olisquear * 4, asear: 0.28 * calma * (R.asea || 1) + h.patas * 3.5 + q.patas * 4 + (this.moldeo?.id === 'cara' ? 0.5 : 0),
+      girar: 0.12 + h.girar * 5 + q.girar * 5 + (this.moldeo?.id === 'girar' ? 0.6 : 0), erguir: 0.22 + h.erguir * 5 + q.erguir * 5 + (this.moldeo?.id === 'erguir' ? 0.4 : 0), quieta: (R.pausa ? 0.7 : 0.05) + quieto,
+      // Al cubo: a medio aprender, aprieta de vez en cuando; bien aprendido, se pone en serio.
+      palanca: ap.palanca ? 0.022 + h.acercarse * (this.moldeo?.id === 'acercarse' && this.moldeo.paso === 3 ? 0.75 : 0.035) + Math.max(this.fuerza ** 3, this.programa === 'EVI' ? this.evita * 0.7 : 0) * this.ganas() : 0,
+      rueda: ap.rueda ? 0.13 : 0, canica: ap.canica ? 0.12 + h.canica * 5 + (this.moldeo?.id === 'canica' ? 0.6 : 0) : 0,
       // Falk, 1961: con comida intermitente y agua al lado, bebe muchísimo justo después de comer.
       beber: ap.bebedero ? (['IF', 'IV', 'TF'].includes(this.programa) && this.desdeRef < 5 ? 9 : 0.08) : 0,
     };
@@ -131,7 +169,7 @@ J.Caja = class {
     // Herrnstein, 1961: reparte los picotazos según lo que ha sacado de cada disco.
     if (tipo === 'palanca' && this.programa === 'CONC' && Math.random() > this.dos[2] / (this.dos[2] + this.dos[3])) tipo = 'pulsador';
     this.accion = {
-      explorar: () => ({ dest: this.rumbo(rnd), dur: rnd(0.3, 1) }),
+      explorar: () => ({ dest: this.rumbo(rnd), dur: rnd(0.4, 1.7) }),
       olisquear: () => ({ dur: rnd(1, 2) }),
       asear: () => { const q = Math.random(); return { dur: rnd(1.4, 2.4), parte: q < 0.3 ? 'cara' : q < 0.75 ? 'patas' : 'cuerpo' }; },
       girar: () => { const amp = rnd(0.7, 2.6 + nivel * 2 + (this.sabe.girar ? 4 : 0)); return { amp, giro: 0, dur: amp / 5.2, s: Math.random() < 0.5 ? -1 : 1 }; },
@@ -164,7 +202,7 @@ J.Caja = class {
         sube(a.tipo === 'palanca' ? 0.62 : 0.45); r.mueve = true; r.pico = Math.sin(Math.min(1, a.t / a.dur) * Math.PI);
         if (!a.hecho && a.t > a.dur * 0.4) { a.hecho = true; this.responde(a.tipo); }
         return;
-      case 'comer': sube(0); r.mueve = true; r.gesto = 'come'; if (a.t >= a.dur && this.comida > 0) { this.comida--; this.comio = this.t; this.saciedad = Math.min(1, this.saciedad + 0.045); } return;
+      case 'comer': sube(0); r.mueve = true; r.gesto = 'come'; if (a.t >= a.dur && this.comida > 0) { this.comida--; this.comio = this.t; this.saciedad = Math.min(1, this.saciedad + 0.018); } return;
       case 'beber': sube(0.5); r.mueve = true; if (!a.hecho) { a.hecho = true; this.lab.traga(this); } return;
       case 'canica': this.juegaCanica(a, dt, sube); return;
       case 'rueda': r.z = 0.16; r.ang = 0; r.anda = true; r.fase += dt * 16; r.alza = 0; this.giroRueda -= dt * 4; this.lab.corre(this, dt * 0.64); break;
@@ -198,60 +236,66 @@ J.Caja = class {
     this.total++; this.cuentaRef++; this.tocada = this.t;
     this.ultima = { tipo: 'palanca', t: this.t };
     const lado = donde === 'palanca' ? 0 : 1, hacia = this.desdeResp; this.desdeResp = 0;
-    let toca = { RFC: true, IF: this.desdeRef >= 10, IV: this.desdeRef >= this.meta, RF: this.cuentaRef >= 8, RV: this.cuentaRef >= this.meta, DRL: hacia >= 6, RP: this.cuentaRef >= this.razonP }[p] || false;
+    let toca = { RFC: true, IF: this.desdeRef >= this.n, IV: this.desdeRef >= this.meta, RF: this.cuentaRef >= this.n, RV: this.cuentaRef >= this.meta, DRL: hacia >= this.n, RP: this.cuentaRef >= this.razonP }[p] || false;
     if (p === 'CONC') { this.dos[lado]++; toca = this.cebo[lado] <= 0; }
     if (p === 'EVI') { this.evita = Math.min(1, this.evita + 0.02 * this.ritmo); this.amenaza = 8; }
     if (p === 'DRL') this.paciencia = Math.min(1, this.paciencia + (toca ? 0.05 : 0.012) * this.ritmo);
-    const vale = toca && (!this.luzModo || this.luzOn);
+    const vale = toca && (!this.luzModo || this.luzOn), m = this.moldeo;
     const ref = vale && !!this.ap.comedero && !this.atasco && lab.gastaBolita();
     this.curva.push([this.t, this.total, ref ? 1 : 0]);
     if (this.curva.length > 700) this.curva.shift();
     if (this.golpeModo) { this.golpe = 0.3; this.miedo = Math.min(1, this.miedo + 0.3 * (this.rasgo.susto || 1)); lab.avisa(this, '¡clac!'); }
     lab.respuesta(this, donde, ref);
-    if (ref) { if (p === 'CONC') { this.dos[2] *= 0.96; this.dos[3] *= 0.96; this.dos[2 + lado]++; this.cebo[lado] = (0.4 + Math.random() * 1.2) * (lado ? 18 : 6); } if (p === 'RP') this.razonP = Math.ceil(this.razonP * 1.18 + 0.5); this.entrega(); this.refuerza(0.09); return; }
+    if (ref) { if (p === 'CONC') { this.dos[2] *= 0.96; this.dos[3] *= 0.96; this.dos[2 + lado]++; this.cebo[lado] = (0.4 + Math.random() * 1.2) * (lado ? 18 : 6); } if (p === 'RP') this.razonP = Math.ceil(this.razonP * 1.18 + 0.5); this.entrega(); if (m?.id === 'acercarse' && m.paso === 3) { this.lab.desanima?.(this, this.acierta(m, true).txt, 'bien'); return; } this.refuerza(0.07); return; }
     if (this.luzModo && !this.luzOn) { this.discr = Math.min(1, this.discr + 0.024 * this.ritmo * (this.rasgo.discr || 1)); return; }
-    if (this.ap.comedero && !['EVI', 'AUTO', 'TF', 'DRL'].includes(p)) {
-      const freno = (p === 'EXT' || p === 'RFC' || p === 'CTRL' ? this.resistencia * (p === 'EXT' ? 1.4 : 1) : 9) * (this.rasgo.terca || 1);
-      this.fuerza = Math.max(0.04, this.fuerza * (1 - 0.017 / freno));
-    }
+    // Aflojar: solo cuando lleva más respuestas sin comida de las que está acostumbrada a hacer.
+    if (['EVI', 'AUTO', 'TF', 'DRL', 'CONC'].includes(p) || this.cuentaRef <= this.tolera) return;
+    const seca = p === 'EXT' || p === 'RUI'; if (seca) this.enfado = Math.min(1, this.enfado + 0.1);
+    this.fuerza = Math.max(0.03, this.fuerza * (1 - (0.032 * (p === 'RUI' ? 0.45 : seca ? 1 : 1.3)) / (1 + this.habitual * 0.08) / (this.rasgo.terca || 1)));
   }
   entrega() { this.comida++; this.disco += J.TAU / 8; }
   // Si nunca se ha moldeado acercarse, a la rata le cuesta mucho más relacionar palanca y comida.
   refuerza(x) {
     const h = this.habitos; h.acercarse = Math.min(1, h.acercarse + 0.03);
-    this.fuerza = Math.min(1, this.fuerza + x * this.ritmo * (0.16 + 0.84 * h.acercarse) * (1 - this.fuerza)); this.desdeRef = 0; this.cuentaRef = 0; this.sortea();
+    this.fuerza = Math.min(1, this.fuerza + x * this.ritmo * (0.16 + 0.84 * h.acercarse) * (1 - this.fuerza));
+    this.habitual = J.mezcla(this.habitual, Math.max(1, this.cuentaRef), 0.18); this.enfado = 0; this.desdeRef = 0; this.cuentaRef = 0; this.sortea();
   }
-  suelto(margen) { const u = this.ultima; return u && u.tipo !== 'palanca' && this.t - u.t < margen ? u.tipo : null; }
-  sinQuerer(tipo, x) {
-    const k = tipo === 'asear' ? 'patas' : tipo; if (!(k in this.habitos)) return false;
-    this.habitos[k] = Math.min(1, this.habitos[k] + x * this.ritmo * (1 - this.habitos[k] * 0.5)); this.mania = Math.min(1, this.mania + x * 0.9);
-    return true;
+  suelto(margen) { const u = this.ultima; return u && u.tipo !== 'palanca' && this.t - u.t < margen ? (u.tipo === 'asear' ? 'patas' : u.tipo) : null; }
+  // Comida que no viene a cuento: refuerza lo que pillara haciendo y le quita sentido a la palanca.
+  sinVenir(x, afloja) {
+    if (this.desdeResp < 1.5) { this.refuerza(0.02); return null; }
+    if (this.fuerza > 0.05) this.fuerza = Math.max(Math.min(this.fuerza, this.pico * 0.55), this.fuerza * (1 - afloja));
+    const q = this.suelto(2.5); if (!(q in this.manias)) return null;
+    this.manias[q] = Math.min(1, this.manias[q] + x * (1 - this.manias[q] * 0.4)); return q;
   }
 
   // ---- El jugador da una bolita a mano ----
   aMano() {
     this.entrega();
-    const m = this.moldeo, voz = J.CONDUCTAS[this.especie];
+    const m = this.moldeo, voz = J.CONDUCTAS[this.especie], tarde = this.t - this.tocada;
     if (m && this.t - this.vale < 0.8) return this.acierta(m);
-    if (this.ultima?.tipo === 'palanca' && this.t - this.tocada < 1.5) { this.marca(); this.refuerza(0.13); return { tipo: 'bien', que: 'palanca', txt: `Justo a tiempo: has premiado ${voz.palanca}.` }; }
-    if (m && this.t < this.espera) return { tipo: 'mal', txt: 'Espera a que se la coma.' };
-    const q = this.suelto(0.8);
-    if (q && this.sinQuerer(q, 0.14)) return { tipo: 'mal', txt: `Cuidado: has premiado ${voz[q]}.` };
-    return { tipo: 'mal', txt: m ? 'No era el momento. Solo ha comido.' : 'La bolita ha caído sin venir a cuento.' };
+    if (this.ultima?.tipo === 'palanca' && tarde < 3) {      // cada segundo de retraso le quita fuerza
+      this.marca(); this.refuerza(0.085 * (1 - tarde * 0.2));
+      return { tipo: 'bien', que: 'palanca', txt: tarde < 1 ? `Justo a tiempo: has premiado ${voz.palanca}.` : 'Un poco tarde. Cuenta, pero menos.' };
+    }
+    if (this.t < this.espera || this.comida > 1) return { tipo: 'mal', txt: 'Espera a que se la coma.' };
+    const antes = this.fuerza, q = this.sinVenir(0.24, 0.08), atras = m ? this.retrocede(m) : '';
+    const que = q ? `A destiempo: has premiado ${voz[q === 'patas' ? 'asear' : q]}.` : 'A destiempo: no venía a cuento de nada.';
+    return { tipo: 'mal', que: 'fallo', txt: `${que} ${atras || (antes > 0.15 ? 'La palanca pierde sentido.' : '')}`.trim() };
   }
   marca() { const f = this.curva[this.curva.length - 1]; if (f && this.t - this.tocada < 1.5) f[2] = 1; }
-  acierta(m) {
-    const T = J.TAREAS[m.id], h = this.habitos, paso = T.pasos[m.paso]; this.vale = -9; this.espera = this.t + 1.1;
+  acierta(m, solo) {                              // solo: la bolita la ha dado el comedero
+    const T = J.TAREAS[m.id], h = this.habitos, paso = T.pasos[m.paso]; this.vale = -9; this.dentro = false; m.ign = 0; this.espera = this.t + 1.1;
     h[T.habito] = Math.min(1, h[T.habito] + 0.15 * this.ritmo * (1 - h[T.habito] * 0.4));
     if (T.imposible) return { tipo: 'mal', que: 'cara', txt: 'Has premiado lavarse la cara… y ahora se lava más las patas.' };
-    if (m.id === 'acercarse' && m.paso === 3) { this.marca(); this.refuerza(0.14); }
+    if (m.id === 'acercarse' && m.paso === 3) { if (!solo) this.marca(); this.refuerza(0.09); }
     this.lab.aproxima(this);
     if (++m.van < J.ACIERTOS) return { tipo: 'bien', que: m.id, txt: `Bien: ${m.van} de ${J.ACIERTOS}.` };
     m.van = 0; m.paso++; this.lab.subePaso(this, m);
     if (m.id === 'acercarse') h.acercarse = Math.max(h.acercarse, [0, 0.4, 0.7, 0.95, 1][m.paso]);
-    if (m.paso < T.pasos.length) return { tipo: 'bien', que: m.id, txt: `¡Paso superado! Ahora, ${J.texto(T.pasos[m.paso].txt, this.especie)}.` };
-    this.sabe[m.id] = true; this.moldeo = null; const premio = this.lab.aprendido(this, m.id);
-    return { tipo: 'fin', que: m.id, txt: `${T.fin}${premio ? ` Te pagan ${premio} $ por enseñarlo.` : ''}` };
+    if (m.paso < T.pasos.length) return { tipo: 'bien', que: m.id, txt: `Paso superado. Ahora, ${J.texto(T.pasos[m.paso].txt, this.especie)}.` };
+    this.sabe[m.id] = true; this.moldeo = null; this.lab.aprendido(this, m.id);
+    return { tipo: 'fin', que: m.id, txt: T.fin };
   }
   // Qué está haciendo, en palabras.
   get estado() {
