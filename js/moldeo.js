@@ -29,27 +29,33 @@ J.cuantoAprende = (v) => (v < 0.78 ? 'Aprende despacio' : v < 1.15 ? 'Aprende bi
 
 // ---- Moldeamiento: se premia cada paso en la buena dirección ----
 // si(k) dice si el animal está cumpliendo ahora el paso. "radio" pinta una zona en el suelo.
+// casi(k): se le parece pero no llega, y "pero" dice por qué. Una bolita ahí ni suma ni resta.
+// Cada paso tiene que distinguirse a la vista y en el texto que dice qué hace el animal.
+J.ALZA = { patas: 0.38, pie: 0.8, arriba: 1.2 };       // a partir de qué altura cuenta cada postura
+J.GIRO = [1.1, 2.9, 5.6];                                // radianes: un poco, media vuelta, entera
 {
   const lejos = (k) => Math.hypot(k.rata.x - J.SITIOS.palanca.x, k.rata.y - J.SITIOS.palanca.y);
-  const zona = (txt, radio) => ({ txt, radio, si: (k) => k.accion?.tipo !== 'comer' && k.t - k.comio > 0.9 && lejos(k) < radio });
-  const gira = (txt, rad) => ({ txt, si: (k) => k.accion?.tipo === 'girar' && k.accion.giro >= rad });
-  const pie = (txt, alza, aguanta = 0) => ({ txt, si: (k) => k.accion?.tipo === 'erguir' && k.rata.alza > alza && k.accion.t > aguanta });
-  const canica = (txt, n) => ({ txt, si: (k) => k.accion?.tipo === 'canica' && k.accion.hecho >= n });
+  const libre = (k) => k.accion?.tipo !== 'comer' && k.t - k.comio > 0.9;
+  const zona = (txt, radio) => ({ txt, radio, si: (k) => libre(k) && lejos(k) < radio, casi: (k) => libre(k) && lejos(k) < radio * 1.3, pero: 'se ha quedado al borde de la zona' });
+  const gira = (txt, rad, pero) => ({ txt, pero, si: (k) => k.accion?.tipo === 'girar' && k.accion.giro >= rad, casi: (k) => k.accion?.tipo === 'girar' });
+  const pie = (txt, alza, pero) => ({ txt, pero, si: (k) => k.accion?.tipo === 'erguir' && k.rata.alza > alza, casi: (k) => ['erguir', 'asear'].includes(k.accion?.tipo) });
+  const canica = (txt, n) => ({ txt, pero: 'se ha quedado a medias', si: (k) => k.accion?.tipo === 'canica' && (k.accion.hecho >= n || (n === 1 && k.accion.fase > 0.25)), casi: (k) => k.accion?.tipo === 'canica' && k.accion.llego });
   J.TAREAS = {
     acercarse: {
       nombre: { rata: 'Acercarse a la palanca', paloma: 'Acercarse al disco' }, habito: 'acercarse', pide: 'palanca',
       pasos: [zona('que entre en la zona marcada', 2.2), zona('que se acerque más', 1.5), zona('que se quede justo delante', 0.85),
-        { txt: { rata: 'que apriete la palanca', paloma: 'que pique el disco' }, si: (k) => k.t - k.tocada < 0.25 }],
+        { txt: { rata: 'que apriete la palanca', paloma: 'que pique el disco' }, si: (k) => k.t - k.tocada < 0.25, casi: (k) => libre(k) && lejos(k) < 0.85, pero: { rata: 'está al lado, pero no la ha apretado', paloma: 'está al lado, pero no lo ha picado' } }],
       fin: 'Ya sabe para qué sirve. Ahora, bolita cada vez que apriete.',
     },
-    erguir: { nombre: { rata: 'Ponerse de pie' }, habito: 'erguir', req: 'efecto', pasos: [pie('que levante las patas de delante', 0.3), pie('que se ponga de pie del todo', 0.62), pie('que aguante de pie', 0.62, 1.1)], fin: 'De pie y cuando tú quieres.' },
-    girar: { nombre: { rata: 'Dar vueltas', paloma: 'Dar vueltas' }, habito: 'girar', req: 'efecto', pasos: [gira('que gire un poco', 1.1), gira('que dé media vuelta', 2.9), gira('que dé la vuelta entera', 5.6)], fin: 'Una vuelta completa, a cambio de casi nada.' },
+    erguir: { nombre: { rata: 'Ponerse de pie' }, habito: 'erguir', req: 'efecto', pasos: [pie('que levante las patas', J.ALZA.patas, 'apenas las ha levantado'), pie('que se ponga de pie', J.ALZA.pie, 'solo ha levantado las patas'), pie('que se estire hasta arriba', J.ALZA.arriba, 'se ha puesto de pie, pero no se ha estirado')], fin: 'De pie y estirada, cuando tú quieres.' },
+    girar: { nombre: { rata: 'Dar vueltas', paloma: 'Dar vueltas' }, habito: 'girar', req: 'efecto', pasos: [gira('que gire un poco', J.GIRO[0], 'apenas ha girado'), gira('que dé media vuelta', J.GIRO[1], 'no ha llegado a media vuelta'), gira('que dé la vuelta entera', J.GIRO[2], 'no ha dado la vuelta entera')], fin: 'Una vuelta completa, a cambio de casi nada.' },
     cara: {
       nombre: { rata: 'Lavarse la cara' }, habito: 'patas', req: 'otras', imposible: true,
-      pasos: [{ txt: 'que se lave la cara (con las patas en el hocico)', si: (k) => k.accion?.tipo === 'asear' && k.accion.parte === 'cara' && k.rata.alza > 0.6 }],
+      pasos: [{ txt: 'que se lave la cara (con las patas en el hocico)', si: (k) => k.accion?.tipo === 'asear' && k.accion.parte === 'cara' && k.rata.alza > 0.25, casi: (k) => k.accion?.tipo === 'asear', pero: 'se estaba lavando otra cosa' }],
     },
     canica: { nombre: { rata: 'Llevar la canica' }, habito: 'canica', req: 'bateria', pide: 'canica', pasos: [canica('que tire de la cuerda', 1), canica('que coja la canica', 2), canica('que la lleve hasta el tubo', 3), canica('que la suelte dentro', 4)], fin: 'Cuerda, canica, tubo. La secuencia entera.' },
   };
 }
+J.MARGEN = 1.2;                       // segundos que tienes para dar la bolita después de que lo haga
 J.ACIERTOS = 3;                       // bolitas que hacen falta en cada paso
 J.texto = (v, especie) => (typeof v === 'string' ? v : v[especie]);

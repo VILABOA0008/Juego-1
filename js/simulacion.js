@@ -32,10 +32,10 @@ J.CONDUCTAS = {
   paloma: { palanca: 'picar el disco', pulsador: 'picar el otro disco', acercarse: 'acercarse al disco', girar: 'dar vueltas', asear: 'atusarse las plumas', erguir: 'estirarse', olisquear: 'picotear el suelo' },
 };
 J.HACE = {                              // texto corto de lo que está haciendo
-  explorar: 'pasea', olisquear: 'olisquea el suelo', erguir: 'se pone de pie', girar: 'da vueltas', palanca: 'aprieta la palanca', pulsador: 'aprieta el botón', comer: 'come',
-  beber: 'bebe', rueda: 'corre en la rueda', quieta: 'está quieta', canica: 'anda con la canica', patas: 'se lava las patas', cara: 'se lava la cara', cuerpo: 'se lava la barriga',
+  explorar: 'pasea', olisquear: 'olisquea el suelo', patitas: 'levanta las patas', erguir: 'se pone de pie', arriba: 'se estira hasta arriba', girar: 'empieza a girar', giro0: 'gira un poco', giro1: 'da media vuelta', giro2: 'da la vuelta entera', palanca: 'aprieta la palanca', pulsador: 'aprieta el botón', comer: 'come',
+  beber: 'bebe', rueda: 'corre en la rueda', quieta: 'está quieta', canica0: 'tira de la cuerda', canica1: 'va a por la canica', canica2: 'coge la canica', canica2b: 'lleva la canica', canica3: 'llega al tubo', canica4: 'suelta la canica dentro', canica5: 'muerde la canica', patas: 'se lava las patas', cara: 'se lava la cara', cuerpo: 'se lava la barriga',
 };
-J.HACE_PALOMA = { olisquear: 'picotea el suelo', erguir: 'se estira', palanca: 'pica el disco', pulsador: 'pica el otro disco', patas: 'se atusa las plumas', cara: 'se atusa las plumas', cuerpo: 'se atusa las plumas' };
+J.HACE_PALOMA = { olisquear: 'picotea el suelo', patitas: 'se estira', erguir: 'se estira', arriba: 'se estira', palanca: 'pica el disco', pulsador: 'pica el otro disco', patas: 'se atusa las plumas', cara: 'se atusa las plumas', cuerpo: 'se atusa las plumas' };
 
 J.Caja = class {
   constructor(lab, i, especie, animal) {
@@ -48,7 +48,7 @@ J.Caja = class {
       animal, fuerza: 0.005, pico: 0, habitos: { acercarse: 0, girar: 0, erguir: 0, patas: 0, canica: 0 }, manias: { girar: 0, erguir: 0, patas: 0, olisquear: 0 }, sabe: {}, moldeo: null,
       desdeRef: 0, desdeResp: 99, cuentaRef: 0, meta: 1, habitual: 1, enfado: 0, saciedad: 0, dentro: false, sinAtasco: 0, comida: 0, discr: 0, miedo: 0, supresion: 0, evita: 0, paciencia: 0, razonP: 2, deriva: 0,
       palancaBaja: 0, pulsadorBaja: 0, golpe: 0, chispa: 0, relojTono: 0, tono: false, relojGratis: 0, discoOn: false, amenaza: 8, dos: [0, 0, 1, 1], cebo: [4, 12],
-      vale: -9, tocada: -9, comio: -9, espera: 0, ultima: null, accion: null, canicaEn: 'cuerda',
+      vale: -9, roza: -9, tocada: -9, comio: -9, espera: 0, ultima: null, accion: null, canicaEn: 'cuerda',
       rata: { i: animal.pelo, x: 3 + Math.random() * 1.2, y: 2 + Math.random(), z: 0, ang: 2, alza: 0, pico: 0, fase: 0, anda: false, mueve: false, gesto: null },
     });
   }
@@ -68,7 +68,7 @@ J.Caja = class {
   }
   ponN(n) { this.ns[this.programa] = n; this.sortea(); }
   sortea() { const n = this.n || 1; this.meta = this.programa === 'RV' ? 1 + Math.floor(Math.random() * (2 * n - 1)) : n * (0.2 + Math.random() * 1.6); }
-  ponMoldeo(id) { this.moldeo = id && this.moldeo?.id !== id ? { id, paso: 0, van: 0, ign: 0 } : null; this.vale = -9; this.dentro = false; }
+  ponMoldeo(id) { this.moldeo = id && this.moldeo?.id !== id ? { id, paso: 0, van: 0, ign: 0 } : null; this.vale = this.roza = -9; this.dentro = false; }
 
   paso(dt) {
     const h = this.habitos;
@@ -96,9 +96,10 @@ J.Caja = class {
   }
   // Mientras se moldea: ¿lo está haciendo? Si lo hace varias veces y no ve comida, se desanima.
   vigila() {
-    const m = this.moldeo;
-    if (this.t > this.espera && J.TAREAS[m.id].pasos[m.paso].si(this)) { this.vale = this.t; this.dentro = true; return; }
-    if (!this.dentro || this.t - this.vale < 0.8) return;
+    const m = this.moldeo, paso = J.TAREAS[m.id].pasos[m.paso];
+    if (this.t > this.espera && paso.casi(this)) { this.roza = this.t; this.rozaba = this.accion?.tipo; }
+    if (this.t > this.espera && paso.si(this)) { this.vale = this.t; this.dentro = true; return; }
+    if (!this.dentro || this.t - this.vale < J.MARGEN) return;
     this.dentro = false; if (!this.lab.atiende?.(this) || J.TAREAS[m.id].imposible) return;
     if (++m.ign < 5) return;
     m.ign = 0; this.lab.desanima?.(this, this.descuenta(m));
@@ -167,12 +168,14 @@ J.Caja = class {
     if (tipo === 'palanca' && ap.pulsador && !ave && Math.random() < 0.3) tipo = 'pulsador';
     // Herrnstein, 1961: reparte los picotazos según lo que ha sacado de cada disco.
     if (tipo === 'palanca' && this.programa === 'CONC' && Math.random() > this.dos[2] / (this.dos[2] + this.dos[3])) tipo = 'pulsador';
+    // Ponerse de pie y girar salen en tres grados bien distintos. Al moldearlos, los grandes son cada vez más frecuentes.
+    const g3 = Math.random(), [g0, g1] = this.sabe[tipo] ? [0.1, 0.4] : [[0.55, 0.88], [0.3, 0.7], [0.15, 0.5]][Math.min(2, nivel)], grado = g3 < g0 ? 0 : g3 < g1 ? 1 : 2;
     this.accion = {
       explorar: () => ({ dest: this.rumbo(rnd), dur: rnd(0.4, 1.7) }),
       olisquear: () => ({ dur: rnd(1, 2) }),
       asear: () => { const q = Math.random(); return { dur: rnd(1.4, 2.4), parte: q < 0.3 ? 'cara' : q < 0.75 ? 'patas' : 'cuerpo' }; },
-      girar: () => { const amp = rnd(0.7, 2.6 + nivel * 2 + (this.sabe.girar ? 4 : 0)); return { amp, giro: 0, dur: amp / 5.2, s: Math.random() < 0.5 ? -1 : 1 }; },
-      erguir: () => ({ alto: rnd(0.4, J.limita(0.62 + nivel * 0.3, 0, 1)), dur: rnd(0.7, 1.2 + nivel * 0.5) }),
+      girar: () => { const amp = [1.5, 3.4, J.TAU][grado]; return { amp, giro: 0, dur: amp / 5.2 + 0.6, s: Math.random() < 0.5 ? -1 : 1 }; },
+      erguir: () => ({ grado, dur: [rnd(0.9, 1.4), rnd(1.1, 1.6), rnd(2.2, 3)][grado] }),
       quieta: () => ({ dur: rnd(0.8, 2.2) }),
       palanca: () => ({ dest: S.palanca, dur: rapido }), pulsador: () => ({ dest: S.pulsador, dur: rapido }),
       rueda: () => ({ dest: S.rueda, dur: rnd(3, 7) }), beber: () => ({ dest: S.beber, dur: 1.5 }),
@@ -207,9 +210,9 @@ J.Caja = class {
       case 'beber': sube(0.5); r.mueve = true; if (!a.hecho) { a.hecho = true; this.lab.traga(this); } return;
       case 'canica': this.juegaCanica(a, dt, sube); return;
       case 'rueda': r.z = 0.16; r.ang = 0; r.anda = true; r.fase += dt * 16; r.alza = 0; this.giroRueda -= dt * 4; this.lab.corre(this, dt * 0.64); break;
-      case 'asear': sube(0.95); r.mueve = true; r.gesto = a.parte; break;
-      case 'erguir': sube(a.alto); break;
-      case 'girar': sube(0); r.ang += a.s * dt * 5.2; a.giro += dt * 5.2; r.anda = true; r.fase += dt * 12; break;
+      case 'asear': sube(0.33); r.mueve = true; r.gesto = a.parte; break;
+      case 'erguir': sube(a.grado === 0 ? 0.58 : a.grado === 1 || a.t < 0.45 ? 1 : 1.45); if (a.grado === 2 && a.t > 0.45) r.gesto = 'arriba'; break;
+      case 'girar': sube(0); if (a.giro < a.amp) { r.ang += a.s * dt * 5.2; a.giro += dt * 5.2; r.anda = true; r.fase += dt * 12; } break;     // gira y se queda un momento parada
       default: sube(0); r.mueve = a.tipo === 'olisquear'; if (a.tipo === 'olisquear') r.gesto = 'suelo';
     }
     if (!['explorar', 'quieta', 'rueda'].includes(a.tipo)) this.ultima = { tipo: a.tipo, t: this.t };
@@ -272,17 +275,24 @@ J.Caja = class {
 
   // ---- El jugador da una bolita a mano ----
   aMano() {
-    this.entrega();
+    this.entrega(); this.oye();
     const m = this.moldeo, voz = J.CONDUCTAS[this.especie], tarde = this.t - this.tocada;
-    if (m && (this.t - this.vale < 0.8 || (m.id === 'acercarse' && tarde < 1.2))) return this.acierta(m);
+    if (m && (this.t - this.vale < J.MARGEN || (m.id === 'acercarse' && tarde < 1.2))) return this.acierta(m);
     if (this.ultima?.tipo === 'palanca' && tarde < 3) {      // cada segundo de retraso le quita fuerza
       this.marca(); this.refuerza(0.085 * (1 - tarde * 0.2));
       return { tipo: 'bien', que: 'palanca', txt: tarde < 1 ? `Justo a tiempo: has premiado ${voz.palanca}.` : 'Un poco tarde. Cuenta, pero menos.' };
     }
     if (this.t < this.espera || this.comida > 1) return { tipo: 'mal', txt: 'Espera a que se la coma.' };
+    if (m && this.t - this.roza < J.MARGEN) return this.casi(m);
     const antes = this.fuerza, flojo = this.lab.desc?.efecto ? 1 : 0.4, q = this.sinVenir(0.24 * flojo, 0.08 * flojo), atras = m ? this.descuenta(m) : '';   // al principio, los errores pesan menos
     const que = q ? `A destiempo: has premiado ${voz[q === 'patas' ? 'asear' : q]}.` : 'A destiempo: no venía a cuento de nada.';
     return { tipo: 'mal', que: 'fallo', txt: `${que} ${atras || (antes > 0.15 ? 'La palanca pierde sentido.' : '')}`.trim() };
+  }
+  // Suena el comedero: deja lo que estuviera haciendo y va a comer.
+  oye() { if (['erguir', 'girar', 'asear', 'olisquear', 'quieta', 'explorar'].includes(this.accion?.tipo)) { this.accion = null; this.rata.z = 0; } }
+  casi(m) {
+    const T = J.TAREAS[m.id], h = this.habitos; h[T.habito] = Math.min(1, h[T.habito] + 0.03 * this.ritmo);
+    return { tipo: 'casi', txt: `Casi: ${this.rozaba === 'asear' && m.id === 'erguir' ? 'se estaba lavando' : J.texto(T.pasos[m.paso].pero, this.especie)}. No suma ni resta.` };
   }
   marca() { const f = this.curva[this.curva.length - 1]; if (f && this.t - this.tocada < 1.5) f[2] = 1; }
   acierta(m, solo) {                              // solo: la bolita la ha dado el comedero
@@ -302,7 +312,10 @@ J.Caja = class {
   get estado() {
     const a = this.accion; if (!a) return '';
     if (this.chispa > 0) return 'da un salto';
-    const id = a.dest && !a.llego && a.tipo !== 'comer' ? 'explorar' : a.tipo === 'asear' ? a.parte : a.tipo;
+    const alza = this.rata.alza, id = a.dest && !a.llego && a.tipo !== 'comer' ? 'explorar' : a.tipo === 'asear' ? a.parte
+      : a.tipo === 'erguir' ? (alza > J.ALZA.arriba ? 'arriba' : alza > J.ALZA.pie ? 'erguir' : 'patitas')
+      : a.tipo === 'girar' ? (a.giro >= J.GIRO[2] ? 'giro2' : a.giro >= J.GIRO[1] ? 'giro1' : a.giro >= J.GIRO[0] ? 'giro0' : 'girar')
+      : a.tipo === 'canica' ? `canica${a.hecho}${a.hecho === 2 && a.fase > 0.8 ? 'b' : ''}` : a.tipo;
     return (this.especie === 'paloma' && J.HACE_PALOMA[id]) || J.HACE[id];
   }
 };

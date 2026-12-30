@@ -16,7 +16,7 @@
   J.dibujaRata = (g, r, t) => {
     const ux = Math.cos(r.ang), uy = Math.sin(r.ang), cp = Math.cos(r.alza * 0.95), pelo = 'rata' + r.i;
     const q = ejes(r, r.anda ? Math.abs(Math.sin(r.fase)) * 0.04 : Math.sin(t * 3 + r.i) * 0.008), [mira, lado] = lados(g, r);
-    const cab = r.gesto === 'cara' ? -0.05 + Math.sin(t * 14) * 0.03 : r.mueve ? Math.sin(t * 22) * 0.025 : 0;
+    const cab = r.gesto === 'cara' ? -0.05 + Math.sin(t * 14) * 0.03 : r.gesto === 'patas' || r.gesto === 'cuerpo' ? -0.09 + Math.sin(t * 18) * 0.03 : r.gesto === 'arriba' ? Math.sin(t * 9) * 0.03 : r.mueve ? Math.sin(t * 22) * 0.025 : 0;
     const cola = () => g.trazo([0, 1, 2, 3, 4, 5].map((i) => {
       const m = Math.sin(t * (r.anda ? 9 : 2) + i * 0.9 + r.i) * 0.05 * i, X = (-0.62 - i * 0.19) * J.mezcla(1, cp, 0.5) * E, l = m * E;
       return [r.x + ux * X - uy * l, r.y + uy * X + ux * l, (r.z || 0) + (0.14 - i * 0.015) * E];
@@ -24,7 +24,7 @@
     const pata = (a, l, f) => { const s = r.anda ? Math.sin(r.fase + f) : 0; g.bulto([q(a + s * 0.12, l, 0.07 + Math.max(0, Math.cos(r.fase + f)) * (r.anda ? 0.06 : 0), 0.08)], 'rosa', { menudo: true }); };
     const brazos = () => {                       // al erguirse, las patas de delante cuentan qué hace
       const s = r.mueve ? Math.sin(t * 20) * 0.05 : 0;
-      const [a, h] = r.gesto === 'cara' ? [0.66, 0.36 + s] : r.gesto === 'patas' ? [0.5, 0.2 + s] : r.gesto === 'cuerpo' ? [0.22, 0.02 + s] : [0.46, 0.06 + s];
+      const [a, h] = r.gesto === 'cara' ? [0.66, 0.36 + s] : r.gesto === 'patas' ? [0.62, 0.15 + s] : r.gesto === 'cuerpo' ? [0.22, 0.02 + s] : r.gesto === 'arriba' ? [0.62, -0.1 + Math.sin(t * 9) * 0.03] : [0.46, 0.06 + s];
       for (const l of [-0.13, 0.13]) g.trazo([q(0.18, l * 1.1, 0.16), q(a, l * (r.gesto === 'cara' ? 0.75 : 0.9), h)].map(punto), 0.11, 'rosa');
     };
     const cuerpo = () => {

@@ -58,7 +58,7 @@ J.ETAPAS = [
       hallazgo: 'Skinner explicó en una revista de divulgación cómo enseñar trucos a un animal en una tarde: elegir un gesto, premiar lo que se le parezca y afinar. Dar una vuelta completa era una de sus demostraciones favoritas con palomas.',
       idea: 'Elige ponerse de pie o dar vueltas en «Moldear». No hay zona en el suelo: hay que mirar a la rata.',
       juego: { corto: 'Otros movimientos', pos: [2,6], req: ['efecto'], min: 0, premio: 40,
-        hasta: (r, p) => [['erguir', 'girar'].filter((t) => p.ensenado[t]).length, 2, 'movimientos'], pista: 'Moldea los dos movimientos nuevos: ponerse de pie y dar vueltas. No hay zona en el suelo, hay que mirar.',
+        hasta: (r, p) => [['erguir', 'girar'].filter((t) => p.ensenado[t]).length, 2, 'movimientos'], pista: 'Moldea los dos movimientos nuevos: ponerse de pie y dar vueltas. No hay zona en el suelo: mira a la rata y el texto de abajo a la derecha.',
         frase: 'De pie y vuelta entera. Empiezas a pensar que se puede enseñar cualquier cosa.', abre: 'Una tarea nueva para moldear: lavarse la cara.' } },
     { id: 'aseo', etapa: 'caja', nombre: 'No todo se deja moldear', ano: '1979', quien: 'A. Annable y J. H. Wearden', animal: 'Ratas', fiable: 'resumen', fuentes: ['annable1979', 'shettleworth1975', 'thorndike1911'],
       hallazgo: 'Premiaron con comida tres gestos de aseo. Lavarse las patas y lavarse el cuerpo aumentaron; lavarse la cara, no. Y lo más raro: al premiar lavarse la cara, lo que subía era lavarse las patas. Shettleworth había visto algo parecido en hámsteres. Dar vueltas o ponerse de pie son gestos que la rata usa para conseguir cosas; lavarse la cara va por libre.',

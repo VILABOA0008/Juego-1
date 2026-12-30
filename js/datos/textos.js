@@ -14,7 +14,7 @@ J.RUMBO = [
     <p>Un jugador automático, que no lee ni se distrae y casi siempre tiene cuatro investigaciones en marcha, termina en unas dos horas y cuarto. Una persona debería quedar dentro de las 3 a 6 que pediste, pero eso hay que comprobarlo jugando.</p>` },
   { t: 'Qué hay de real en cómo se porta la rata', h: `<p>He tomado como guía las cifras de <a href="https://www.bfskinner.org/wp-content/uploads/2016/02/BoO.pdf" target="_blank" rel="noopener">«The Behavior of Organisms»</a> (Skinner, 1938). En el juego todo va unas <b>tres veces más rápido</b>, para que no sea eterno.</p>
     <div class="tabla"><table><thead><tr><th>Situación</th><th>En sus ratas</th><th>En el juego</th></tr></thead><tbody>
-    <tr><td>Dejas de darle comida tras unos 100 premios</td><td>86 respuestas en una hora, a rachas</td><td>86 en unos 20 minutos</td></tr>
+    <tr><td>Dejas de darle comida tras unos 100 premios</td><td>86 respuestas en una hora, a rachas</td><td>Unas 80 en 20 minutos</td></tr>
     <tr><td>Una bolita cada cierto tiempo</td><td>De 3 a 6 respuestas por minuto, con esperas de 3 a 9 minutos</td><td>Unas 20 por minuto, con esperas de 20 segundos</td></tr>
     <tr><td>Una bolita cada muchas respuestas</td><td>Carreras de más de 100 por minuto y pausas al comer</td><td>Unas 70 por minuto contando las pausas</td></tr>
     <tr><td>Pedirle demasiado de golpe</td><td>Dos ratas no pasaron de 64 respuestas por bolita, y una dejó de responder</td><td>De 1 a 40 se planta. De 1 a 20 lo supera</td></tr>
@@ -59,6 +59,8 @@ J.DECIDIDO = [
   ['¿Dónde se juega?', 'Web, y en móvil ya', 'En móvil el juego ocupa la pantalla, con el botón abajo. Funciona en vertical y tumbado.'],
   ['¿El juego avisa de cuándo dar la bolita?', 'Solo en el tutorial', 'El botón se ilumina durante la primera investigación. Después hay que mirar.'],
   ['¿Y si la das a destiempo?', 'Un acierto menos', 'Ya no retrocede de paso ni olvida lo aprendido. Si te pasa mucho, puede coger una manía. En las primeras investigaciones pesa menos.'],
+  ['¿Y si acaba de cambiar a otra cosa?', 'Cuenta', 'Tienes algo más de un segundo de margen. Y si casi lo hace, la bolita ni suma ni resta.'],
+  ['¿Cómo sé en qué paso está?', 'Cada paso, su postura', 'Levantar las patas, ponerse de pie y estirarse hasta arriba se distinguen a la vista, y el texto de abajo a la derecha usa las mismas palabras que el paso. Dar vueltas y la canica van igual.'],
   ['¿Hace la rata solo lo que toca?', 'No, va por libre', 'Aunque esté aprendiendo se va a la otra esquina, y desde la palanca también. Puede apretarla antes de que se lo pidas: si la premias, se salta los pasos que faltaban.'],
   ['¿Fabricar bolitas es gratis?', 'Te ocupa las manos', 'Tres segundos por tanda, y mientras tanto no puedes dar ninguna ni empezar otra. El comedero sigue a lo suyo.'],
   ['¿Se puede ir comprando?', 'Sí, las compras siguen', 'Apartado de bolitas en la tienda desde el principio: molde, rodillo, máquina y tolva, con varios niveles cada uno.'],

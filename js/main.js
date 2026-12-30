@@ -61,8 +61,8 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
 
   // ================= Botones principales =================
   const bolita = () => {
-    const r = p.darBolita(); if (r.tipo === 'ocupado') return; p.clic(); dice(r.txt, r.tipo === 'mal' ? 'mal' : 'bien'); suena(r.tipo === 'mal' ? 320 : r.tipo === 'fin' ? 1300 : 900, r.tipo !== 'mal');
-    avisos.push({ txt: r.tipo === 'mal' ? '…' : r.tipo === 'fin' ? '¡Aprendido!' : '¡Bien!', vida: 1, dx: 0 }); pinta();
+    const r = p.darBolita(); if (r.tipo === 'ocupado') return; p.clic(); dice(r.txt, r.tipo === 'mal' ? 'mal' : r.tipo === 'casi' ? '' : 'bien'); suena(r.tipo === 'mal' ? 320 : r.tipo === 'casi' ? 560 : r.tipo === 'fin' ? 1300 : 900, r.tipo !== 'mal' && r.tipo !== 'casi');
+    avisos.push({ txt: r.tipo === 'mal' ? '…' : r.tipo === 'casi' ? 'Casi' : r.tipo === 'fin' ? '¡Aprendido!' : '¡Bien!', vida: 1, dx: 0 }); pinta();
   };
   // El botón grande hace siempre lo más urgente: montar la palanca, empezar a moldear o dar la bolita.
   const urgente = () => {
@@ -124,6 +124,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     return `${v.tiempo < 1 ? `Quedan unos ${J.tiempo(v.quedan)}` : v.hecho ? '' : 'Tiempo cumplido'}${v.hecho ? '' : `. ${v.b > 1 ? que : `Falta: ${que}`}`}${mal.length ? `. ${mal.length === 1 ? 'Una caja no cuenta' : `${mal.length} cajas no cuentan`} todavía` : ''}.`;
   };
 
+  const ponHace = () => escribe($('#hace'), `${p.caja.animal.nombre} ${p.caja.estado}`);
   const pinta = J.pinta = () => {
     const k = p.caja, lab = vista === 'lab', ave = k.especie === 'paloma', hayPalomas = p.desc.palomar, suya = p.runDe(k);
     p.viendo = !lab && document.body.dataset.hoja === 'juego';
@@ -145,7 +146,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     // Rótulos sobre el dibujo
     const m = k.moldeo, T = m && J.TAREAS[m.id], ps = $('#paso'); ps.hidden = lab || !m;
     if (m) escribe(ps, T.imposible ? `Premia ${J.texto(T.pasos[0].txt, k.especie)}` : `Paso ${m.paso + 1} de ${T.pasos.length}: ${J.texto(T.pasos[m.paso].txt, k.especie)}  ${'●'.repeat(m.van)}${'○'.repeat(J.ACIERTOS - m.van)}`);
-    $('#hace').hidden = lab; escribe($('#hace'), `${k.animal.nombre} ${k.estado}`);
+    $('#hace').hidden = lab; ponHace();
 
     // Caja: en qué está
     $('#bEstudio').hidden = !p.desc.efecto; escribe($('#estudio b'), suya ? `${suya.control === k.i ? 'Control de' : 'En'} «${J.inv(suya.id).nombre}»` : 'Esta caja está libre');
@@ -153,7 +154,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
 
     // Caja: moldear
     botones($('#tareas'), p.tareas(k).map((id) => [id, J.TAREAS[id].nombre[k.especie] + (k.sabe[id] ? ' ✓' : ''), m?.id === id]), (id) => k.ponMoldeo(id));
-    escribe($('#pieMoldeo'), !k.ap.palanca ? 'Primero hace falta una palanca.' : m ? (T.imposible ? 'Fíjate en si de verdad lo hace más.' : 'Da la bolita justo cuando lo haga. A destiempo se le va un acierto, pero lo aprendido se queda.')
+    escribe($('#pieMoldeo'), !k.ap.palanca ? 'Primero hace falta una palanca.' : m ? (T.imposible ? 'Fíjate en si de verdad lo hace más.' : 'Da la bolita cuando lo haga, o justo después. Abajo a la derecha del dibujo pone qué está haciendo.')
       : k.sabe.acercarse || k.fuerza > 0.4 ? 'Elige algo para enseñárselo a mano.' : `No sabe usar ${ave ? 'el disco' : 'la palanca'}. Sola tardará un cuarto de hora; moldeada, un par de minutos.`);
 
     // Caja: comedero
@@ -295,7 +296,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
       zonas = J.escenaLab(cv, est, p.de(sala), t, { hueco: v ? `Caja nueva\n${num(v.precio)} $` : null, marca: p.mirando, rotulo: (k) => { const r = p.runDe(k); return r ? [(r.control === k.i ? 'Control: ' : '') + J.inv(r.id).nombre, !p.falta(r, k)] : p.desc.efecto ? ['Libre', true] : null; } });
       return;
     }
-    J.escenaCaja(cv, est, p.caja, t, { avisos });
+    J.escenaCaja(cv, est, p.caja, t, { avisos }); ponHace();       // el texto cambia a la vez que el dibujo
     J.enLienzo($('#registro'), (c, w, h) => J.registro(c, p.caja, 0, 0, w, h, { ventana: w < 420 ? 60 : 90, tope: 40 }));
   };
   let antes = performance.now(), reloj = 0, guarda = 0, proximo = 0;
