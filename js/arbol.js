@@ -4,7 +4,7 @@
   const mapa = J.$('#mapa'), dentro = J.$('#ramas'), nodos = new Map(), lista = J.INVESTIGACIONES.filter((d) => d.juego).sort((a, b) => a.juego.pos[0] - b.juego.pos[0] || a.juego.pos[1] - b.juego.pos[1]);
   const ocupado = new Set(lista.map((d) => d.juego.pos.join())), cols = Math.max(...lista.map((d) => d.juego.pos[0])) + 1, filas = Math.max(...lista.map((d) => d.juego.pos[1])) + 1;
   let M = null, enlaces = [];
-  const mide = () => { const chico = mapa.clientWidth < 700, alto = J.limita((mapa.clientHeight - 24) / filas, chico ? 70 : 74, 104); return { w: chico ? 158 : 186, h: 62, dx: chico ? 214 : 252, dy: alto, x0: 18, y0: 14, alto }; };
+  const mide = () => { const chico = mapa.clientWidth < 700, alto = J.limita((mapa.clientHeight - 24) / filas, chico ? 70 : 74, 104); return { w: chico ? 172 : 186, h: 62, dx: chico ? 214 : 252, dy: alto, x0: 18, y0: 14, alto }; };
   const punto = (d, lado) => { const [q, f] = d.juego.pos; return [M.x0 + q * M.dx + (lado ? M.w : 0), M.y0 + f * M.dy + M.h / 2]; };
   // Curva suave. Si salta columnas, va por una fila libre y gira donde hay sitio.
   const camino = (a, b) => {
@@ -35,8 +35,9 @@
     for (const d of lista) {
       const b = nodos.get(d.id), e = p.estado(d), r = p.run(d.id), v = r && p.avance(r);
       const t = e === 'marcha' ? (!r.cajas.length ? 'Sin cajas' : v.tiempo < 1 ? (r.vel ? `Quedan ${J.tiempo(v.quedan)}` : 'Le falta algo') : `${v.a} de ${v.b}`) : TXT[e](d, p);
-      if (b.dataset.e !== e) { b.dataset.e = e; todo = true; }
-      if (b.children[2].textContent !== t) b.children[2].textContent = t;
+      const lejos = p.lejos(d), n = lejos ? '¿…?' : d.juego.corto || d.nombre, s = lejos ? 'Más adelante' : t; if (b.children[1].textContent !== n) b.children[1].textContent = n;
+      if (b.dataset.e !== e || b.classList.contains('lejos') !== lejos) { b.dataset.e = e; b.classList.toggle('lejos', lejos); todo = true; }
+      if (b.children[2].textContent !== s) b.children[2].textContent = s;
       b.children[3].style.width = r ? `${(v.total * 100).toFixed(1)}%` : '0';
     }
     if (todo) [...J.$('#lineas').children].forEach((l, i) => { const [a, b] = enlaces[i], ea = p.estado(a), eb = p.estado(b); l.setAttribute('class', eb === 'publicada' ? 'hecha' : ea === 'publicada' ? 'viva' : ''); });

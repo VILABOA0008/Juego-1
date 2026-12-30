@@ -36,6 +36,26 @@ J.poli = (c, p, cerrada = true) => {
   for (let i = 0; i < p.length; i++) i ? c.lineTo(p[i][0], p[i][1]) : c.moveTo(p[i][0], p[i][1]);
   if (cerrada) c.closePath();
 };
+J.tubo = (c, b, mas = 0, dx = 0, dy = 0, k = 1) => {          // como J.bolas, pero uniendo cada círculo con el siguiente
+  c.beginPath(); let px = 0, py = 0, pr = 0;
+  for (let i = 0; i < b.length; i++) {
+    const [x, y, r] = b[i], q = Math.max(0.1, r * k + mas), X = x + r * dx, Y = y + r * dy; c.moveTo(X + q, Y); c.arc(X, Y, q, 0, J.TAU);
+    const d = Math.hypot(X - px, Y - py);
+    if (i && d > Math.abs(q - pr) + 0.01) {
+      const a = Math.atan2(Y - py, X - px), s = Math.acos((pr - q) / d), c1 = Math.cos(a + s), s1 = Math.sin(a + s), c2 = Math.cos(a - s), s2 = Math.sin(a - s);
+      c.moveTo(px + pr * c2, py + pr * s2); c.lineTo(X + q * c2, Y + q * s2); c.lineTo(X + q * c1, Y + q * s1); c.lineTo(px + pr * c1, py + pr * s1); c.closePath();
+    }
+    px = X; py = Y; pr = q;
+  }
+};
+J.trozos = (c, q) => {               // muchos cuadriláteros en un solo path, todos girando en el mismo sentido para que no queden juntas
+  c.beginPath();
+  for (const p of q) {
+    let a = 0; for (let i = 0; i < 4; i++) { const m = p[i], n = p[(i + 1) % 4]; a += m[0] * n[1] - n[0] * m[1]; } if (Math.abs(a) < 0.02) continue;
+    for (let i = 0; i < 4; i++) { const m = p[a > 0 ? i : 3 - i]; i ? c.lineTo(m[0], m[1]) : c.moveTo(m[0], m[1]); } c.closePath();
+  }
+};
+J.rayas = (c, l) => { c.beginPath(); for (const [a, b] of l) { c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } };
 J.bolas = (c, b, mas = 0, dx = 0, dy = 0, k = 1) => {   // unión de círculos en un solo path
   c.beginPath();
   for (const [x, y, r] of b) {

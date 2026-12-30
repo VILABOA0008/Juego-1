@@ -10,7 +10,7 @@
 <meta name="description" content="Alfa de un juego sobre un laboratorio de conducta: ratas, palancas y descubrimientos reales.">
 <title>Razón variable · alfa</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1713'/><path d='M4 27h5v-5h4v-6h5v-6h5V5h5' fill='none' stroke='%23efe5cf' stroke-width='2.6'/></svg>">
-<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/estilo.css?v=5">
 </head>
 <body data-hoja="juego" data-panel="pCaja">
 <header class="cabecera">
@@ -43,7 +43,7 @@
       </div>
       <div class="lienzo">
         <canvas id="escena" role="img" aria-label="La caja por dentro"></canvas>
-        <p id="paso" class="rotulo" hidden></p>
+        <p id="paso" class="rotulo" hidden><b></b><span class="nivel"><i></i></span></p>
         <p id="hace" class="rotulo abajo"></p>
       </div>
       <div class="dock">
@@ -58,27 +58,23 @@
       <button data-panel="pCaja">Caja</button>
       <button data-panel="pPublicar">En marcha<span class="globo" id="gPublicar" hidden></span></button>
       <button data-panel="pTienda">Tienda<span class="globo" id="gTienda" hidden></span></button>
+      <button data-panel="pDatos">Datos</button>
       <button data-panel="pNotas">Notas</button>
     </nav>
 
     <div class="panel" id="pCaja">
       <section class="bloqueCaja" id="bEstudio" hidden><button id="estudio" class="estudioCaja"><b></b><span></span></button></section>
-      <section class="bloqueCaja" id="bMoldear">
-        <h2>Moldear a mano</h2>
-        <div class="chips" id="tareas" role="group" aria-label="Qué moldear"></div>
-        <p class="pie" id="pieMoldeo"></p>
-        <button id="apagar" hidden>Apagar el comedero mientras tanto</button>
-      </section>
+      <button id="compraYa" class="bloqueCaja estudioCaja" hidden><b></b><span></span></button>
       <section class="bloqueCaja" id="bRata">
-        <h2 id="rNombre"></h2>
-        <p id="rRasgo"></p>
-        <h3>Lo que ha aprendido</h3>
+        <div class="tituloMas"><h2 id="tSaberes"></h2><button id="comoAprende" class="mas" aria-label="Cómo aprende una rata" aria-describedby="globoAprende">?</button><div id="globoAprende" role="tooltip" hidden></div></div>
         <ul class="saberes" id="saberes"></ul>
         <p class="pie" id="pieSaberes"></p>
+        <p class="pie" id="rRasgo"></p>
         <button id="baja" class="flojo" hidden></button>
       </section>
       <section class="bloqueCaja" id="bPrograma">
         <h2>Comedero</h2>
+        <div class="escala" id="bFuente" hidden><span>Premia</span><div class="chips" id="fuentes" role="group" aria-label="Qué premia el comedero"></div></div>
         <div class="chips" id="programas" role="group" aria-label="Cuándo da bolitas el comedero"></div>
         <div class="escala" id="bEscala" hidden><span id="uEscala"></span><div class="chips" id="escala" role="group" aria-label="Valor del programa"></div></div>
         <div class="chips modos" id="modos"></div>
@@ -103,10 +99,12 @@
         <h2>Notas</h2><ul id="diario" class="diario"></ul>
         <details class="nota" id="dPublicadas"><summary>Investigaciones publicadas</summary><div class="chips" id="publicadas"></div></details>
         <details class="nota"><summary>Cómo se juega</summary>
-          <p>Mira a la rata y da la bolita justo cuando haga lo que te interesa. Lo repetirá. Tienes algo más de un segundo: si acaba de cambiar a otra cosa, cuenta igual. Si casi lo hace, ni suma ni resta. Si no tiene nada que ver, pierde un acierto, nunca lo aprendido. Si te pasa mucho, puede coger una manía. Mientras aprende sigue siendo una rata: se va a otra esquina, vuelve o aprieta la palanca antes de tiempo. Eso último también se puede premiar.</p>
-          <p>Ponerse de pie, dar vueltas y lavarse lo hace sola de vez en cuando. Lo que premies lo hará más. Si dejas de premiarlo, cada vez que lo haga en balde lo irá perdiendo, hasta un mínimo. Desde ahí lo recupera con muchas menos bolitas. Lo ves en las barras de cada rata.</p>
+          <p>Mira a la rata y da la bolita justo cuando haga lo que te interesa. Lo repetirá, y verás subir su barra. No hay que elegir nada antes. Tienes algo más de un segundo: si acaba de cambiar a otra cosa, cuenta igual. Si no estaba haciendo nada, solo pierdes la bolita.</p>
+          <p>Cuando una barra se llena, cambia de color y pide algo más difícil: primero girar un poco, luego media vuelta, luego la vuelta entera. Lo que ya le has enseñado no se pierde. Con el último nivel lleno, lo ha aprendido.</p>
+          <p>El dinero sale de ahí y de publicar. Cada barra llena da 3 $, y la última de cada movimiento, 6 $. Con lo primero que ganes puedes comprar la palanca. Todas las cifras están en Datos.</p>
+          <p>Ponerse de pie, girar y lavarse lo hace sola de vez en cuando. Si dejas de premiar algo que ya sabía, primero insiste y luego se le va apagando, hasta un mínimo. Desde ahí lo recupera con muchas menos bolitas. Toca el signo de interrogación, al lado de las barras, para ver cómo funciona de verdad.</p>
           <p>Fabricar bolitas te ocupa las manos unos segundos, y entonces no puedes dar ninguna. En la tienda hay formas de tardar menos, de hacer más por tanda y de que se hagan solas.</p>
-          <p>El comedero se programa: apagado, con cada palanca, y luego lo que vayas descubriendo. Premiar siempre enseña rápido, pero gasta mucho.</p>
+          <p>El comedero automático se compra, y premia la palanca sin ti. Se programa: apagado, con cada palanca, y luego lo que vayas descubriendo. Premiar siempre enseña rápido, pero gasta mucho. Cuando una rata aprende a estirarse o a dar la vuelta entera, aparece un sensor en la Tienda para que el comedero premie eso.</p>
           <p>Una caja es una rata. Tú eliges qué ratas participan en cada investigación, y cada una solo puede estar en una. Con más ratas en la misma acaba antes, hasta cuatro. Una quinta no ayuda: mejor empezar otra.</p>
           <p>El tiempo solo pasa con el juego abierto. Una rata de verdad tardaría unas tres veces más.</p></details>
         <details class="nota"><summary>Tu partida</summary>
@@ -117,9 +115,20 @@
           <div class="ajuste"><span>Dibujo</span><div class="chips" id="estilos" role="group" aria-label="Estilo de dibujo"></div></div>
           <label class="casilla"><input type="checkbox" id="oSonido"> Sonido y vibración al dar bolitas</label>
           <label class="casilla"><input type="checkbox" id="oFicha"> Abrir la ficha larga al publicar</label></details>
-        <details class="nota"><summary>Atajos para probar</summary>
-          <p>Saltar a una fase borra la partida que tengas.</p>
-          <div class="chips"><button id="vel">Velocidad ×1</button><button data-salta="mesa">Ir a la mesa</button><button data-salta="bateria">Ir a la batería</button><button data-salta="palomar">Ir al palomar</button><button data-salta="final">Ir al final</button><button id="reiniciar">Empezar de cero</button></div></details>
+      </section>
+      <section class="panel" id="pDatos">
+        <h2>Datos para probar</h2>
+        <h3>De dónde sale el dinero</h3><table class="datos" id="dDinero"></table>
+        <h3>Últimos movimientos</h3><table class="datos" id="dCuentas"></table>
+        <h3 id="tDentro"></h3><table class="datos" id="dDentro"></table><p class="pie" id="dResto"></p>
+        <h3>Cuánto tarda en aprender</h3><table class="datos" id="mAprende"></table><p class="pie">Medido con ratas simuladas, dándole la bolita a mano medio segundo después.</p>
+        <h3>Cuánto tarda en olvidar</h3><table class="datos" id="mOlvida"></table><p class="pie">Veces por minuto que lo hace desde que deja de caer comida. Media de 30 ratas simuladas.</p>
+        <h3>Lo que da cada investigación</h3><table class="datos" id="dPremios"></table><p class="pie" id="dFaltan"></p>
+        <label class="casilla"><input type="checkbox" id="oTodo"> Ver también las que no has descubierto</label>
+        <details class="nota"><summary>Precios de la Tienda</summary><table class="datos" id="dPrecios"></table></details>
+        <h3>Atajos</h3><div class="chips"><button id="vel">Velocidad ×1</button><button id="mas50">+50 $</button><button id="masBol">Llenar las bolitas</button></div>
+        <p class="pie">Saltar a una fase borra la partida que tengas.</p>
+        <div class="chips"><button data-salta="mesa">Ir a la mesa</button><button data-salta="bateria">Ir a la batería</button><button data-salta="palomar">Ir al palomar</button><button data-salta="final">Ir al final</button><button id="reiniciar">Empezar de cero</button></div>
       </section>
     </aside>
   </div>
@@ -169,23 +178,23 @@
 
 <dialog id="ficha" aria-labelledby="fTitulo"><div class="hojaFicha" id="fCuerpo"></div></dialog>
 
-<script src="js/util.js"></script>
-<script src="js/camara.js"></script>
-<script src="js/animales.js"></script>
-<script src="js/modelos.js"></script>
-<script src="js/moldeo.js"></script>
-<script src="js/simulacion.js"></script>
-<script src="js/estilos/cuaderno.js"></script>
-<script src="js/estilos/plano.js"></script>
-<script src="js/datos/fuentes.js"></script>
-<script src="js/datos/descubrimientos.js"></script>
-<script src="js/datos/aparatos.js"></script>
-<script src="js/datos/iconos.js"></script>
-<script src="js/datos/textos.js"></script>
-<script src="js/partida.js"></script>
-<script src="js/escenas.js"></script>
-<script src="js/main.js"></script>
-<script src="js/arbol.js"></script>
-<script src="js/pestanas.js"></script>
+<script src="js/util.js?v=5"></script>
+<script src="js/camara.js?v=5"></script>
+<script src="js/animales.js?v=5"></script>
+<script src="js/modelos.js?v=5"></script>
+<script src="js/moldeo.js?v=5"></script>
+<script src="js/simulacion.js?v=5"></script>
+<script src="js/estilos/cuaderno.js?v=5"></script>
+<script src="js/estilos/plano.js?v=5"></script>
+<script src="js/datos/fuentes.js?v=5"></script>
+<script src="js/datos/descubrimientos.js?v=5"></script>
+<script src="js/datos/aparatos.js?v=5"></script>
+<script src="js/datos/iconos.js?v=5"></script>
+<script src="js/datos/textos.js?v=5"></script>
+<script src="js/partida.js?v=5"></script>
+<script src="js/escenas.js?v=5"></script>
+<script src="js/main.js?v=5"></script>
+<script src="js/arbol.js?v=5"></script>
+<script src="js/pestanas.js?v=5"></script>
 </body>
 </html>

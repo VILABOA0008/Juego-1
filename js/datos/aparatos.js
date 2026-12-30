@@ -1,13 +1,18 @@
 // Aparatos. Los que tienen "juego" se compran, los "fijo" vienen de serie y el resto son ideas.
 //   para: 'caja' = se monta caja a caja;  'lab' = vale para todo el laboratorio
 //   coste(n) recibe cuántos tienes ya. El primero de cada aparato de caja es gratis: lo pone el departamento.
+//   paga = se paga siempre, también el primero;  sabe = aparece cuando alguna rata ya hace ese movimiento;  pide = aparato que tiene que llevar antes
 //   solo: 'rata' o 'paloma';  bolitas = sale en su propio apartado de la tienda
 J.APARATOS = [
   // ---- De cada caja ----
   { id: 'palanca', para: 'caja', nombre: 'Palanca', epoca: 'Años 30', real: 'Una barra horizontal que la rata baja con las patas y que cierra un interruptor. Sustituyó al pasillo y es el gesto que todo el mundo asocia a la caja.',
-    juego: { efecto: 'Algo que la rata puede hacer. Las cajas nuevas ya la traen puesta.', coste: () => 5, req: [] } },
+    juego: { efecto: 'Algo que la rata puede apretar. Las cajas nuevas ya la traen puesta.', coste: () => 15, req: [], paga: true } },
   { id: 'comedero', para: 'caja', nombre: 'Comedero automático', epoca: 'Años 30', real: 'Skinner lo hizo con un disco de madera con agujeros en el borde: al girar, caía una ración por un embudo. A veces se atascaba.',
-    fijo: 'Viene de serie. Apagado, con cada palanca o con los programas que vayas descubriendo. También suelta las bolitas que das a mano.' },
+    juego: { efecto: 'Suelta una bolita con cada palanca, sin que hagas nada. Las cajas nuevas ya lo traen.', coste: () => 30, req: ['efecto'], paga: true } },
+  { id: 'sensorAlto', para: 'caja', solo: 'rata', nombre: 'Sensor de altura', epoca: '1993 en este contexto', real: 'Un haz de luz y una célula que nota cuándo se corta. En 1993 lo pusieron cerca del techo de la caja, y ratas sin experiencia aprendieron a cortarlo para conseguir comida.',
+    juego: { efecto: 'El comedero también puede premiar que se estire hasta arriba.', coste: () => 35, req: ['efecto'], sabe: 'erguir', pide: 'comedero', paga: true } },
+  { id: 'sensorGiro', para: 'caja', solo: 'rata', nombre: 'Contador de vueltas', epoca: '1986 en este contexto', real: 'El rotómetro: un arnés unido a un contador, que apunta cada vuelta completa de la rata. En los años 80 se usó para premiar con agua cada vuelta, o una de cada dos.',
+    juego: { efecto: 'El comedero también puede premiar que dé la vuelta entera.', coste: () => 35, req: ['efecto'], sabe: 'girar', pide: 'comedero', paga: true } },
   { id: 'registrador', para: 'caja', nombre: 'Registrador acumulativo', epoca: 'Años 30', real: 'Una pluma avanza un paso con cada respuesta sobre papel en movimiento. Antes se usaba el quimógrafo, un tambor con papel ahumado.',
     fijo: 'Viene de serie. Se ve en cada caja desde que publicas «La curva acumulativa».' },
   { id: 'insonora', para: 'caja', nombre: 'Aislamiento acústico', epoca: 'Años 30', real: 'Una caja dentro de otra para que ningún ruido estropeara la sesión. La idea venía de Pavlov: controla las condiciones y verás orden.',
@@ -21,7 +26,7 @@ J.APARATOS = [
   { id: 'altavoz', para: 'caja', solo: 'rata', nombre: 'Altavoz', epoca: 'Años 40', real: 'Tonos y zumbidos como señal. Es el aparato clave en los estudios de supresión condicionada.',
     juego: { efecto: 'Con el suelo electrificado, permite «Tono y descarga».', coste: () => 30, req: ['castigo'] } },
   { id: 'rejilla', para: 'caja', solo: 'rata', nombre: 'Suelo electrificado', epoca: 'Años 30–60', real: 'Las varillas del suelo servían para dar descargas breves en los estudios de miedo y evitación.',
-    juego: { efecto: 'Hace falta para estudiar el miedo y la evitación.', coste: () => 40, req: ['castigo'] } },
+    juego: { efecto: 'Hace falta para estudiar el miedo y la evitación. Con un sensor, también castiga otros movimientos.', coste: () => 40, req: ['castigo'] } },
   { id: 'bebedero', para: 'caja', solo: 'rata', nombre: 'Bebedero', epoca: 'Años 60 en este contexto', real: 'Un tubo con agua. Con comida intermitente al lado aparece la bebida excesiva que describió Falk.',
     juego: { efecto: 'Agua al lado de la comida. Con intervalos pasa algo raro.', coste: () => 30, req: ['variables'] } },
   { id: 'rueda', para: 'caja', solo: 'rata', nombre: 'Rueda de actividad', epoca: 'Ya existía; 1958 en este contexto', real: 'Mide cuánto corre la rata. Conectada al programa sirve igual que una palanca.',
@@ -45,7 +50,7 @@ J.APARATOS = [
   { id: 'tolva', para: 'lab', bolitas: true, nombre: 'Tolva más grande', epoca: 'Años 30', real: 'El depósito donde esperan las bolitas antes de caer al comedero.',
     juego: { efecto: 'Caben 60 bolitas más.', coste: (n) => [15, 30, 50, 75, 100][n], req: ['efecto'], max: 5 } },
   { id: 'taller', para: 'lab', nombre: 'Taller del departamento', epoca: 'Años 30', real: 'Skinner construía sus aparatos con piezas del trastero. Con la batería de 24 cajas ya hizo falta un taller y una beca.',
-    juego: { efecto: 'Prepara de un toque todas las cajas de una investigación: aparatos, programa y modo.', coste: () => 90, req: ['control'], max: 1 } },
+    juego: { efecto: 'Prepara de un toque todas las cajas de una investigación: aparatos, programa y modo.', coste: () => 90, req: ['bateria'], max: 1 } },
   { id: 'reles', para: 'lab', nombre: 'Armario de relés', epoca: 'Años 40–60', real: 'Racks llenos de relés y temporizadores que decidían cuándo tocaba comida. Programar era enchufar cables.',
     idea: 'Encadenar programas: primero intervalo, luego razón, luego apagado, sin tocar nada.' },
   { id: 'clicker', para: 'lab', nombre: 'Clic en lugar de bolita', epoca: '1938', real: 'El sonido del comedero, de tanto ir con la comida, premia por sí mismo durante un rato.',

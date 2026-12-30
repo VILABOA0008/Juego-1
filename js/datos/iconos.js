@@ -11,6 +11,7 @@
     efecto: '<path d="M4 6v20M4 14h16M20 9v10"/><circle class="b" cx="31" cy="17" r="3.4"/><path class="m" d="M25 25h14"/>',
     registro: '<path d="M3 27h6v-5h5v-5h6v-4h6V8h7V4h8"/>',
     otras: '<path d="M33 9a13 11 0 1 0 2 10"/><path d="M35 3v8h-8"/><circle class="b" cx="22" cy="16" r="2"/>',
+    sensores: '<path d="M4 6v20M40 6v20"/><path class="s" d="M7 10h30"/><path class="m" d="M29 21a8 6 0 1 1-3-5"/><path class="m" d="M27 11l-1 5-5-1"/><circle class="b" cx="37" cy="10" r="2"/>',
     aseo: '<path d="M12 27c-4-8-2-18 10-18s14 10 10 18"/><path d="M13 11C9 9 9 3 14 4M31 11c4-2 4-8-1-7"/><path class="m" d="M6 4l32 24"/>',
     extincion: c((x) => 0.9 * (1 - Math.exp(-3.4 * x)) + 0.035 * Math.sin(x * 17) * (1 - x)),
     reaprender: c((x) => (x < 0.42 ? 0.42 * (1 - Math.exp(-8 * x)) : x < 0.64 ? 0.406 : 0.406 + (x - 0.64) * 1.7), [0.68, 0.78, 0.88]),

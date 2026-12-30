@@ -33,9 +33,9 @@
     <p class="idea"><b>${a.juego || a.fijo ? 'En el juego.' : 'Idea.'}</b> ${a.juego ? a.juego.efecto : a.fijo || a.idea}${a.solo ? ` Solo para ${a.solo}s.` : ''}</p></div></article>`).join('')}</section>`).join('');
 
   // Caja de muestra con todo puesto: no gasta ni guarda nada.
-  const nada = () => {}, falso = { ap: {}, gastaBolita: () => true, respuesta: nada, atiende: () => false, desanima: nada, corre: nada, traga: nada, canica: nada, avisa: nada, aproxima: nada, subePaso: nada, aprendido: nada };
+  const nada = () => {}, falso = { ap: {}, gastaBolita: () => true, respuesta: nada, corre: nada, traga: nada, canica: nada, avisa: nada, sensor: nada, aprendido: nada };
   const demo = new J.Caja(falso, 0, 'rata', { nombre: 'Muestra', rasgo: 'curiosa', pelo: 1, aprende: 1 });
-  Object.assign(demo.ap, { comedero: 1, luz: 1, altavoz: 1, rueda: 1, bebedero: 1, canica: 1, golpeador: 1 }); demo.fuerza = 0.5; demo.sabe.canica = true; demo.habitos.canica = 0.3; demo.ponPrograma('IV'); demo.fuerza = 0.8; demo.luzModo = true;
+  Object.assign(demo.ap, { comedero: 1, luz: 1, altavoz: 1, rueda: 1, bebedero: 1, canica: 1, golpeador: 1 }); demo.grados.palanca = 2; demo.sabe.canica = true; demo.habitos.canica = 0.3; demo.ponPrograma('IV'); demo.fuerza = 0.8; demo.luzModo = true;
   // [nombre, punto en la caja, lado del rótulo]
   const PIEZAS = [['Comedero', [-0.75, 1.95, 4.1], 0], ['Altavoz', [0.12, 1.95, 2.5], 0], ['Luz de señal', [0.2, 3.05, 2.45], 0], ['Palanca', [0.75, 2.95, 1.3], 0], ['Golpeador', [0.2, 3.1, 0.4], 0],
     ['Bebedero', [2.55, 0.3, 2.3], 1], ['Rueda', [5.3, 1.1, 2.3], 1], ['Cuerda y canica', [5.35, 2.6, 1.6], 1], ['Tubo', [4.15, 3.72, 0.7], 1]];

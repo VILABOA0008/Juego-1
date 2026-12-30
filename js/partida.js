@@ -1,5 +1,6 @@
 // La partida: investigaciones en marcha, dinero, bolitas, compras y guardado.
 // No se acumulan números: cada investigación pide un montaje, animales que sepan y tiempo.
+J.PAGA = { barra: 3, fin: 6, minuto: 3 };      // dólares por llenar una barra, por acabar la última de un movimiento y por minuto de asignación
 J.EQUIPO = [0, 1, 1.5, 1.8, 2];           // cuánto corre una investigación con 1, 2, 3 y 4 cajas. Con más, igual.
 J.conArt = (id) => ({ luz: 'la luz de señal', golpeador: 'la palanca con golpe', altavoz: 'el altavoz', rejilla: 'el suelo electrificado', bebedero: 'el bebedero', rueda: 'la rueda de actividad', canica: 'la canica', disco2: 'el segundo disco' }[id] || J.aparato(id).nombre.toLowerCase());
 J.tiempo = (s) => (s < 50 ? `${Math.max(5, Math.ceil(s / 5) * 5)} s` : `${Math.max(1, Math.round(s / 60))} min`);
@@ -7,15 +8,18 @@ J.Partida = class {
   constructor() { this.clave = 'skinner-alfa-2'; this.oye = () => {}; this.nueva(); }
   nueva() {
     Object.assign(this, {
-      dinero: 5, bolitas: 40, t: 0, mirando: 0, ap: {}, desc: {}, ensenado: {}, marcha: [], diario: [], clics: [], fin: false, fabrica: 0, atascos: 0, nuevos: [], viendo: true, segundo: 0,
+      dinero: 0, cuentas: [], sumas: {}, bolitas: 40, t: 0, mirando: 0, ap: {}, desc: {}, ensenado: {}, marcha: [], diario: [], clics: [], fin: false, fabrica: 0, atascos: 0, nuevos: [], viendo: true, segundo: 0,
       stats: { respuestas: 0, reforzadas: 0, manuales: 0, entregadas: 0, prensadas: 0, bajas: 0, fallos: 0 },
     });
     // La primera es siempre la misma: aplicada y rápida, para que el tutorial salga bien.
     this.cajas = [new J.Caja(this, 0, 'rata', { nombre: 'Plinio', rasgo: 'aplicada', pelo: 0, aprende: 1.15 })];
-    this.cajas[0].ap = { comedero: 1 }; this.cajas[0].programa = 'EXT';
-    this.anota('Una caja, una rata y 5 dólares. Falta algo que la rata pueda hacer.');
+    this.cajas[0].ap = {}; this.cajas[0].programa = 'EXT';        // sin comedero automático: las bolitas las das tú
+    this.anota('Una caja vacía, una rata y un cuenco de bolitas. Ni palanca ni dinero.');
     this.empieza('moldeamiento');
   }
+  // Todo el dinero pasa por aquí. de: 'barras', 'publicar', 'minuto' o 'gastos'
+  cobra(n, de, txt) { this.dinero += n; this.sumas[de] = (this.sumas[de] || 0) + n; if (txt && n) { this.cuentas.unshift([Math.round(this.t), n, txt]); this.cuentas.length = Math.min(this.cuentas.length, 12); } }
+  barra(k, x, v, fin) { const n = J.PAGA[fin ? 'fin' : 'barra']; this.cobra(n, 'barras', `Barra llena: ${J.minus(J.nivelDe(x, v, k.especie))}`); this.apunta(k, 'barras'); this.avisa(k, `+${n} $`); }
   anota(txt) { this.diario.unshift(txt); this.diario.length = Math.min(this.diario.length, 16); }
   get caja() { return this.cajas[this.mirando]; }
   de(especie) { return this.cajas.filter((k) => k.especie === especie); }
@@ -30,6 +34,8 @@ J.Partida = class {
     const r = this.run(d.id); if (r) return this.lista(r) ? 'lista' : 'marcha';
     return this.cumple(d.juego.req) ? 'libre' : 'bloqueada';
   }
+  // Lo que aún queda lejos: alguna de las que hacen falta antes está todavía cerrada. Se enseña sin nombre.
+  lejos(d) { return this.estado(d) === 'bloqueada' && d.juego.req.some((r) => this.estado(J.inv(r)) === 'bloqueada'); }
   libres() { return J.INVESTIGACIONES.filter((d) => d.juego && this.estado(d) === 'libre'); }
   especieDe(d) { return d.juego.especie || 'rata'; }
   empieza(id) {
@@ -52,8 +58,11 @@ J.Partida = class {
   // Lo que le falta a una caja para que cuente, en palabras, o null si está en regla.
   falta(r, k) {
     if (r.control === k.i) return k.programa === 'EXT' ? null : 'tener el comedero apagado, porque es el control';
-    const M = this.monta(r), P = J.PROGRAMAS;
+    const M = this.monta(r);
     for (const a of M.ap || []) if (!k.ap[a]) return J.conArt(a);
+    if (M.sensor) return !k.ap.comedero ? 'el comedero automático' : k.fuentes().length < 2 ? 'un sensor, de ponerse de pie o de vueltas' : k.fuente === 'palanca' ? 'que el comedero premie ese movimiento y no la palanca' : ['EXT', 'TF'].includes(k.programa) ? 'encender el comedero' : null;
+    if ((M.sabe || M.sabia || M.prog || M.comida) && k.fuente !== 'palanca') return `que el comedero vuelva a premiar ${k.especie === 'rata' ? 'la palanca' : 'el disco'}`;
+    if (((M.prog && !M.prog.includes('EXT')) || M.comida) && !k.ap.comedero) return 'el comedero automático';
     if (M.tarea && !k.sabe[M.tarea]) return `aprender a ${J.CONDUCTAS[k.especie][M.tarea].replace('jugar con', 'llevar')}`;
     if (M.sabe && k.fuerza < 0.35) return `aprender a ${J.CONDUCTAS[k.especie].palanca}`;
     if (M.sabia && !(r.alta[k.i] > 0.5)) return `aprender bien a ${J.CONDUCTAS[k.especie].palanca} antes de empezar`;
@@ -88,9 +97,10 @@ J.Partida = class {
   }
   publicar(id) {
     const d = J.inv(id), r = this.run(id); if (!r || !this.lista(r)) return null;
-    this.marcha = this.marcha.filter((x) => x !== r); this.dinero += d.juego.premio; this.desc[id] = true;
+    this.marcha = this.marcha.filter((x) => x !== r); this.cobra(d.juego.premio, 'publicar', `Publicar «${d.nombre}»`); this.desc[id] = true;
     r.cajas.forEach((i) => { const k = this.cajas[i]; k.golpeModo = k.tonoModo = false; if (['EVI', 'EXT', 'RUI', 'AUTO'].includes(k.programa) && this.desc.efecto) k.ponPrograma('RFC'); });
     if (r.control !== null) this.cajas[r.control].ponPrograma('RFC');
+    for (const k of this.cajas) if (!k.ap.comedero) k.ponPrograma('EXT');
     this.anota(`Publicado: «${d.nombre}».`);
     // Al principio no hay nada que elegir: la siguiente empieza sola.
     const l = this.libres(); if (this.cajas.length === 1 && l.length === 1) this.empieza(l[0].id);
@@ -100,7 +110,7 @@ J.Partida = class {
   prepara(r, compra = true) {
     if (r.control !== null) this.cajas[r.control].ponPrograma('EXT');
     r.cajas.forEach((i, n) => {
-      const k = this.cajas[i], M = this.monta(r);
+      const k = this.cajas[i], M = this.monta(r); if (M.sensor) return; if (!k.ap.comedero && compra) this.compraPara(k, 'comedero'); k.ponFuente('palanca');
       for (const a of M.ap || []) if (!k.ap[a] && compra) this.compraPara(k, a);
       if (k.atasco) this.desatascar(k);
       const progs = (M.prog || []).filter((x) => k.puede(x));
@@ -123,8 +133,6 @@ J.Partida = class {
   }
   apunta(k, x, n = 1) { const r = this.runDe(k); if (r && r.control !== k.i) r.m[x] = (r.m[x] || 0) + n; return r; }
   avisa(k, txt) { if (k.i === this.mirando) this.nuevos.push({ txt }); }
-  atiende(k) { return k.i === this.mirando && this.viendo; }
-  desanima(k, txt, tipo) { if (k.i === this.mirando) this.oye('moldeo', { txt: tipo ? txt : `Lo ha hecho cinco veces y no ha visto una bolita. ${txt}`, tipo }); }
   respuesta(k, donde, ref) {
     const s = this.stats, p = k.programa, r = this.runDe(k); s.respuestas++; if (ref) s.reforzadas++;
     if (ref && k.i === this.mirando && !this.atascos && this.desc.registro && !this.desc.extincion && !this.run('extincion') && k.fuerza > 0.6 && ++k.sinAtasco > 12) {
@@ -143,9 +151,13 @@ J.Partida = class {
   corre(k, v) { this.apunta(k, 'vueltas', v); }
   traga(k) { if (['IF', 'IV', 'TF'].includes(k.programa)) this.apunta(k, 'tragos'); }
   canica(k, bien) { this.apunta(k, bien ? 'canicas' : 'derivas'); if (!bien && !this.derivo) { this.derivo = true; this.anota(`${k.animal.nombre} tiene la canica en la boca y no la suelta. La está mordiendo.`); } }
-  aproxima() { /* un acierto al moldear */ }
-  subePaso(k, m) { const r = this.runDe(k); if (r && m.id === 'acercarse') r.m.pasos = Math.max(r.m.pasos || 0, m.paso); }
-  aprendido(k, id) { if (!this.ensenado[id]) { this.ensenado[id] = true; this.anota(`${k.animal.nombre} ya sabe ${J.CONDUCTAS[k.especie][id === 'acercarse' ? 'palanca' : id].replace('jugar con', 'llevar')}.`); } }
+  // Un sensor ha visto el movimiento entero y el comedero ha contestado.
+  sensor(k, x, ref) { this.stats.respuestas++; if (ref) { this.stats.reforzadas++; this.apunta(k, 'solas'); } }
+  // Lo primero que aprende cada movimiento abre su sensor en la tienda.
+  aprendido(k, x) {
+    const nuevo = !this.ensenado[x], M = J.MOVS[x]; this.ensenado[x] = true;
+    if (nuevo) this.anota(`${k.animal.nombre} ya sabe ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x].replace('jugar con', 'llevar')}.${M.sensor && k.especie === 'rata' ? ` En la Tienda hay un ${J.aparato(M.sensor).nombre.toLowerCase()} para premiarlo sin ti.` : ''}`);
+  }
 
   // Lo aprendido se va si deja de haber comida, y vuelve mucho antes que la primera vez.
   olvida(k, x) { this.anota(`${k.animal.nombre} ${x === 'palanca' ? 'casi ha dejado de' : 'se está olvidando de'} ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x]}. Hace rato que no le vale de nada.`); }
@@ -158,7 +170,7 @@ J.Partida = class {
     this.t += dt;
     this.guarda(((this.ap.prensa || 0) * dt) / 6);
     if (this.fabrica > 0 && (this.fabrica -= dt) <= 0) { this.fabrica = 0; this.guarda(this.tanda); this.stats.prensadas += this.tanda; this.oye('tanda', this.tanda); }
-    if (Math.floor(this.t / 60) > Math.floor((this.t - dt) / 60) && this.desc.efecto) this.dinero += 3;        // asignación del departamento
+    if (Math.floor(this.t / 60) > Math.floor((this.t - dt) / 60) && this.desc.efecto) this.cobra(J.PAGA.minuto, 'minuto');        // asignación del departamento
     for (const k of this.cajas) k.paso(dt);
     if ((this.segundo += dt) >= 0.5) { this.avanza(this.segundo); this.segundo = 0; }
   }
@@ -171,11 +183,13 @@ J.Partida = class {
   // ================= Acciones del jugador =================
   clic() { const i = Math.floor(this.t / 30); this.clics[i] = (this.clics[i] || 0) + 1; }   // para tu propia curva, al final
   darBolita() {
+    const k = this.caja;
     if (this.fabrica > 0) return { tipo: 'ocupado', txt: 'Tienes las manos en la masa.' };
     if (this.bolitas < 1) return { tipo: 'mal', txt: 'No quedan bolitas. Fabrica más.' };
+    if (k.come) return { tipo: 'espera', txt: 'Todavía está con la otra. Espera a que se la coma.' };
     this.bolitas--; this.stats.entregadas++; this.stats.manuales++;
-    const k = this.caja, sabia = k.sabe.acercarse, r = k.aMano();
-    if (r.que === 'palanca' || (r.que === 'acercarse' && r.tipo === 'fin' && !sabia)) { this.stats.reforzadas++; this.apunta(k, 'ref'); }
+    const r = k.aMano();
+    if (r.que === 'palanca' && k.t - k.tocada < 3) { this.stats.reforzadas++; this.apunta(k, 'ref'); }
     if (r.que === 'cara') this.apunta(k, 'cara');
     if (r.que === 'fallo') this.stats.fallos++;
     return r;
@@ -183,15 +197,19 @@ J.Partida = class {
   prensar() { if (this.fabrica > 0 || this.bolitas >= this.tolva) return false; this.fabrica = this.tarda; return true; }
   desatascar(k = this.caja) { k.atasco = false; k.desdeRef = 0; }
   mira(i) { this.mirando = (i + this.cajas.length) % this.cajas.length; }
-  tareas(k = this.caja) { return Object.keys(J.TAREAS).filter((id) => { const T = J.TAREAS[id]; return T.nombre[k.especie] && (!T.req || this.desc[T.req]) && (!T.pide || k.ap[T.pide]); }); }
-  programas(k = this.caja) { return Object.keys(J.PROGRAMAS).filter((id) => { const g = J.PROGRAMAS[id]; return (!g.desc || this.desc[g.desc]) && (!g.solo || g.solo === k.especie); }); }
+  programas(k = this.caja) { return Object.keys(J.PROGRAMAS).filter((id) => { const g = J.PROGRAMAS[id]; return (!g.desc || this.desc[g.desc]) && (!g.solo || g.solo === k.especie) && (k.fuente === 'palanca' || ['EXT', 'RFC', 'IF', 'RF', 'IV', 'RV'].includes(id)); }); }
 
   // ================= Tienda =================
-  precioPieza(a) { return this.cajas.some((k) => k.ap[a.id]) || a.id === 'palanca' ? a.juego.coste() : 0; }
-  compraPara(k, id) { const a = J.aparato(id), p = this.precioPieza(a); if (k.ap[id] || this.dinero < p || !this.cumple(a.juego.req) || (a.solo && a.solo !== k.especie)) return false; this.dinero -= p; k.ap[id] = 1; return true; }
+  precioPieza(a) { return this.cajas.some((k) => k.ap[a.id]) || a.juego.paga ? a.juego.coste() : 0; }
+  // Los sensores aparecen cuando alguna rata ya sabe hacer ese movimiento, y no sirven sin comedero.
+  hay(a, k = this.caja) { return this.cumple(a.juego.req) && (!a.juego.sabe || !!this.ensenado[a.juego.sabe]) && (!a.juego.pide || !!k.ap[a.juego.pide]); }
+  compraPara(k, id) {
+    const a = J.aparato(id), p = this.precioPieza(a); if (k.ap[id] || this.dinero < p || !this.hay(a, k) || (a.solo && a.solo !== k.especie)) return false;
+    this.cobra(-p, 'gastos', a.nombre); k.ap[id] = 1; if (id === 'comedero') k.ponPrograma('RFC'); if (a.juego.sabe) { k.ponFuente(a.juego.sabe); if (k.programa === 'EXT') k.ponPrograma('RFC'); } return true;
+  }
   enVenta() {
     const k = this.caja;
-    return J.APARATOS.filter((a) => a.juego && this.cumple(a.juego.req)).map((a) => {
+    return J.APARATOS.filter((a) => a.juego && this.hay(a, k)).map((a) => {
       if (a.para === 'caja') return (a.solo && a.solo !== k.especie) || k.ap[a.id] ? null : { id: a.id, a, precio: this.precioPieza(a) };
       const n = a.id === 'caja' ? this.de('rata').length : a.id === 'cajaPaloma' ? this.de('paloma').length : this.ap[a.id] || 0;
       const max = a.id === 'caja' && !this.desc.bateria ? 4 : a.juego.max;
@@ -201,7 +219,7 @@ J.Partida = class {
   comprar(id) {
     const v = this.enVenta().find((x) => x.id === id); if (!v || this.dinero < v.precio) return false;
     if (v.a.para === 'caja') return this.compraPara(this.caja, id);
-    this.dinero -= v.precio;
+    this.cobra(-v.precio, 'gastos', v.a.nombre);
     if (id === 'caja' || id === 'cajaPaloma') this.nuevaCaja(id === 'caja' ? 'rata' : 'paloma');
     else { this.ap[id] = (this.ap[id] || 0) + 1; this.anota(`Instalado: ${v.a.nombre.toLowerCase()}.`); }
     return true;
@@ -212,11 +230,11 @@ J.Partida = class {
     this.cajas.push(k); this.estrena(k); this.anota(`Llega ${k.animal.nombre}. ${J.cuantoAprende(J.aprende(k.animal, this))}. ${k.rasgo.txt}`);
     return k;
   }
-  estrena(k) { k.ponPrograma('RFC'); if (this.ap.auto) k.habitos.acercarse = 1; }
+  estrena(k) { k.ponPrograma(k.ap.comedero ? 'RFC' : 'EXT'); if (this.ap.auto) { k.habitos.acercarse = 1; k.grados.palanca = 2; } }
   get precioBaja() { return 15; }
   darDeBaja() {
     const p = this.precioBaja, k = this.caja; if (this.dinero < p) return false;
-    const antes = k.animal.nombre; this.dinero -= p; this.stats.bajas++;
+    const antes = k.animal.nombre; this.cobra(-p, 'gastos', 'Cambiar de rata'); this.stats.bajas++;
     k.acoge(this.animalNuevo(k.especie)); this.estrena(k);
     this.anota(`${antes} vuelve al criadero. En su lugar llega ${k.animal.nombre}: ${J.cuantoAprende(J.aprende(k.animal, this)).toLowerCase()}.`); return true;
   }
@@ -224,10 +242,13 @@ J.Partida = class {
   // Qué conviene hacer ahora. ir = investigación que se abre al tocarlo; arbol = abrir el árbol
   objetivo() {
     const k0 = this.cajas[0], lista = this.marcha.find((r) => this.lista(r));
-    if (!k0.ap.palanca) return { txt: 'Monta la palanca. Es lo único que te puedes permitir.' };
     if (lista) return { txt: `Ya puedes publicar «${J.inv(lista.id).nombre}».`, ir: lista.id, bien: true };
     if (this.fin) return { txt: 'No queda nada por publicar. Lo demás es costumbre.' };
-    if (this.run('moldeamiento') && !k0.moldeo && !k0.sabe.acercarse) return { txt: 'La rata no sabe para qué sirve. Empieza por premiar que se acerque.' };
+    if (this.run('moldeamiento')) { const v = this.avance(this.run('moldeamiento')); return { txt: `Da una bolita cuando la rata se levante o gire. Lo repetirá. Llena ${v.b} barras: ${v.a} de ${v.b}.`, a: v.total, b: 1, ir: 'moldeamiento' }; }
+    if (!k0.ap.palanca) { const c = J.aparato('palanca').juego.coste(); return { txt: this.dinero >= c ? 'Ya puedes comprar la palanca. Abre todo lo demás.' : `Reúne ${c} $ para la palanca. Cada barra que llenas paga.`, tienda: true, bien: this.dinero >= c }; }
+    if (this.run('efecto') && k0.grado('palanca') < 2) return { txt: 'La rata no sabe para qué sirve la palanca. Da la bolita cuando pise la zona marcada.', a: (k0.grado('palanca') + (k0.sub.palanca || 0)) / 2, b: 1, ir: 'efecto' };
+    if (this.run('efecto')) { const v = this.avance(this.run('efecto')); return { txt: `Da la bolita justo cuando apriete la palanca: ${v.a} de ${v.b}.`, a: v.total, b: 1, ir: 'efecto' }; }
+    if (this.cajas.length === 1 && !k0.ap.comedero && this.hay(J.aparato('comedero'), k0)) { const c = J.aparato('comedero').juego.coste(); return { txt: this.dinero >= c ? 'Ya puedes comprar el comedero automático. Premiará la palanca sin ti.' : `Reúne ${c} $ para el comedero automático: premiará la palanca sin ti.`, tienda: true, bien: this.dinero >= c }; }
     if (this.bolitas < 6 && !this.ap.prensa) return { txt: 'Se acaban las bolitas. Fabrica más, o la rata dejará de apretar.', mal: true };
     const libres = this.libres(), ociosas = this.cajas.filter((k) => !this.runDe(k) && libres.some((d) => d.juego.sinCajas || this.especieDe(d) === k.especie));
     for (const r of this.marcha) {
@@ -250,17 +271,17 @@ J.Partida = class {
     hechas.palomar = [...hechas.bateria, 'castigo', 'discriminacion', 'supersticion', 'drl', 'razonprog', 'polidipsia', 'herencia', 'cadena', 'palomar'];
     hechas.final = J.INVESTIGACIONES.filter((d) => d.juego && d.id !== 'espejo').map((d) => d.id);
     for (const id of hechas[fase]) this.desc[id] = true;
-    Object.assign(this.ensenado, { acercarse: true, erguir: true, girar: true }); this.atascos = 1;
+    Object.assign(this.ensenado, { palanca: true, erguir: true, girar: true }); this.atascos = 1;
     const n = { mesa: 2, bateria: 5, palomar: 8, final: 12 }[fase], tarde = fase === 'palomar' || fase === 'final';
     Object.assign(this.ap, { prensa: { mesa: 0, bateria: 4, palomar: 6, final: 8 }[fase], tolva: { mesa: 1, bateria: 3, palomar: 4, final: 5 }[fase], molde: { mesa: 0, bateria: 1, palomar: 2, final: 3 }[fase], rodillo: fase === 'mesa' ? 0 : 2, ...(fase !== 'mesa' ? { taller: 1, clicker: 1 } : {}), ...(tarde ? { cria: 1 } : {}), ...(fase === 'final' ? { enriquecida: 1, auto: 1 } : {}) });
     while (this.cajas.length < n) this.nuevaCaja('rata');
     if (tarde) for (let i = 0; i < (fase === 'final' ? 4 : 2); i++) this.nuevaCaja('paloma');
     const pr = { mesa: ['RFC', 'RFC'], bateria: ['RV', 'RF', 'IV', 'IF'], palomar: ['RV', 'IV', 'IF', 'RF', 'DRL'], final: ['RV', 'IV', 'RF', 'RP', 'DRL', 'IF'] }[fase];
     this.cajas.forEach((k, i) => {
-      k.ap.palanca = 1; if (tarde && i % 2) k.ap.insonora = 1;
+      k.ap.palanca = k.ap.comedero = 1; if (tarde && i % 2) k.ap.insonora = 1;
       if (k.especie === 'rata' && fase !== 'mesa') for (const [a, m, x] of [['luz', 3, 0], ['bebedero', 5, 4], ...(fase === 'final' ? [['rueda', 4, 1], ['canica', 6, 2]] : [])]) if (i % m === x) k.ap[a] = 1;
       k.ponPrograma(pr[i % pr.length]); if (k.especie === 'paloma') k.ponPrograma(['RV', 'IV'][i % 2]);
-      Object.assign(k, { fuerza: 0.85, pico: 0.85, habitual: 5, sabe: { acercarse: true }, paciencia: 0.8 }); k.habitos.acercarse = 1; k.repasa();
+      Object.assign(k, { fuerza: 0.85, pico: 0.85, habitual: 5, sabe: { palanca: true }, paciencia: 0.8 }); k.habitos.acercarse = 1; k.grados.palanca = 2; k.repasa();
     });
     Object.assign(this, { dinero: { mesa: 90, bateria: 220, palomar: 320, final: 400 }[fase], bolitas: this.tolva, diario: [], mirando: 0 });
     Object.assign(this.stats, { manuales: 60, reforzadas: 200, respuestas: 500, entregadas: 300 }); this.anota('Has saltado a esta fase para probarla. La partida anterior se ha borrado.');
@@ -271,9 +292,9 @@ J.Partida = class {
   // empieza en un sitio cualquiera de su caja. Al cerrar, todo se para.
   guardar() {
     try {
-      const f = ['dinero', 'bolitas', 't', 'ap', 'desc', 'ensenado', 'marcha', 'stats', 'diario', 'atascos', 'derivo', 'clics', 'fin', 'mirando'], g = { v: 3 };
+      const f = ['dinero', 'cuentas', 'sumas', 'bolitas', 't', 'ap', 'desc', 'ensenado', 'marcha', 'stats', 'diario', 'atascos', 'derivo', 'clics', 'fin', 'mirando'], g = { v: 4 };
       for (const x of f) g[x] = this[x];
-      const c = ['especie', 'ap', 'programa', 'ns', 'luzModo', 'tonoModo', 'golpeModo', 'atasco', 'total', 'animal', 'fuerza', 'pico', 'habitual', 'habitos', 'manias', 'sabe', 'moldeo', 'discr', 'supresion', 'evita', 'paciencia', 'razonP', 'deriva', 'dos', 'tope', 'racha', 'sube', 'olvido', 'castigo', 'refs', 'primera', 'rincon', 'vuelveA'];
+      const c = ['especie', 'ap', 'programa', 'ns', 'luzModo', 'tonoModo', 'golpeModo', 'atasco', 'total', 'animal', 'fuerza', 'pico', 'habitual', 'habitos', 'manias', 'sabe', 'grados', 'sub', 'practica', 'ext', 'fuente', 'castiga', 'castigadas', 'freno', 'secas', 'discr', 'supresion', 'evita', 'paciencia', 'razonP', 'deriva', 'dos', 'tope', 'sube', 'olvido', 'castigo', 'refs', 'primera', 'rincon'];
       g.cajas = this.cajas.map((k) => Object.fromEntries(c.map((x) => [x, k[x]])));
       localStorage.setItem(this.clave, JSON.stringify(g)); this.guardada = Date.now();
     } catch { this.guardada = null; /* sin almacenamiento: se juega igual */ }
@@ -285,7 +306,9 @@ J.Partida = class {
       // Antes la máquina daba el doble y traía la tolva: se cambia por lo equivalente de ahora.
       if (!v) { const n = resto.ap.prensa || 0; Object.assign(resto.ap, { prensa: n * 2, tolva: n + 1 }); }
       Object.assign(this, resto); Object.assign(this.stats, stats);
-      this.cajas = cajas.map((d, i) => { const k = Object.assign(new J.Caja(this, i, d.especie, d.animal), d); k.repasa(); return k; });
+      // Hasta la 3 se elegía qué moldear y el comedero se podía apagar mientras tanto: si se quedó apagado, se enciende.
+      this.cajas = cajas.map((d, i) => { const { moldeo, vuelveA, racha, ...lo } = d, k = Object.assign(new J.Caja(this, i, d.especie, d.animal), lo); if (vuelveA && k.programa === 'EXT') k.programa = vuelveA; k.repasa(); return k; });
+      if ((v || 0) < 4) for (const k of this.cajas) for (const x in k.sabe) if (k.sabe[x] && J.MOVS[x]) this.ensenado[x] = true;
       this.mirando = J.limita(this.mirando || 0, 0, this.cajas.length - 1); return true;
     } catch { this.nueva(); return false; }
   }

@@ -17,7 +17,7 @@ JavaScript y Canvas, sin librerías ni compilación. También se abre con doble 
 | Rumbo | Bucle, fases, por dónde tirar y qué falta |
 | Dudas | Decisiones pendientes, para contestar y copiar, y las ya tomadas |
 
-Para probar sin jugarlo entero: Juego, Notas, «Atajos para probar». Salta a cualquier fase o acelera el tiempo.
+Para probar sin jugarlo entero: Juego, Datos. Ahí están los premios, los precios, cómo va cada movimiento por dentro y los atajos para saltar a cualquier fase o acelerar el tiempo.
 
 ## Dónde tocar
 
@@ -28,10 +28,10 @@ Para probar sin jugarlo entero: Juego, Notas, «Atajos para probar». Salta a cu
 | Fuentes y enlaces | `js/datos/fuentes.js` |
 | Aparatos y precios | `js/datos/aparatos.js` |
 | Textos de Rumbo y Dudas | `js/datos/textos.js` |
-| Qué se puede moldear y en qué pasos | `js/moldeo.js` |
+| Qué se puede moldear, en qué niveles y qué sensor lo ve | `js/moldeo.js` |
 | Caracteres, programas, movimiento y cómo aprende y olvida | `js/simulacion.js` |
 | Marcha de las investigaciones, economía, guardado y atajos | `js/partida.js` |
-| Dibujo de la rata y la paloma | `js/animales.js` |
+| Dibujo de la rata, su manto y la paloma | `js/animales.js` |
 | Formas de la caja y los aparatos | `js/modelos.js` |
 | Vista del laboratorio, de la caja y el registro | `js/escenas.js` |
 | Un estilo visual (cuaderno o plano) | `js/estilos/` |
@@ -39,7 +39,11 @@ Para probar sin jugarlo entero: Juego, Notas, «Atajos para probar». Salta a cu
 | Botones, paneles, ficha de investigación y bucle | `js/main.js` |
 | Diseño, también el de móvil | `css/estilo.css` |
 
-Un objeto se modela una vez en 3D y sirve para todas las vistas y estilos. Un estilo es un «pincel» con siete funciones: `fondo`, `sombra`, `cara`, `trazo`, `bulto`, `vidrio` y `halo`.
+Un objeto se modela una vez en 3D y sirve para todas las vistas y estilos. Un estilo es un «pincel» con siete funciones, `fondo`, `sombra`, `cara`, `trazo`, `bulto`, `vidrio` y `halo`, y cinco más para la rata: `piel`, `oreja`, `ojo`, `bigotes` y `dedos`.
+
+## Dinero
+
+Llenar una barra da 3 $, y la última de cada movimiento, 6 $ (`J.PAGA`, en `js/partida.js`). Publicar da lo que diga `premio` en cada investigación. Desde la segunda, el departamento añade 3 $ por minuto.
 
 ## Fuentes
 
