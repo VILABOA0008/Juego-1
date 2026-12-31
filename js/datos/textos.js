@@ -85,12 +85,6 @@ J.RUMBO = [
   };
 }
 
-// Lo que sale en Datos y no se puede calcular en el momento: medido con ratas simuladas.
-J.MEDIDO = {
-  mAprende: { cab: ['Con una rata que aprende', 'rápido', 'bien', 'despacio'], filas: [['Acercarse a la palanca', '23 s, 7 bolitas', '28 s, 8', '36 s, 13'], ['Apretarla', '72 s, 10', '85 s, 13', '133 s, 19'], ['Estirarse hasta arriba', '105 s, 9', '136 s, 11', '197 s, 16'], ['Dar la vuelta entera', '102 s, 9', '157 s, 12', '227 s, 16'], ['Apretarla, solo con el sensor', '132 s, 21', '158 s, 26', '204 s, 29'], ['La vuelta entera, solo con el sensor', '242 s, 24', '290 s, 27', '450 s, 42']] },
-  mOlvida: { cab: ['Minuto sin comida', 'antes', '1', '2', '3', '5', '10'], filas: [['Palanca, si cobraba siempre', 14, 18, 5, 3, 3, 3], ['Palanca, si cobraba 1 de 5', 38, 23, 7, 4, 3, 3], ['Dar vueltas', 16, 13, 6, 4, 4, 3], ['Levantarse', 18, 12, 6, 5, 5, 4], ['Dar vueltas, tras solo 5 bolitas', '-', 8, 3, 4, 3, 3]] },
-};
-
 // Lo que ya se contestó: [pregunta, respuesta, cómo ha quedado]
 J.DECIDIDO = [
   ['¿Cómo se ve la caja por dentro?', 'Isométrica', 'Solo isométrica. El laboratorio entero sigue viéndose de perfil.'],

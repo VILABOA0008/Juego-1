@@ -37,9 +37,24 @@ Para probar sin jugarlo entero: Juego, Datos. Ahí están los premios, los preci
 | Un estilo visual (cuaderno o plano) | `js/estilos/` |
 | Pintado del árbol | `js/arbol.js` |
 | Botones, paneles, ficha de investigación y bucle | `js/main.js` |
+| Informe para arreglar fallos | `js/depura.js` |
 | Diseño, también el de móvil | `css/estilo.css` |
 
 Un objeto se modela una vez en 3D y sirve para todas las vistas y estilos. Un estilo es un «pincel» con siete funciones, `fondo`, `sombra`, `cara`, `trazo`, `bulto`, `vidrio` y `halo`, y cinco más para la rata: `piel`, `oreja`, `ojo`, `bigotes` y `dedos`.
+
+## Probar los cambios
+
+Hace falta Node 22 o posterior y Chrome. No hay nada que instalar.
+
+| Orden | Qué hace | Tarda |
+|---|---|---|
+| `node pruebas/comprobar.js` | Errores de código, fuentes que faltan y partidas guardadas, también las antiguas | 2 s |
+| `node pruebas/medir.js` | Cómo aprende, olvida y se mueve la rata, y tres partidas enteras. Solo enseña lo que ha cambiado | 15 s |
+| `node pruebas/medir.js olvida` | Solo las medidas que empiezan así: `aprende`, `sensor`, `olvida`, `programa`, `ritmo`, `partida` | menos |
+| `node pruebas/medir.js --guardar` | Da por buenas las cifras nuevas y rehace las tablas de Datos | 15 s |
+| `node pruebas/ver.js` | Toca el juego en móvil y ordenador simulados. Fotos en `pruebas/salida` | 20 s |
+| `node pruebas/ver.js --informe informe.txt` | Abre la partida de un informe copiado en Juego, Datos | 5 s |
+| `node pruebas/todo.js` | Todo lo anterior | 30 s |
 
 ## Dinero
 

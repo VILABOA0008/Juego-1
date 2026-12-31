@@ -355,6 +355,10 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   const marcaEst = () => $$('#estilos button').forEach((b) => marca(b, b.dataset.e === aj.estilo));
   $$('#estilos button').forEach((b) => (b.onclick = () => { ponEstilo(b.dataset.e); marcaEst(); })); marcaEst();
   for (const [id, x] of [['#oSonido', 'sonido'], ['#oFicha', 'ficha']]) { $(id).checked = aj[x]; $(id).onchange = (e) => { aj[x] = e.target.checked; guardaAj(); }; }
+  $('#informe').onclick = async () => {
+    const txt = J.informe(p, { vista, velocidad: vel, hoja: document.body.dataset.hoja }), eco = $('#ecoInforme'), x = $('#informeMano'); x.hidden = true;
+    try { await navigator.clipboard.writeText(txt); eco.textContent = 'Copiado. Pégalo en el chat y di qué ha pasado.'; } catch { x.hidden = false; x.value = txt; x.focus(); x.select(); eco.textContent = 'El navegador no me deja copiar. Cópialo del cuadro.'; }
+  };
   $('#vel').onclick = (e) => { vel = vel === 1 ? 5 : vel === 5 ? 20 : 1; e.target.textContent = `Velocidad ×${vel}`; };
   const limpia = (v) => { avisos = []; sala = 'rata'; dice(''); ponVista(v); J.pintaArbol?.(true); p.guardar(); };
   $$('[data-salta]').forEach((b) => seguro(b, '¿Borrar y saltar?', () => { p.salta(b.dataset.salta); limpia('lab'); }));
@@ -377,6 +381,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     requestAnimationFrame(cuadro);
     const dt = Math.min(0.1, (ahora - antes) / 1000); antes = ahora; t += dt;
     for (let r = dt * vel; r > 1e-6; r -= 1 / 60) p.paso(Math.min(r, 1 / 60));      // el laboratorio sigue en otras pestañas del juego
+    J.vigila(p);
     p.nuevos.forEach((a, i) => { if (avisos.length < 6) avisos.push({ txt: a.txt, vida: 1, dx: (i % 3) - 1 }); });
     p.nuevos.length = 0; avisos.forEach((a) => (a.vida -= dt * 1.2)); avisos = avisos.filter((a) => a.vida > 0);
     const hoja = document.body.dataset.hoja;

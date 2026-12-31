@@ -313,6 +313,10 @@ J.Partida = class {
       this.cajas = cajas.map((d, i) => { const { moldeo, vuelveA, racha, ...lo } = d, k = Object.assign(new J.Caja(this, i, d.especie, d.animal), lo); if (vuelveA && k.programa === 'EXT') k.programa = vuelveA; k.repasa(); return k; });
       if ((v || 0) < 4) for (const k of this.cajas) for (const x in k.sabe) if (k.sabe[x] && J.MOVS[x]) this.ensenado[x] = true;
       this.mirando = J.limita(this.mirando || 0, 0, this.cajas.length - 1); return true;
-    } catch { this.nueva(); return false; }
+    } catch (e) {
+      // Si no se puede leer, se empieza de cero, pero la que había se guarda aparte por si se puede recuperar.
+      J.fallo?.(e, 'al cargar la partida'); try { localStorage.setItem(this.clave + '-rota', localStorage.getItem(this.clave)); } catch { /* sin sitio */ }
+      this.nueva(); return false;
+    }
   }
 };
