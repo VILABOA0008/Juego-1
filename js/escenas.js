@@ -26,17 +26,28 @@ J.enLienzo = (cv, pinta) => {
     return l;
   };
 }
-J.version = (est) => (J.quieto || !est.versiones ? 0 : Math.floor(performance.now() / 190) % est.versiones);
+J.version = (est) => (J.quieto || !est.versiones ? 0 : Math.floor(performance.now() / 480) % est.versiones);
 
 // ---- La caja por dentro, en isométrica ----
-J.escenaCaja = (cv, est, k, t, { avisos = [], zona = true, encima = null } = {}) => J.enLienzo(cv, (c, w, h, dpr) => {
-  const v = J.version(est), m = Math.min(w, h) * 0.03;
-  const camara = (ctx) => { const g = new J.Camara(ctx, est, J.VISTAS.iso).encuadra(J.volumen(k), m, m * 1.2, w - m * 2, h - m * 2.4); g.version = v; return g; };
-  const fija = J.capa(['iso', est.id, w, h, dpr, J.firmaCaja(k), v].join(), w, h, dpr, (q) => { est.fondo(q, w, h, 'caja'); J.capaFija(camara(q), k); });
-  c.drawImage(fija, 0, 0, w, h);
-  const g = camara(c); g.n = 500; J.capaViva(g, k, t, { zona });
-  if (encima) encima(c, g, w, h);
-  const [x0, y0] = g.P(0.5, 3.05, 2.05);
+// Con zoom se dibuja más grande que el lienzo y se enseña un trozo: lo que sobra se lo come el borde. La vista sigue al animal.
+J.ZOOM = [1, 1.35, 1.8, 2.4, 3];
+J.escenaCaja = (cv, est, k, t, { avisos = [], zona = true, encima = null, zoom = 1, contorno = false } = {}) => J.enLienzo(cv, (c, w, h, dpr) => {
+  const v = J.version(est), W = Math.round(w * zoom), H = Math.round(h * zoom), m = Math.min(W, H) * 0.03;
+  const camara = (ctx) => { const g = new J.Camara(ctx, est, J.VISTAS.iso).encuadra(J.volumen(k), m, m * 1.2, W - m * 2, H - m * 2.4); g.version = v; return g; };
+  const fija = J.capa(['iso', est.id, W, H, dpr, J.firmaCaja(k), v].join(), W, H, dpr, (q) => { est.fondo(q, W, H, 'caja'); J.capaFija(camara(q), k); });
+  const g = camara(c); let px = 0, py = 0;
+  if (zoom > 1) {
+    const [rx, ry] = g.P(k.rata.x, k.rata.y, 0.5), V = cv.mira, igual = V && V.k === k && V.zoom === zoom && V.w === w, dt = igual ? Math.min(0.1, Math.max(0, t - V.t)) : 0;
+    // Solo se mueve si el animal se sale del centro, para que no baile.
+    const va = (a, r, lado, total) => J.limita(J.limita(a, r - lado * 0.62, r - lado * 0.38), 0, total - lado), qx = va(igual ? V.x : rx - w / 2, rx, w, W), qy = va(igual ? V.y : ry - h / 2, ry, h, H), f = igual ? 1 - Math.exp(-dt * 3.5) : 1;
+    px = igual ? V.x + (qx - V.x) * f : qx; py = igual ? V.y + (qy - V.y) * f : qy; cv.mira = { k, zoom, w, t, x: px, y: py };
+  }
+  c.save(); c.translate(-px, -py);
+  c.drawImage(fija, 0, 0, W, H);
+  g.n = 500; J.capaViva(g, k, t, { zona, contorno });
+  if (encima) encima(c, g, W, H);
+  c.restore();
+  const p0 = g.P(0.5, 3.05, 2.05), x0 = J.limita(p0[0] - px, w * 0.18, w * 0.82), y0 = J.limita(p0[1] - py, h * 0.3, h * 0.92);
   c.font = `700 ${J.limita(h * 0.05, 14, 24)}px ${J.LETRA}`; c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round';
   for (const a of avisos) {
     const x = x0 + a.dx * h * 0.07, y = y0 - (1 - a.vida) * h * 0.09;
@@ -71,7 +82,7 @@ J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, rotulo = () => nul
       c.textAlign = 'center'; c.font = `600 ${J.limita(f * 1.1, 12, 17)}px ${J.LETRA}`; hueco.split('\n').forEach((l, i) => c.fillText(l, x + a / 2, ch * 0.36 + i * f * 1.5));
     } else {
       const g = camara(c); g.n = 500; J.capaViva(g, k, t);
-      J.registro(c, k, x, y, a, b, { ventana: 60, tope: 50, mini: true });
+      if (k.conCurva) J.registro(c, k, x, y, a, b, { ventana: 60, tope: 50, mini: true }); else { c.fillStyle = '#1b1713'; c.fillRect(x, y, a, b); }
       c.font = `600 ${f}px ${J.LETRA}`; const q = rotulo(k), justo = b < f * 2.5;      // en qué investigación está; en naranja si le falta algo. Si no cabe, solo el color
       c.textAlign = 'left'; c.fillStyle = justo && q && !q[1] ? '#f2b04e' : '#efe5cf'; c.fillText(k.animal.nombre + (k.atasco ? ': atascado' : ''), x + 5, y + f + 1);
       if (q && !justo) { c.font = `${f * 0.86}px ${J.LETRA}`; c.fillStyle = q[1] ? '#a9cdbb' : '#f2b04e'; let s = q[0]; while (s.length > 4 && c.measureText(s).width > a - 10) s = `${s.slice(0, -2).trimEnd()}…`; c.fillText(s, x + 5, y + f * 2.05 + 1); }

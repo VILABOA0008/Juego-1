@@ -11,6 +11,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   const marca = (el, si) => el.setAttribute('aria-pressed', !!si);
   const p = (J.partida = new J.Partida()); p.cargar();
   const aj = J.lee('skinner-ajustes', { estilo: 'cuaderno', sonido: true, ficha: true });
+  aj.contorno ??= 'todo'; aj.rotulo ??= true; aj.zoom ??= 0;          // para probar, de serie; luego habrá que desbloquearlo
   const guardaAj = () => J.pon('skinner-ajustes', aj);
   J.estilo = () => J.estilos.find((e) => e.id === aj.estilo) || J.estilos[0];
   let vista = 'caja', sala = 'rata', vel = 1, zonas = [], avisos = [], t = 0, viva = null, tocada = null;        // tocada: la barra que acaba de moverse
@@ -83,13 +84,22 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   });
   // Tras un clic de ratón se suelta el foco: si no, el espacio repetiría ese botón en vez de dar la bolita.
   $('#juego').addEventListener('click', (e) => { if (e.detail > 0) e.target.closest('button')?.blur(); });
-  const compra = (id) => { const si = p.comprar(id); p.clic(); if (si) suena(620, true); return si; };
+  const compra = (id) => { const si = p.comprar(id); p.clic(); if (si) suena(620, true); if (si && id === 'sensor') dice(p.caja.moldeaSolo ? 'Instalado. Ya le está enseñando a acercarse a la palanca.' : 'Instalado. En Comedero eliges qué premia.', 'bien'); return si; };
   $('#objetivo').onclick = () => {
     const o = p.objetivo(); if (o.arbol) return ir('arbol');
-    if (o.tienda) { panel('pTienda'); pinta(); $('#pTienda').scrollIntoView({ block: 'nearest' }); return; }
+    if (o.tienda) { panel('pTienda'); pinta(); if (window.innerWidth > 820) $('#pTienda').scrollIntoView({ block: 'nearest' }); return; }
     if (o.caja !== undefined && (o.caja !== p.mirando || vista === 'lab')) return aLaCaja(o.caja);
     if (o.ir) abreInv(o.ir);
   };
+
+  // ================= Desplazamiento en el móvil =================
+  // Al arrastrar sobre el dibujo se va todo hacia arriba y el panel se queda con la pantalla. El panel tiene también el suyo.
+  const jg = $('#juego'), mide = () => {
+    const s = jg.style, alto = jg.clientHeight, sec = $('.secciones').offsetHeight, dock = $('.dock').offsetHeight; if (!alto) return;
+    s.setProperty('--alto', `${alto}px`); s.setProperty('--sec', `${sec}px`); s.setProperty('--dock', `${dock}px`); tapa();
+  }, tapa = () => { const v = `${Math.max(0, Math.round(jg.scrollHeight - jg.clientHeight - jg.scrollTop))}px`; if (jg.dataset.tapa !== v) { jg.dataset.tapa = v; jg.style.setProperty('--tapa', v); } };
+  jg.addEventListener('scroll', tapa, { passive: true });
+  { const o = new ResizeObserver(mide); for (const e of [jg, $('.dock'), $('.secciones'), $('.tira'), $('.lienzo'), $('.barra')]) o.observe(e); }
 
   // Acciones que no se deshacen: el primer toque pregunta y el segundo confirma.
   const seguro = (b, pregunta, fn) => {
@@ -132,7 +142,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     return `${v.tiempo < 1 ? `Quedan unos ${J.tiempo(v.quedan)}` : v.hecho ? '' : 'Tiempo cumplido'}${v.hecho ? '' : `. ${v.b > 1 ? que : `Falta: ${que}`}`}${mal.length ? `. ${mal.length === 1 ? 'Una caja no cuenta' : `${mal.length} cajas no cuentan`} todavía` : ''}.`;
   };
 
-  const ponHace = () => escribe($('#hace'), `${p.caja.animal.nombre} ${p.caja.estado}`);
+  const ponHace = () => escribe($('#hace'), `${p.caja.animal.nombre} ${p.caja.rotulo}`);
   const pinta = J.pinta = () => {
     const k = p.caja, lab = vista === 'lab', ave = k.especie === 'paloma', hayPalomas = p.desc.palomar, suya = p.runDe(k);
     p.viendo = !lab && document.body.dataset.hoja === 'juego';
@@ -154,7 +164,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     if (tocada && (tocada.k !== k || t > tocada.hasta)) tocada = null;
     const S = k.saberes(), cual = tocada ? tocada.x : !p.desc.efecto && k.ap.palanca ? 'palanca' : null, suya1 = S.find((x) => x.x === cual), ps = $('#paso'); ps.hidden = lab || !suya1;
     if (suya1) { escribe(ps.children[0], suya1.nombre); ps.children[1].className = `nivel ${suya1.color}`; ps.children[1].children[0].style.width = `${2 + suya1.barra * 98}%`; }
-    $('#hace').hidden = lab; ponHace();
+    $('#hace').hidden = lab || !aj.rotulo; ponHace();
 
     // Caja: en qué está
     $('#bEstudio').hidden = !p.desc.efecto; escribe($('#estudio b'), suya ? `${suya.control === k.i ? 'Control de' : 'En'} «${J.inv(suya.id).nombre}»` : `${k.animal.nombre} está libre`);
@@ -165,14 +175,15 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     // Caja: comedero
     const g = J.PROGRAMAS[k.programa], pc = (v) => Math.round(v * 100) + ' %', d = k.dos, auto = !!k.ap.comedero, F = k.fuentes();
     $('#bPrograma').hidden = !auto;
-    $('#bFuente').hidden = !auto || F.length < 2; if (auto && F.length > 1) botones($('#fuentes'), F.map((x) => [x, x === 'palanca' ? 'La palanca' : J.nivelDe(x, 2, k.especie), k.fuente === x]), (x) => { aMano(k); k.ponFuente(x); if (k.programa === 'EXT') k.ponPrograma('RFC'); });
+    $('#bFuente').hidden = !auto || F.length < 2; if (auto && F.length > 1) botones($('#fuentes'), F.map((x) => [x, x === 'palanca' ? (k.especie === 'rata' ? 'La palanca' : 'El disco') : J.entero(x, k.especie), k.fuente === x]), (x) => { aMano(k); k.ponFuente(x); if (k.programa === 'EXT') k.ponPrograma('RFC'); });
     $('#programas').hidden = !auto; if (auto) botones($('#programas'), p.programas(k).map((id) => [id, J.nombreProg(id, k.especie, k.fuente), k.programa === id, !k.puede(id), k.puede(id) ? '' : `Necesita: ${J.aparato(J.PROGRAMAS[id].pide).nombre.toLowerCase()}`]), (id) => { aMano(k); k.ponPrograma(id); });
     $('#bEscala').hidden = !auto || !g.escala; if (g.escala) { escribe($('#uEscala'), g.uni === 's' ? 'Segundos' : k.fuente === 'palanca' ? 'Respuestas' : 'Veces'); botones($('#escala'), g.escala.map((n) => [n, String(n), k.n === n]), (n) => { aMano(k); k.ponN(n); }); }
     const castigables = k.ap.rejilla ? F.filter((x) => x !== 'palanca') : [];
-    botones($('#modos'), [...[k.ap.luz && 'luzModo', k.ap.golpeador && 'golpeModo', k.ap.altavoz && k.ap.rejilla && 'tonoModo'].filter(Boolean).map((x) => [x, J.MODOS[x], k[x]]), ...castigables.map((x) => ['c:' + x, `Descarga al ${J.minus(J.nivelDe(x, 2))}`, k.castiga === x])], (x) => { aMano(k); if (x[1] === ':') { x = x.slice(2); k.castiga = k.castiga === x ? null : x; } else k[x] = !k[x]; });
-    escribe($('#pieProg'), (k.atasco ? 'Atascado: no cae nada. ' : '') + g.largo(k.n) + (k.plantada ? ' Se está plantando: es demasiado para lo que está acostumbrada.' : '') + (k.luzModo ? ` Con la luz apagada no cuenta. Ya la distingue al ${pc(k.discr)}.` : '') + (k.golpeModo ? ' Cada respuesta le da un golpe en las patas.' : '') + (k.tonoModo ? ` El tono la frena al ${pc(k.supresion)}.` : '')
+    botones($('#modos'), [...[k.ap.luz && 'luzModo', k.ap.golpeador && 'golpeModo', k.ap.altavoz && k.ap.rejilla && 'tonoModo'].filter(Boolean).map((x) => [x, J.MODOS[x], k[x]]), ...castigables.map((x) => ['c:' + x, `Descarga al ${J.minus(J.entero(x, k.especie))}`, k.castiga === x])], (x) => { aMano(k); if (x[1] === ':') { x = x.slice(2); k.castiga = k.castiga === x ? null : x; } else k[x] = !k[x]; });
+    escribe($('#pieProg'), (k.atasco ? 'Atascado: no cae nada. ' : '') + (k.moldeaSolo ? `El sensor le está enseñando: ahora premia «${J.minus(J.nivelDe(k.fuente, k.grado(k.fuente), k.especie))}». ` : '') + g.largo(k.n) + (k.plantada ? ' Se está plantando: es demasiado para lo que está acostumbrada.' : '') + (k.luzModo ? ` Con la luz apagada no cuenta. Ya la distingue al ${pc(k.discr)}.` : '') + (k.golpeModo ? ' Cada respuesta le da un golpe en las patas.' : '') + (k.tonoModo ? ` El tono la frena al ${pc(k.supresion)}.` : '')
       + (k.programa === 'RP' ? ` Ahora pide ${k.razonP}.` : '') + (k.programa === 'CONC' && d[0] + d[1] > 20 ? ` El izquierdo se lleva el ${pc(d[0] / (d[0] + d[1]))} de los picotazos y da el ${pc(d[2] / (d[2] + d[3]))} de la comida.` : ''));
-    $('#bRegistro').hidden = !p.desc.efecto;
+    $('#bRegistro').hidden = !p.desc.efecto || !k.conCurva;
+    escribe($('#pieRegistro'), `Cada escalón es ${k.especie === 'rata' ? 'una vez que aprieta la palanca' : 'un picotazo en el disco'} y cada marca naranja, una bolita. Cuanto más empinada, más rápido trabaja.${k.fuente === 'palanca' ? '' : ' Ahora el comedero premia otra cosa, así que se irá quedando plana.'}`);
 
     // Caja: lo que hace la rata
     escribe($('#tSaberes'), `Lo que hace ${k.animal.nombre}`); escribe($('#rRasgo'), `${k.rasgo.nombre}. ${k.rasgo.txt} ${J.cuantoAprende(J.aprende(k.animal, p))}.`);
@@ -238,6 +249,10 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     escribe($('#dResto'), `Aprende ×${num(J.aprende(k.animal, p), 2)}. Saciada al ${pc(k.saciedad)}. Lleva ${num(k.t / 60, 1)} min en la caja. «En balde» son las veces seguidas sin bolita y las que aguanta antes de aflojar.`);
   };
   $('#oTodo').onchange = () => pintaDatos();
+  const pintaContorno = () => botones($('#contorno'), [['todo', 'Todo'], ['palanca', 'Palanca'], ['erguir', 'Levantarse'], ['girar', 'Girar'], ['patas', 'Lavarse'], ['nada', 'Nada']].map(([id, n]) => [id, n, aj.contorno === id]), (id) => { aj.contorno = id; guardaAj(); pintaContorno(); }); pintaContorno();
+  $('#oRotulo').checked = aj.rotulo; $('#oRotulo').onchange = (e) => { aj.rotulo = e.target.checked; guardaAj(); pinta(); };
+  const acerca = (d) => { aj.zoom = J.limita(aj.zoom + d, 0, J.ZOOM.length - 1); guardaAj(); $('#menos').disabled = !aj.zoom; $('#masZoom').disabled = aj.zoom === J.ZOOM.length - 1; };
+  $('#menos').onclick = () => acerca(-1); $('#masZoom').onclick = () => acerca(1); acerca(0);
   $('#mas50').onclick = () => { p.cobra(50, 'trampas', 'Trampa'); pinta(); }; $('#masBol').onclick = () => { p.bolitas = p.tolva; pinta(); };
   const precio = (a) => { const l = a.juego.max > 1 ? Array.from({ length: Math.min(4, a.juego.max) }, (_, i) => a.juego.coste(i)) : [a.juego.coste(0)]; return `${l.join(', ')} $${a.para === 'caja' && !a.juego.paga ? '. El primero, gratis' : a.juego.max > 4 ? '…' : ''}`; };
   tabla($('#dPrecios'), ['Aparato', 'Precio'], J.APARATOS.filter((a) => a.juego).map((a) => [a.nombre, precio(a)]));
@@ -254,10 +269,10 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   // Lo que pide una investigación, en palabras.
   const pide = (d) => {
     const M = p.monta(p.run(d.id) || { id: d.id, m: {} }), esp = p.especieDe(d), que = esp === 'rata' ? 'una rata' : 'una paloma', usa = esp === 'rata' ? 'la palanca' : 'el disco', l = [];
-    if (M.sensor) return 'Pide una rata con comedero automático y un sensor: de altura o de vueltas.';
+    if (M.sensor) return 'Pide una rata con comedero automático y el sensor de movimiento.';
     l.push(M.tarea ? `${que} que ya sepa llevar la canica` : M.sabia ? `${que} que use bien ${usa}` : M.sabe ? `${que} que ya use ${usa}` : que);
     for (const a of M.ap || []) l.push(J.conArt(a));
-    if (M.prog) l.push(`el comedero en ${M.prog.map((x) => `«${J.nombreProg(x, esp)}»`).join(' o ')}`); if (M.modo) l.push(`«${J.MODOS[M.modo]}» activado`); if (d.juego.pideControl) l.push('otra rata de control');
+    if (M.comida) l.push('el comedero automático en marcha'); if (M.prog) l.push(`el comedero en ${M.prog.map((x) => `«${J.nombreProg(x, esp)}»`).join(' o ')}`); if (M.modo) l.push(`«${J.MODOS[M.modo]}» activado`); if (d.juego.pideControl) l.push('otra rata de control');
     return `Pide ${l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0]}.`;
   };
   const abreInv = (J.abreInv = (id) => { const d = J.inv(id); if (p.lejos(d)) { abre(`<p class="ano">Más adelante</p><div class="titInv">${J.icono(id)}<h2 id="fTitulo">Todavía no se ve</h2></div><p>Se verá el nombre cuando estés a un paso. Sigue publicando.</p><p class="fin"><button class="gordo">Cerrar</button></p>`); return; } if (p.desc[id]) { if (id === 'espejo') final(d); else ficha(d); return; } viva = id; delete cuerpo.dataset.firma; pintaInv(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; });
@@ -353,7 +368,8 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
       zonas = J.escenaLab(cv, est, p.de(sala), t, { hueco: v ? `Caja nueva\n${num(v.precio)} $` : null, marca: p.mirando, rotulo: (k) => { const r = p.runDe(k); return r ? [(r.control === k.i ? 'Control: ' : '') + J.inv(r.id).nombre, !p.falta(r, k)] : p.desc.efecto ? ['Libre', true] : null; } });
       return;
     }
-    J.escenaCaja(cv, est, p.caja, t, { avisos }); ponHace();       // el texto cambia a la vez que el dibujo
+    const v = aj.contorno !== 'nada' && p.caja.vale, contorno = !!v && (aj.contorno === 'todo' || aj.contorno === v || (aj.contorno === 'patas' && v === 'cara'));
+    J.escenaCaja(cv, est, p.caja, t, { avisos, contorno, zoom: J.ZOOM[aj.zoom] || 1 }); ponHace();       // el texto cambia a la vez que el dibujo
     J.enLienzo($('#registro'), (c, w, h) => J.registro(c, p.caja, 0, 0, w, h, { ventana: w < 420 ? 60 : 90, tope: 40 }));
   };
   let antes = performance.now(), reloj = 0, guarda = 0, proximo = 0;

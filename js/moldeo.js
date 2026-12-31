@@ -30,19 +30,20 @@ J.cuantoAprende = (v) => (v < 0.78 ? 'Aprende despacio' : v < 1.15 ? 'Aprende bi
 // ---- Lo que se le puede enseñar ----
 // No se elige nada: la bolita premia lo que estuviera haciendo. Cada movimiento tiene una barra. Al llenarse
 // pasa al siguiente nivel, que pide algo más, y con el último lleno queda aprendido.
-//   solo, pide, desc = especie, aparato e investigación que hacen falta para que salga;  sensor = aparato que lo ve
+//   solo, pide, desc = especie, aparato e investigación que hacen falta para que salga;  sensor = lo ve el sensor de movimiento
 J.ALZA = { patas: 0.38, pie: 0.8, arriba: 1.2 };       // a partir de qué altura cuenta cada postura
 J.GIRO = [1, 2.7, 5.3];                                  // radianes: un poco, media vuelta, entera
 J.MOVS = {
   palanca: { niveles: [{ rata: 'Acercarse a la palanca', paloma: 'Acercarse al disco' }, 'Ponerse justo delante', { rata: 'Apretar la palanca', paloma: 'Picar el disco' }] },
-  erguir: { solo: 'rata', niveles: ['Levantar las patas', 'Ponerse de pie', 'Estirarse hasta arriba'], sensor: 'sensorAlto' },
-  girar: { niveles: ['Girar un poco', 'Dar media vuelta', 'Dar la vuelta entera'], sensor: 'sensorGiro' },
-  patas: { niveles: [{ rata: 'Lavarse', paloma: 'Atusarse las plumas' }] },
+  erguir: { solo: 'rata', niveles: ['Levantar las patas', 'Ponerse de pie', 'Estirarse hasta arriba'], sensor: true },
+  girar: { niveles: ['Girar un poco', 'Dar media vuelta', 'Dar la vuelta entera'], sensor: true },
+  patas: { niveles: [{ rata: 'Lavarse', paloma: 'Atusarse las plumas' }], sensor: true },
   cara: { solo: 'rata', desc: 'otras', imposible: true, niveles: ['Lavarse la cara'] },
   canica: { solo: 'rata', pide: 'canica', niveles: ['Tirar de la cuerda', 'Coger la canica', 'Llevarla hasta el tubo', 'Soltarla dentro'] },
   olisquear: { niveles: [{ rata: 'Olisquear el suelo', paloma: 'Picotear el suelo' }], oculto: true },
 };
 J.nivelDe = (x, n, especie = 'rata') => { const v = J.MOVS[x].niveles[n]; return typeof v === 'string' ? v : v[especie]; };
+J.entero = (x, especie) => J.nivelDe(x, J.MOVS[x].niveles.length - 1, especie);       // el movimiento completo
 J.minus = (t) => t[0].toLowerCase() + t.slice(1);
 J.MARGEN = 1.2;                       // segundos que tienes para dar la bolita después de que lo haga
 J.SUBE = 0.3;                         // lo que llena la barra una bolita, en una rata normal

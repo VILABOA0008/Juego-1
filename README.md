@@ -28,7 +28,7 @@ Para probar sin jugarlo entero: Juego, Datos. Ahí están los premios, los preci
 | Fuentes y enlaces | `js/datos/fuentes.js` |
 | Aparatos y precios | `js/datos/aparatos.js` |
 | Textos de Rumbo y Dudas | `js/datos/textos.js` |
-| Qué se puede moldear, en qué niveles y qué sensor lo ve | `js/moldeo.js` |
+| Qué se puede moldear, en qué niveles y cuáles ve el sensor | `js/moldeo.js` |
 | Caracteres, programas, movimiento y cómo aprende y olvida | `js/simulacion.js` |
 | Marcha de las investigaciones, economía, guardado y atajos | `js/partida.js` |
 | Dibujo de la rata, su manto y la paloma | `js/animales.js` |

@@ -60,7 +60,7 @@ J.Partida = class {
     if (r.control === k.i) return k.programa === 'EXT' ? null : 'tener el comedero apagado, porque es el control';
     const M = this.monta(r);
     for (const a of M.ap || []) if (!k.ap[a]) return J.conArt(a);
-    if (M.sensor) return !k.ap.comedero ? 'el comedero automático' : k.fuentes().length < 2 ? 'un sensor, de ponerse de pie o de vueltas' : k.fuente === 'palanca' ? 'que el comedero premie ese movimiento y no la palanca' : ['EXT', 'TF'].includes(k.programa) ? 'encender el comedero' : null;
+    if (M.sensor) return !k.ap.comedero ? 'el comedero automático' : !k.ap.sensor ? 'el sensor de movimiento' : k.fuente === 'palanca' ? 'que el comedero premie otro movimiento y no la palanca' : ['EXT', 'TF'].includes(k.programa) ? 'encender el comedero' : null;
     if ((M.sabe || M.sabia || M.prog || M.comida) && k.fuente !== 'palanca') return `que el comedero vuelva a premiar ${k.especie === 'rata' ? 'la palanca' : 'el disco'}`;
     if (((M.prog && !M.prog.includes('EXT')) || M.comida) && !k.ap.comedero) return 'el comedero automático';
     if (M.tarea && !k.sabe[M.tarea]) return `aprender a ${J.CONDUCTAS[k.especie][M.tarea].replace('jugar con', 'llevar')}`;
@@ -151,12 +151,12 @@ J.Partida = class {
   corre(k, v) { this.apunta(k, 'vueltas', v); }
   traga(k) { if (['IF', 'IV', 'TF'].includes(k.programa)) this.apunta(k, 'tragos'); }
   canica(k, bien) { this.apunta(k, bien ? 'canicas' : 'derivas'); if (!bien && !this.derivo) { this.derivo = true; this.anota(`${k.animal.nombre} tiene la canica en la boca y no la suelta. La está mordiendo.`); } }
-  // Un sensor ha visto el movimiento entero y el comedero ha contestado.
-  sensor(k, x, ref) { this.stats.respuestas++; if (ref) { this.stats.reforzadas++; this.apunta(k, 'solas'); } }
-  // Lo primero que aprende cada movimiento abre su sensor en la tienda.
+  // El sensor ha visto lo que esperaba y el comedero ha contestado.
+  sensor(k, x, ref) { this.stats.respuestas++; if (ref) { this.stats.reforzadas++; if (x !== 'palanca') this.apunta(k, 'solas'); } }
+  // El primer movimiento que aprende una rata saca el sensor a la tienda. Los demás los ve el mismo.
   aprendido(k, x) {
-    const nuevo = !this.ensenado[x], M = J.MOVS[x]; this.ensenado[x] = true;
-    if (nuevo) this.anota(`${k.animal.nombre} ya sabe ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x].replace('jugar con', 'llevar')}.${M.sensor && k.especie === 'rata' ? ` En la Tienda hay un ${J.aparato(M.sensor).nombre.toLowerCase()} para premiarlo sin ti.` : ''}`);
+    const nuevo = !this.ensenado[x], sensor = J.MOVS[x].sensor; this.ensenado[x] = true;
+    if (nuevo) this.anota(`${k.animal.nombre} ya sabe ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x].replace('jugar con', 'llevar')}.${!sensor ? '' : this.cajas.some((c) => c.ap.sensor) ? ' El sensor ya puede enseñarlo y premiarlo.' : this.hay(J.aparato('sensor'), k) ? ' En la Tienda hay un sensor que puede enseñarlo y premiarlo sin ti.' : ''}`);
   }
 
   // Lo aprendido se va si deja de haber comida, y vuelve mucho antes que la primera vez.
@@ -201,11 +201,11 @@ J.Partida = class {
 
   // ================= Tienda =================
   precioPieza(a) { return this.cajas.some((k) => k.ap[a.id]) || a.juego.paga ? a.juego.coste() : 0; }
-  // Los sensores aparecen cuando alguna rata ya sabe hacer ese movimiento, y no sirven sin comedero.
-  hay(a, k = this.caja) { return this.cumple(a.juego.req) && (!a.juego.sabe || !!this.ensenado[a.juego.sabe]) && (!a.juego.pide || !!k.ap[a.juego.pide]); }
+  // El sensor aparece cuando alguna rata ya sabe hacer algo que pueda ver, y no sirve sin comedero.
+  hay(a, k = this.caja) { return this.cumple(a.juego.req) && (!a.juego.sabe || a.juego.sabe.some((x) => this.ensenado[x])) && (!a.juego.pide || !!k.ap[a.juego.pide]); }
   compraPara(k, id) {
     const a = J.aparato(id), p = this.precioPieza(a); if (k.ap[id] || this.dinero < p || !this.hay(a, k) || (a.solo && a.solo !== k.especie)) return false;
-    this.cobra(-p, 'gastos', a.nombre); k.ap[id] = 1; if (id === 'comedero') k.ponPrograma('RFC'); if (a.juego.sabe) { k.ponFuente(a.juego.sabe); if (k.programa === 'EXT') k.ponPrograma('RFC'); } return true;
+    this.cobra(-p, 'gastos', a.nombre); k.ap[id] = 1; if (id === 'comedero') k.ponPrograma('RFC');  return true;
   }
   enVenta() {
     const k = this.caja;
@@ -306,6 +306,9 @@ J.Partida = class {
       // Antes la máquina daba el doble y traía la tolva: se cambia por lo equivalente de ahora.
       if (!v) { const n = resto.ap.prensa || 0; Object.assign(resto.ap, { prensa: n * 2, tolva: n + 1 }); }
       Object.assign(this, resto); Object.assign(this.stats, stats);
+      // Antes había un sensor por movimiento. Ahora uno los ve todos: si una caja tenía los dos, se devuelve lo que costó el segundo.
+      let junta = false; for (const d of cajas) { const { sensorAlto, sensorGiro, ...ap } = d.ap; if (!sensorAlto && !sensorGiro) continue; d.ap = { ...ap, sensor: 1 }; junta = true; if (sensorAlto && sensorGiro) this.cobra(35, 'gastos', 'Devolución del segundo sensor'); }
+      if (junta) this.anota('Los sensores ahora son uno solo, y ve todos los movimientos.');
       // Hasta la 3 se elegía qué moldear y el comedero se podía apagar mientras tanto: si se quedó apagado, se enciende.
       this.cajas = cajas.map((d, i) => { const { moldeo, vuelveA, racha, ...lo } = d, k = Object.assign(new J.Caja(this, i, d.especie, d.animal), lo); if (vuelveA && k.programa === 'EXT') k.programa = vuelveA; k.repasa(); return k; });
       if ((v || 0) < 4) for (const k of this.cajas) for (const x in k.sabe) if (k.sabe[x] && J.MOVS[x]) this.ensenado[x] = true;

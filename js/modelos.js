@@ -6,10 +6,10 @@ J.SITIOS = {                                    // dónde se pone el animal para
   comer: { x: 1.32, y: 1.95, ang: Math.PI }, beber: { x: 2.55, y: 1.25, ang: -Math.PI / 2 }, rueda: { x: 4.5, y: 0.64, ang: 0 },
   cuerda: { x: 4.45, y: 2.6, ang: 0 }, canica: { x: 4.4, y: 3.1, ang: 0 }, tubo: { x: 3.2, y: 3.7, ang: 0 },
 };
-J.HAZ = 1.8;                                   // altura a la que cruza el haz del sensor
+J.LENTE = [3.45, 0.82, 2.98];                  // el sensor: una cámara arriba, en la pared del fondo
 J.volumen = (k) => [k.ap.comedero ? -1.5 : -0.9, -0.3, -0.5, J.CAJA.W + 0.2, J.CAJA.D + 0.2, k.ap.comedero ? 4.4 : 3.5];
 // Lo que cambia la capa fija. Dos cajas con la misma firma comparten dibujo.
-J.firmaCaja = (k) => k.especie[0] + ['palanca', 'comedero', 'insonora', 'luz', 'altavoz', 'pulsador', 'disco2', 'bebedero', 'registrador', 'rejilla', 'golpeador', 'sensorAlto', 'sensorGiro'].map((a) => (k.ap[a] ? 1 : 0)).join('');
+J.firmaCaja = (k) => k.especie[0] + ['palanca', 'comedero', 'insonora', 'luz', 'altavoz', 'pulsador', 'disco2', 'bebedero', 'registrador', 'rejilla', 'golpeador', 'sensor'].map((a) => (k.ap[a] ? 1 : 0)).join('');
 
 J.capaFija = (g, k) => {
   const { W, D, H } = J.CAJA, { ap } = k, ave = k.especie === 'paloma';
@@ -37,8 +37,7 @@ J.capaFija = (g, k) => {
   if (ap.pulsador) g.caja(0, 0.6, 0.55, 0.14, 0.6, 0.6, 'metal');
   if (ap.luz) g.caja(0, 2.85, 2.25, 0.12, 0.4, 0.4, 'metal');
   if (ap.altavoz) { g.caja(0, 1.5, 2.05, 0.12, 0.9, 0.8, 'madera'); for (const z of [2.25, 2.45, 2.65]) g.trazo([[0.13, 1.62, z], [0.13, 2.28, z]], 0.06, 'hueco', { fino: true }); }
-  if (ap.sensorAlto) { g.caja(0, 2.05, J.HAZ - 0.12, 0.14, 0.3, 0.24, 'rojo'); g.caja(3.35, 0, J.HAZ - 0.12, 0.3, 0.14, 0.24, 'rojo'); }
-  if (ap.sensorGiro) { g.caja(2.35, 0, 2.75, 0.75, 0.2, 0.45, 'laton'); g.cara([[2.45, 0.21, 2.85], [3, 0.21, 2.85], [3, 0.21, 3.1], [2.45, 0.21, 3.1]], 'hueco', 1); }
+  if (ap.sensor) { const [x, y, z] = J.LENTE; g.caja(x - 0.1, 0, z - 0.1, 0.2, 0.2, 0.2, 'laton'); g.caja(x - 0.3, 0.16, z - 0.21, 0.6, y - 0.18, 0.42, 'metal'); g.cara(g.aro(x - 0.06, y, z - 0.01, 0.16, 'xz', 14), 'hueco', 1); }
   if (ap.bebedero) { g.caja(2.3, 0.02, 1.55, 0.5, 0.42, 1.15, 'agua'); g.trazo([[2.55, 0.25, 1.55], [2.55, 0.42, 1]], 0.1, 'metal'); }
 };
 
@@ -50,7 +49,16 @@ J.trasto = (g, n) => {
   else { frasco(1.1, 1.6, 0.42, 1.4, 'pellet'); frasco(2.3, 1.7, 0.5, 1.8, 'canica'); g.caja(3.6, 1, S, 2, 1.5, 0.28, 'baseAve'); g.caja(3.7, 1.05, S + 0.28, 1.8, 1.4, 0.24, 'laton'); }
 };
 
-J.capaViva = (g, k, t, { zona = false } = {}) => {
+// Contorno de un solo color: se dibuja el animal aparte, se tiñe entero y se estampa alrededor, por detrás del bueno.
+J.contornea = (g, [x, y], dibuja) => {
+  const c = g.c, e = c.getTransform().a, R = g.S * 3, L = Math.ceil(R * 2 * e), q = (J.hojaContorno ||= J.lienzo(L, L)); if (q.width !== L) q.width = q.height = L;
+  const o = q.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.clearRect(0, 0, L, L);
+  const h = Object.create(g); h.c = o; o.setTransform(e, 0, 0, e, (R - x) * e, (R - y) * e); dibuja(h);
+  o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-in'; o.fillStyle = '#ffcf1a'; o.fillRect(0, 0, L, L);
+  const a = Math.max(2.4, g.S * 0.085); for (let i = 0; i < 14; i++) c.drawImage(q, x - R + Math.cos((i / 14) * J.TAU) * a, y - R + Math.sin((i / 14) * J.TAU) * a, L / e, L / e);
+};
+
+J.capaViva = (g, k, t, { zona = false, contorno = false } = {}) => {
   const { W, D, H } = J.CAJA, { ap } = k, ave = k.especie === 'paloma', cosas = [], pon = (x, y, f) => cosas.push([g.hondo(x, y), f]);
   if (ap.comedero) g.aro(-0.75, 1.95, 4.05, 0.45, 'xy', 8, k.disco).forEach((p, i) => i && g.bulto([[...p, 0.075]], 'pellet', { liso: true }));
   // En la bandeja está hasta que la coge. Al caer, baja por el tubo.
@@ -96,11 +104,16 @@ J.capaViva = (g, k, t, { zona = false } = {}) => {
   }
   const r = k.rata; r.canica = k.canicaEn === 'boca'; if (!ave) r.manto ||= J.manto(k.animal);
   const salto = k.chispa > 0 ? Math.sin((1 - k.chispa / 0.35) * Math.PI) * 0.35 : 0;
-  pon(r.x, r.y, () => (ave ? J.dibujaPaloma : J.dibujaRata)(g, salto ? { ...r, z: (r.z || 0) + salto } : r, t));
+  pon(r.x, r.y, () => {
+    const animal = (q) => (ave ? J.dibujaPaloma : J.dibujaRata)(q, salto ? { ...r, z: (r.z || 0) + salto } : r, t);
+    if (contorno) J.contornea(g, g.P(r.x, r.y, 0.5), animal); animal(g);
+  });
   cosas.sort((a, b) => a[0] - b[0]).forEach((v) => v[1]());
-  const ve = (x) => k.visto?.x === x && k.t - k.visto.t < 0.5;       // el sensor acaba de verlo
-  if (ap.sensorAlto) for (const p of [[[0.14, 2.2, J.HAZ], [W, 2.2, J.HAZ]], [[3.5, 0.14, J.HAZ], [3.5, D, J.HAZ]]]) g.trazo(p, ve('erguir') ? 0.06 : 0.02, ve('erguir') ? 'luz' : 'rojo', { fino: true });
-  if (ap.sensorGiro) { const c = [2.72, 1.7, 3.3]; g.trazo([[2.72, 0.1, 3.2], [2.72, 0.1, 3.3], c], 0.05, 'metal'); g.trazo([c, [J.mezcla(c[0], r.x, 0.6), J.mezcla(c[1], r.y, 0.6), 1.6], [r.x - Math.cos(r.ang) * 0.15, r.y - Math.sin(r.ang) * 0.15, (r.z || 0) + 0.68 + r.alza * 0.35]], ve('girar') ? 0.05 : 0.025, ve('girar') ? 'luz' : 'hueco', { fino: true }); }
+  const ve = k.visto && k.t - k.visto.t < 0.6;       // el sensor acaba de ver lo que esperaba
+  if (ap.sensor) {
+    const [x, y, z] = J.LENTE; g.bulto([[x + 0.2, y, z + 0.11, 0.055]], ve ? 'luz' : 'rojo', { menudo: true });
+    if (ve) { const p = g.P(x, y, z); g.b.halo(g, p[0], p[1], g.S * 0.9); g.trazo(g.aro(r.x, r.y, 0.05, 0.85, 'xy', 24).map(([a, b, c]) => [J.limita(a, 0.08, W - 0.1), J.limita(b, 0.08, D - 0.08), c]), 0.07, 'luz', { cerrado: true }); }
+  }
 
   // Lo que queda delante: cristales y marco.
   g.vidrio([[0, D, 0], [W, D, 0], [W, D, H], [0, D, H]]);

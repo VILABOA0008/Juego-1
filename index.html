@@ -10,7 +10,7 @@
 <meta name="description" content="Alfa de un juego sobre un laboratorio de conducta: ratas, palancas y descubrimientos reales.">
 <title>Razón variable · alfa</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1713'/><path d='M4 27h5v-5h4v-6h5v-6h5V5h5' fill='none' stroke='%23efe5cf' stroke-width='2.6'/></svg>">
-<link rel="stylesheet" href="css/estilo.css?v=6">
+<link rel="stylesheet" href="css/estilo.css?v=7">
 </head>
 <body data-hoja="juego" data-panel="pCaja">
 <header class="cabecera">
@@ -43,8 +43,8 @@
       </div>
       <div class="lienzo">
         <canvas id="escena" role="img" aria-label="La caja por dentro"></canvas>
-        <p id="paso" class="rotulo" hidden><b></b><span class="nivel"><i></i></span></p>
-        <p id="hace" class="rotulo abajo"></p>
+        <div class="rotulos"><p id="hace" class="rotulo"></p><p id="paso" class="rotulo" hidden><b></b><span class="nivel"><i></i></span></p></div>
+        <div class="zoom" id="zoom" role="group" aria-label="Tamaño del dibujo"><button id="menos" aria-label="Alejar">−</button><button id="masZoom" aria-label="Acercar">+</button></div>
       </div>
       <div class="dock">
         <p id="eco" aria-live="polite"></p>
@@ -81,9 +81,9 @@
         <p class="pie" id="pieProg"></p>
       </section>
       <section class="bloqueCaja" id="bRegistro" hidden>
-        <h2>Registro acumulativo</h2>
-        <canvas id="registro" role="img" aria-label="Registro acumulativo de la caja"></canvas>
-        <p class="pie">Cada escalón es una respuesta y cada marca naranja, una bolita. Cuanto más empinada, más rápido trabaja.</p>
+        <h2>Curva acumulativa</h2>
+        <canvas id="registro" role="img" aria-label="Curva acumulativa: veces que ha usado la palanca"></canvas>
+        <p class="pie" id="pieRegistro"></p>
       </section>
     </div>
 
@@ -104,7 +104,7 @@
           <p>El dinero sale de ahí y de publicar. Cada barra llena da 3 $, y la última de cada movimiento, 6 $. Con lo primero que ganes puedes comprar la palanca. Todas las cifras están en Datos.</p>
           <p>Ponerse de pie, girar y lavarse lo hace sola de vez en cuando. Si dejas de premiar algo que ya sabía, primero insiste y luego se le va apagando, hasta un mínimo. Desde ahí lo recupera con muchas menos bolitas. Toca el signo de interrogación, al lado de las barras, para ver cómo funciona de verdad.</p>
           <p>Fabricar bolitas te ocupa las manos unos segundos, y entonces no puedes dar ninguna. En la tienda hay formas de tardar menos, de hacer más por tanda y de que se hagan solas.</p>
-          <p>El comedero automático se compra, y premia la palanca sin ti. Se programa: apagado, con cada palanca, y luego lo que vayas descubriendo. Premiar siempre enseña rápido, pero gasta mucho. Cuando una rata aprende a estirarse o a dar la vuelta entera, aparece un sensor en la Tienda para que el comedero premie eso.</p>
+          <p>El comedero automático se compra, y premia la palanca sin ti. Se programa: apagado, con cada palanca, y luego lo que vayas descubriendo. Premiar siempre enseña rápido, pero gasta mucho. Cuando una rata ya sabe hacer otra cosa, aparece un sensor en la Tienda. Con uno basta para todos los movimientos, también los que le enseñes después. Y si la rata es nueva, le enseña él a acercarse a la palanca, más despacio que tú.</p>
           <p>Una caja es una rata. Tú eliges qué ratas participan en cada investigación, y cada una solo puede estar en una. Con más ratas en la misma acaba antes, hasta cuatro. Una quinta no ayuda: mejor empezar otra.</p>
           <p>El tiempo solo pasa con el juego abierto. Una rata de verdad tardaría unas tres veces más.</p></details>
         <details class="nota"><summary>Tu partida</summary>
@@ -118,10 +118,14 @@
       </section>
       <section class="panel" id="pDatos">
         <h2>Datos para probar</h2>
+        <h3>Ver lo que hace</h3>
+        <p class="pie">Contorno amarillo cuando una bolita contaría para:</p><div class="chips" id="contorno" role="group" aria-label="Contorno amarillo"></div>
+        <label class="casilla"><input type="checkbox" id="oRotulo"> Escribir qué está haciendo</label>
+        <p class="pie">Está puesto para probar. Más adelante habrá que conseguirlo.</p>
         <h3>De dónde sale el dinero</h3><table class="datos" id="dDinero"></table>
         <h3>Últimos movimientos</h3><table class="datos" id="dCuentas"></table>
         <h3 id="tDentro"></h3><table class="datos" id="dDentro"></table><p class="pie" id="dResto"></p>
-        <h3>Cuánto tarda en aprender</h3><table class="datos" id="mAprende"></table><p class="pie">Medido con ratas simuladas, dándole la bolita a mano medio segundo después.</p>
+        <h3>Cuánto tarda en aprender</h3><table class="datos" id="mAprende"></table><p class="pie">Medido con ratas simuladas, dándole la bolita a mano medio segundo después. Las dos últimas filas, sin tocar nada.</p>
         <h3>Cuánto tarda en olvidar</h3><table class="datos" id="mOlvida"></table><p class="pie">Veces por minuto que lo hace desde que deja de caer comida. Media de 30 ratas simuladas.</p>
         <h3>Lo que da cada investigación</h3><table class="datos" id="dPremios"></table><p class="pie" id="dFaltan"></p>
         <label class="casilla"><input type="checkbox" id="oTodo"> Ver también las que no has descubierto</label>
@@ -150,7 +154,7 @@
 <!-- ======================= APARATOS ======================= -->
 <section id="aparatos" class="hoja" role="tabpanel" hidden>
   <h2 class="titulo">Aparatos</h2>
-  <p class="entrada">Qué era cada cacharro y para qué sirve en el juego. Las fechas son orientativas.</p>
+  <p class="entrada">Qué era cada cacharro, para qué sirve en el juego y de dónde lo he sacado. Las fechas son orientativas.</p>
   <canvas id="lamina" role="img" aria-label="Caja con todos los aparatos señalados"></canvas>
   <ol id="leyenda" class="leyenda"></ol>
   <div id="listaAparatos"></div>
@@ -178,23 +182,23 @@
 
 <dialog id="ficha" aria-labelledby="fTitulo"><div class="hojaFicha" id="fCuerpo"></div></dialog>
 
-<script src="js/util.js?v=6"></script>
-<script src="js/camara.js?v=6"></script>
-<script src="js/animales.js?v=6"></script>
-<script src="js/modelos.js?v=6"></script>
-<script src="js/moldeo.js?v=6"></script>
-<script src="js/simulacion.js?v=6"></script>
-<script src="js/estilos/cuaderno.js?v=6"></script>
-<script src="js/estilos/plano.js?v=6"></script>
-<script src="js/datos/fuentes.js?v=6"></script>
-<script src="js/datos/descubrimientos.js?v=6"></script>
-<script src="js/datos/aparatos.js?v=6"></script>
-<script src="js/datos/iconos.js?v=6"></script>
-<script src="js/datos/textos.js?v=6"></script>
-<script src="js/partida.js?v=6"></script>
-<script src="js/escenas.js?v=6"></script>
-<script src="js/main.js?v=6"></script>
-<script src="js/arbol.js?v=6"></script>
-<script src="js/pestanas.js?v=6"></script>
+<script src="js/util.js?v=7"></script>
+<script src="js/camara.js?v=7"></script>
+<script src="js/animales.js?v=7"></script>
+<script src="js/modelos.js?v=7"></script>
+<script src="js/moldeo.js?v=7"></script>
+<script src="js/simulacion.js?v=7"></script>
+<script src="js/estilos/cuaderno.js?v=7"></script>
+<script src="js/estilos/plano.js?v=7"></script>
+<script src="js/datos/fuentes.js?v=7"></script>
+<script src="js/datos/descubrimientos.js?v=7"></script>
+<script src="js/datos/aparatos.js?v=7"></script>
+<script src="js/datos/iconos.js?v=7"></script>
+<script src="js/datos/textos.js?v=7"></script>
+<script src="js/partida.js?v=7"></script>
+<script src="js/escenas.js?v=7"></script>
+<script src="js/main.js?v=7"></script>
+<script src="js/arbol.js?v=7"></script>
+<script src="js/pestanas.js?v=7"></script>
 </body>
 </html>

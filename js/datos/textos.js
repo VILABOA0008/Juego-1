@@ -6,7 +6,7 @@ J.RUMBO = [
     <p>Lo que frena es el tiempo y las cajas: cada caja solo puede estar en una investigación. Con dos ratas en la misma acaba antes, y con cuatro tardas la mitad. La quinta ya no suma, así que compensa abrir otra investigación.</p>
     <p>La caja de control es opcional y vale para una sola investigación: con ella se tarda un cuarto menos.</p>` },
   { t: 'Las fases', h: `<div class="tabla"><table><thead><tr><th>Fase</th><th>Qué haces</th><th>Qué cambia</th></tr></thead><tbody>
-    <tr><td>1. Una rata</td><td>Una caja vacía. Moldeas a mano y, con lo que ganas, compras la palanca, el comedero y los sensores</td><td>Todo es atención y puntería</td></tr>
+    <tr><td>1. Una rata</td><td>Una caja vacía. Moldeas a mano y, con lo que ganas, compras la palanca, el comedero y el sensor</td><td>Todo es atención y puntería</td></tr>
     <tr><td>2. La mesa</td><td>Unas pocas cajas, los primeros programas y la de control</td><td>Dos o tres investigaciones a la vez</td></tr>
     <tr><td>3. La batería</td><td>Hasta 12 ratas, con ramas: miedo, paciencia, sed, cría, canica</td><td>Repartes cajas y miras curvas</td></tr>
     <tr><td>4. El palomar</td><td>Hasta 4 palomas, más rápidas y con sus rarezas</td><td>La máquina ya moldea por ti</td></tr>
@@ -14,37 +14,39 @@ J.RUMBO = [
     <p>Un jugador automático, que no lee ni se distrae y casi siempre tiene cuatro investigaciones en marcha, termina en unas dos horas y cuarto. Una persona debería quedar dentro de las 3 a 6 que pediste, pero eso hay que comprobarlo jugando.</p>` },
   { t: 'Qué hay de real en cómo se porta la rata', h: `<p>He tomado como guía las cifras de <a href="https://www.bfskinner.org/wp-content/uploads/2016/02/BoO.pdf" target="_blank" rel="noopener">«The Behavior of Organisms»</a> (Skinner, 1938). En el juego todo va unas <b>tres veces más rápido</b>, para que no sea eterno.</p>
     <div class="tabla"><table><thead><tr><th>Situación</th><th>En sus ratas</th><th>En el juego</th></tr></thead><tbody>
-    <tr><td>Dejas de darle comida tras unos 100 premios</td><td>De 75 a 100 respuestas en una hora, a oleadas</td><td>Unas 80 en 20 minutos, 20 de ellas en el primero</td></tr>
-    <tr><td>El primer minuto sin comida, si antes cobraba siempre</td><td><a href="${J.FUENTES.nist2021.url}" target="_blank" rel="noopener">A menudo insiste más</a>, aunque no siempre</td><td>De 15 por minuto a unas 40 durante 20 segundos</td></tr>
+    <tr><td>Dejas de darle comida tras unos 100 premios</td><td>De 75 a 100 respuestas en una hora, a oleadas</td><td>Unas 70 en 20 minutos, 18 de ellas en el primero</td></tr>
+    <tr><td>El primer minuto sin comida, si antes cobraba siempre</td><td><a href="${J.FUENTES.nist2021.url}" target="_blank" rel="noopener">A menudo insiste más</a>, aunque no siempre</td><td>De 14 por minuto a unas 33 durante 20 segundos</td></tr>
     <tr><td>Lo mismo, si cobraba solo a veces</td><td><a href="${J.FUENTES.lattal2020.url}" target="_blank" rel="noopener">Casi nunca aumenta</a></td><td>No aumenta, y aguanta algo más antes de aflojar</td></tr>
     <tr><td>Un rato después de haberlo dejado</td><td>A las 47 horas empezó muy por encima de como había acabado</td><td>Lo prueba otra vez a los pocos minutos, cada vez menos</td></tr>
     <tr><td>Una bolita cada cierto tiempo</td><td>De 3 a 6 respuestas por minuto, con esperas de 3 a 9 minutos</td><td>Unas 20 por minuto, con esperas de 20 segundos</td></tr>
-    <tr><td>Una bolita cada muchas respuestas</td><td>Carreras de más de 100 por minuto y pausas al comer</td><td>Unas 70 por minuto contando las pausas</td></tr>
+    <tr><td>Una bolita cada muchas respuestas</td><td>Carreras de más de 100 por minuto y pausas al comer</td><td>Unas 65 por minuto contando las pausas</td></tr>
     <tr><td>Pedirle demasiado de golpe</td><td>Dos ratas no pasaron de 64 respuestas por bolita, y una dejó de responder</td><td>De 1 a 40 se planta. De 1 a 20 lo supera</td></tr>
-    <tr><td>Comida gratis, haga lo que haga</td><td>Baja hasta una cuarta parte, sin llegar a cero</td><td>Baja más, de 22 a 1 por minuto, y tampoco llega a cero</td></tr>
+    <tr><td>Comida gratis, haga lo que haga</td><td>Baja hasta una cuarta parte, sin llegar a cero</td><td>Baja más, de 17 a 1 por minuto, y tampoco llega a cero</td></tr>
     <tr><td>Pasa el tiempo sin ver la palanca</td><td>86 respuestas sin comida al momento, 69 tras 45 días</td><td>El tiempo no borra nada. Baja al hacerlo sin premio</td></tr></tbody></table></div>
     <p>Lo de olvidar y volver a aprender lo he sacado de aquí:</p>
     <div class="tabla"><table><thead><tr><th>Situación</th><th>En los estudios</th><th>En el juego</th></tr></thead><tbody>
     <tr><td>Se pone de pie sin que nadie la premie</td><td><a href="https://doi.org/10.1371/journal.pone.0185129" target="_blank" rel="noopener">19 veces en 5 minutos</a>, en un recinto nuevo: una cada 15 segundos</td><td>Una cada 20 segundos</td></tr>
     <tr><td>Se lava</td><td>Menos de una vez en esos 5 minutos</td><td>Una cada medio minuto. Exagerado, para que se vea</td></tr>
-    <tr><td>Da una vuelta</td><td>No he encontrado ninguna cifra fiable</td><td>Gira cada 20 segundos y completa la vuelta cada 2 minutos. Es a ojo</td></tr>
+    <tr><td>Da una vuelta</td><td>No he encontrado ninguna cifra fiable</td><td>Gira cada 25 segundos y completa la vuelta cada 2 minutos. Es a ojo</td></tr>
     <tr><td>La vuelves a premiar cuando ya lo había dejado</td><td><a href="https://link.springer.com/article/10.3758/s13420-022-00552-2" target="_blank" rel="noopener">Aprende antes que la primera vez</a></td><td>De 2 a 3 bolitas, en vez de 6 a 8</td></tr>
     <tr><td>La vuelves a premiar después de castigarla</td><td>Ni antes ni después que la primera vez</td><td>Las mismas bolitas que la primera</td></tr></tbody></table></div>
     <p>También anda distinto. <a href="https://doi.org/10.1007/s004220050446" target="_blank" rel="noopener">Las ratas exploran</a> pegadas a las paredes y vuelven siempre a un mismo rincón, así que aquí hacen lo mismo. Y <a href="https://doi.org/10.1631/jzus.b2300562" target="_blank" rel="noopener">se lavan en orden</a>: patas, cara y cuerpo.</p>
     <p>Cuando ha medio aprendido aprieta poco: come despacio, se distrae y solo coge ritmo con práctica.</p>
-    <p><b>Lo que es invención mía:</b> las barras y sus niveles, el ritmo al que se olvida un movimiento que no sea la palanca, cuánto queda de lo olvidado (entre el 6 y el 16 %, según la práctica) y que una investigación se acorte con más cajas. Lo que un sensor castiga con descargas también es a ojo.</p>` },
-  { t: 'Qué se puede moldear y qué no', h: `<p>Preguntabas si es real que algunas cosas no se dejan. Lo es, con un matiz: <b>dar vueltas sí se puede</b>. Es casi el ejemplo clásico, Skinner lo hacía con palomas en minutos. Lo que se resiste son algunos gestos de aseo.</p>
-    <p>En 1979 premiaron con comida tres gestos de aseo en ratas. Lavarse las patas y lavarse el cuerpo aumentaron. Lavarse la cara, no. Y al premiar la cara, lo que subía era lavarse las patas. En el juego pasa exactamente eso.</p>
-    <p>Hay un segundo límite más adelante: la rata de la canica, que sabe hacer la secuencia perfecta y un día empieza a quedarse la canica para morderla. Es la «mala conducta» que describieron los Breland.</p>` },
+    <p><b>Lo que es invención mía:</b> las barras y sus niveles, el ritmo al que se olvida un movimiento que no sea la palanca, cuánto queda de lo olvidado (entre el 6 y el 16 %, según la práctica) y que una investigación se acorte con más cajas. Que un solo sensor lo vea todo es una simplificación: el de <a href="${J.FUENTES.pear1987.url}" target="_blank" rel="noopener">1987</a> solo seguía la cabeza de una paloma. Y lo que castiga con descargas también es a ojo.</p>` },
+  { t: 'Qué se puede moldear y qué no', h: `<p>Preguntabas si es real que algunas cosas no se dejan. Lo es, pero son pocas.</p>
+    <p><b>Dar vueltas, sí.</b> Se ha entrenado a ratas a girar a cambio de agua (<a href="${J.FUENTES.szostak1986.url}" target="_blank" rel="noopener">1986</a>). Y una paloma de Skinner acabó dando vueltas por la jaula ella sola, porque la comida le caía justo entonces (<a href="${J.FUENTES.skinner1948.url}" target="_blank" rel="noopener">1948</a>).</p>
+    <p><b>Lavarse la cara, no.</b> En <a href="${J.FUENTES.annable1979.url}" target="_blank" rel="noopener">1979</a> premiaron con comida tres gestos de aseo en ratas. Lavarse las patas y lavarse el cuerpo aumentaron. Lavarse la cara, no. Y al premiar la cara, lo que subía era lavarse las patas. En el juego pasa exactamente eso.</p>
+    <p><b>Por qué.</b> La mejor pista viene de hámsteres (<a href="${J.FUENTES.shettleworth1980.url}" target="_blank" rel="noopener">1980</a>). Les daban un premio cada 30 segundos, hicieran lo que hicieran. Lo que hacían cuando el premio estaba al caer, como levantarse contra la pared, era después lo más fácil de enseñar. Lavarse la cara lo hacían en los ratos de en medio, y fue lo que menos subió. O sea: se enseña mejor lo que al animal ya le sale cuando espera comida. Los propios autores creen que hay más de una causa, así que no está cerrado.</p>
+    <p><b>El segundo límite</b> llega más adelante, con la canica. La rata sabe hacer la secuencia perfecta y un día empieza a quedársela para morderla. Lo contaron los Breland con otros animales (<a href="${J.FUENTES.breland1961.url}" target="_blank" rel="noopener">1961</a>) y luego se vio en ratas, que tardaban en soltar unas bolas de metal y las roían (<a href="${J.FUENTES.boakes1978.url}" target="_blank" rel="noopener">1978</a>).</p>` },
   { t: 'Las descargas: qué se saca de ellas', h: `<p>Lo de «consecuencias» lo expliqué mal. No es un castigo para el jugador: es lo que enseña cada experimento.</p><ul>
-    <li><b>El castigo</b> para la conducta en seco, pero no la borra. Al quitarlo, vuelve.</li>
-    <li><b>El tono antes de la descarga</b> frena a la rata aunque la comida siga ahí. Así se aprendió a medir el miedo.</li>
-    <li><b>La evitación</b> mantiene a una rata trabajando sin un solo premio, solo para que no pase nada.</li></ul>
+    <li><b>El castigo</b> para la conducta en seco, pero no la borra. Al quitarlo, vuelve (<a href="${J.FUENTES.skinner1938.url}" target="_blank" rel="noopener">Skinner, 1938</a>; <a href="${J.FUENTES.estes1944.url}" target="_blank" rel="noopener">Estes, 1944</a>).</li>
+    <li><b>El tono antes de la descarga</b> frena a la rata aunque la comida siga ahí. Así se aprendió a medir el miedo (<a href="${J.FUENTES.estesskinner1941.url}" target="_blank" rel="noopener">Estes y Skinner, 1941</a>).</li>
+    <li><b>La evitación</b> mantiene a una rata trabajando sin un solo premio, solo para que no pase nada (<a href="${J.FUENTES.sidman1953.url}" target="_blank" rel="noopener">Sidman, 1953</a>).</li></ul>
     <p>Son tres investigaciones en cadena. No hacen falta más descargas que esas para avanzar.</p>` },
   { t: 'Por dónde tiraría', h: `<ul class="si">
     <li><b>La curva como protagonista.</b> Que un jugador experto sepa qué programa lleva una caja solo con mirar su línea.</li>
     <li><b>Descubrir por accidente.</b> El atasco, las bolitas que se acaban, la rata que se planta. Lo mejor aparece cuando algo sale mal.</li>
-    <li><b>Más que hacer con una sola caja.</b> Es lo más original que tiene. Más movimientos que enseñar, más sensores y más objetos, antes de llenar el laboratorio de ratas.</li>
+    <li><b>Más que hacer con una sola caja.</b> Es lo más original que tiene. Más movimientos que enseñar y más objetos, antes de llenar el laboratorio de ratas.</li>
     <li><b>Investigaciones que piden algo raro.</b> Una rata concreta, dos programas seguidos o no tocar nada en un buen rato.</li></ul>` },
   { t: 'Por dónde no', h: `<ul class="no">
     <li><b>Compras que no se notan.</b> Cada una tiene que verse al momento: otra cosa en la caja, más bolitas por tanda o las manos libres antes.</li>
@@ -58,24 +60,25 @@ J.RUMBO = [
 {
   const f = (id, txt) => `<a href="${J.FUENTES[id].url}" target="_blank" rel="noopener">${txt}</a>`;
   // Una rata del juego, que antes cobraba siempre. Veces por minuto, cada medio minuto; el comedero se apaga tras las cuatro primeras.
-  const V = [14, 16, 18, 16, 32, 4, 4, 0, 4, 6, 4, 2, 4, 0, 10, 4, 2, 4, 4, 4, 0, 8, 2, 4], X = (i) => 34 + (i + 0.5) * 13, Y = (v) => 118 - v * 2.3;
-  const curva = `<svg class="extingue" viewBox="0 0 352 150" role="img" aria-label="Veces por minuto que una rata del juego aprieta la palanca. Con comida, unas 16. Al quitarla sube a 32, baja a 4 en un minuto, y a los cinco minutos vuelve a subir a 10 un momento.">
+  const V = [12, 14, 16, 14, 32, 6, 6, 6, 0, 2, 6, 2, 2, 0, 8, 6, 4, 2, 2, 2, 0, 6, 4, 2], X = (i) => 34 + (i + 0.5) * 13, Y = (v) => 118 - v * 2.3;
+  const curva = `<svg class="extingue" viewBox="0 0 352 150" role="img" aria-label="Veces por minuto que una rata del juego aprieta la palanca. Con comida, unas 14. Al quitarla sube a 32, baja a 6 en un minuto, y a los cinco minutos vuelve a subir a 8 un momento.">
     <path class="eje" d="M34 118H346M34 72H346M34 26H346"/><path class="corte" d="M${34 + 4 * 13} 12V118"/>
     <text x="28" y="122" text-anchor="end">0</text><text x="28" y="76" text-anchor="end">20</text><text x="28" y="30" text-anchor="end">40</text>
     <text x="${30 + 4 * 13}" y="136" text-anchor="end">Con comida</text><text x="${38 + 4 * 13}" y="136">Sin comida, 10 minutos</text>
     <path class="linea" d="M${V.map((v, i) => `${X(i)} ${Y(v)}`).join('L')}"/>
-    <circle cx="${X(4)}" cy="${Y(32)}" r="4"/><circle cx="${X(5)}" cy="${Y(4)}" r="4"/><circle cx="${X(14)}" cy="${Y(10)}" r="4"/>
-    <text class="di" x="${X(4) + 9}" y="${Y(32) + 5}">1. Insiste</text><text class="di" x="${X(6) - 6}" y="${Y(11)}">2. Se apaga</text><text class="di" x="${X(14) - 10}" y="${Y(10) - 11}">3. Lo prueba otra vez</text></svg>`;
+    <circle cx="${X(4)}" cy="${Y(32)}" r="4"/><circle cx="${X(5)}" cy="${Y(6)}" r="4"/><circle cx="${X(14)}" cy="${Y(8)}" r="4"/>
+    <text class="di" x="${X(4) + 9}" y="${Y(32) + 5}">1. Insiste</text><text class="di" x="${X(6) - 6}" y="${Y(11)}">2. Se apaga</text><text class="di" x="${X(14) - 10}" y="${Y(8) - 14}">3. Lo prueba otra vez</text></svg>`;
   J.APRENDE = {
     globo: 'Lo que premias, lo repite. Si deja de caer comida, primero insiste, luego se apaga deprisa y de vez en cuando lo prueba otra vez. Pulsa para ver los estudios.',
     ficha: `<h2 id="fTitulo">Cómo aprende una rata</h2>
-      <h3>Lo que premias, lo repite</h3><p>Aprende rápido. De 78 ratas de Skinner, 20 apretaron a buen ritmo tras la primera bolita, y casi todas las demás tras unas pocas (${f('skinner1938', '1938')}). Las primeras son las que más enseñan. Una bolita dos segundos tarde ya vale un tercio menos.</p>
+      <h3>Lo que premias, lo repite</h3><p>Aprende rápido. De 78 ratas de Skinner, 20 apretaron a buen ritmo tras la primera bolita, y casi todas las demás tras unas pocas (${f('skinner1938', '1938')}). Las primeras son las que más enseñan. También midió que una bolita dos segundos tarde hace un tercio menos de efecto.</p>
       <h3>Se puede pedir un poco más</h3><p>Cuando lo de siempre deja de tener premio, prueba cosas que casi nunca hacía (${f('neuringer2001', 'Neuringer y otros, 2001')}). Por eso, al llenarse «Girar un poco», empiezan a salir medias vueltas. Premias esas y sigues.</p>
       <h3>Si deja de caer comida</h3>${curva}<p class="pie">Una rata de este juego, simulada. Veces por minuto que aprieta la palanca.</p>
       <ol><li><b>Insiste.</b> Al principio lo hace más. No pasa siempre: se ve sobre todo en el primer minuto (${f('nist2021', 'Nist y Shahan, 2021')}), y casi nunca si antes ya cobraba solo a veces (${f('lattal2020', 'Lattal y otros, 2020')}).</li>
       <li><b>Se apaga.</b> Cae deprisa y a oleadas: para, vuelve, para más rato. Tras unas cien bolitas, las ratas de Skinner dieron de 75 a 100 respuestas en balde antes de dejarlo.</li>
       <li><b>Lo prueba otra vez.</b> Una de esas ratas volvió a la caja a las 47 horas y empezó a un ritmo muy superior al del final. Cada vez que pasa, dura menos.</li></ol>
       <h3>Nunca se borra del todo</h3><p>El tiempo solo no apaga casi nada: lo apaga hacerlo sin premio. Y si vuelves a premiarlo, lo recupera antes que la primera vez. Si lo quitaste con castigo, no hay esa ventaja (${f('broomer2023', 'Broomer y Bouton, 2023')}).</p>
+      <h3>Hay cosas que casi no suben</h3><p>Lavarse la cara, por ejemplo. Al premiarla con comida, lo que subió fue lavarse las patas (${f('annable1979', 'Annable y Wearden, 1979')}). Parece que se enseña mejor lo que al animal ya le sale cuando espera comida (${f('shettleworth1980', 'Shettleworth y Juergensen, 1980')}), pero la causa no está cerrada.</p>
       <h3>Lo que hace por su cuenta</h3><p>Se pone de pie, gira y se lava sin que nadie la premie. En un recinto nuevo, unas 19 veces de pie en 5 minutos (<a href="https://doi.org/10.1371/journal.pone.0185129" target="_blank" rel="noopener">Hu y otros, 2017</a>).</p>
       <h3>Lo que cambia en el juego</h3><p>Todo va unas tres veces más deprisa, y al dejar de premiar cae todavía antes. La barra sube poco a poco para que se vea, pero en una rata concreta el cambio suele ser de golpe (${f('gallistel2004', 'Gallistel y otros, 2004')}). Y no he encontrado cuánto tarda en olvidarse un movimiento que no sea la palanca: esa parte es a ojo.</p>
       <p><button class="gordo">Cerrar</button></p>`,
@@ -84,8 +87,8 @@ J.RUMBO = [
 
 // Lo que sale en Datos y no se puede calcular en el momento: medido con ratas simuladas.
 J.MEDIDO = {
-  mAprende: { cab: ['Con una rata que aprende', 'rápido', 'bien', 'despacio'], filas: [['Acercarse a la palanca', '23 s, 8 bolitas', '27 s, 9', '38 s, 13'], ['Apretarla', '52 s, 10', '75 s, 13', '108 s, 19'], ['Estirarse hasta arriba', '86 s, 9', '109 s, 11', '154 s, 17'], ['Dar la vuelta entera', '87 s, 9', '129 s, 12', '176 s, 16']] },
-  mOlvida: { cab: ['Minuto sin comida', 'antes', '1', '2', '3', '5', '10'], filas: [['Palanca, si cobraba siempre', 15, 20, 5, 4, 3, 3], ['Palanca, si cobraba 1 de 5', 45, 25, 6, 4, 3, 3], ['Dar vueltas', 21, 14, 7, 5, 5, 3], ['Levantarse', 25, 14, 8, 5, 5, 5], ['Dar vueltas, tras solo 5 bolitas', '-', 9, 4, 4, 3, 3]] },
+  mAprende: { cab: ['Con una rata que aprende', 'rápido', 'bien', 'despacio'], filas: [['Acercarse a la palanca', '23 s, 7 bolitas', '28 s, 8', '36 s, 13'], ['Apretarla', '72 s, 10', '85 s, 13', '133 s, 19'], ['Estirarse hasta arriba', '105 s, 9', '136 s, 11', '197 s, 16'], ['Dar la vuelta entera', '102 s, 9', '157 s, 12', '227 s, 16'], ['Apretarla, solo con el sensor', '132 s, 21', '158 s, 26', '204 s, 29'], ['La vuelta entera, solo con el sensor', '242 s, 24', '290 s, 27', '450 s, 42']] },
+  mOlvida: { cab: ['Minuto sin comida', 'antes', '1', '2', '3', '5', '10'], filas: [['Palanca, si cobraba siempre', 14, 18, 5, 3, 3, 3], ['Palanca, si cobraba 1 de 5', 38, 23, 7, 4, 3, 3], ['Dar vueltas', 16, 13, 6, 4, 4, 3], ['Levantarse', 18, 12, 6, 5, 5, 4], ['Dar vueltas, tras solo 5 bolitas', '-', 8, 3, 4, 3, 3]] },
 };
 
 // Lo que ya se contestó: [pregunta, respuesta, cómo ha quedado]
@@ -95,22 +98,27 @@ J.DECIDIDO = [
   ['¿Qué hacemos con las descargas?', 'Jugable', 'Tres investigaciones: castigo, miedo y evitación. El peso está en lo que se aprende; lo explico en Rumbo.'],
   ['¿Cuánta fidelidad histórica?', 'Hechos reales, orden libre', 'Empiezas con una caja vacía y el moldeamiento, nada más. Ponerse de pie, dar vueltas, luego la palanca… y lavarse la cara, que no sale.'],
   ['¿A quién manejas?', 'Alguien anónimo', 'Nunca se dice tu nombre. Los investigadores reales salen en las fichas.'],
-  ['¿Cuánto hace el jugador?', 'Manual al principio y para lo especial', 'Las bolitas las das tú hasta que compras el comedero. Los animales nuevos y los trucos se moldean a mano.'],
+  ['¿Cuánto hace el jugador?', 'Manual al principio y para lo especial', 'Las bolitas las das tú hasta que compras el comedero. El sensor hace el moldeamiento inicial por ti, más despacio. Los trucos, siempre a mano.'],
   ['¿Las ratas son individuos?', 'Con nombre y carácter', 'Siete caracteres y una velocidad de aprendizaje. Puedes cambiar una rata pagando, criar ratas mejores o enriquecer la jaula para ayudar a las lentas.'],
-  ['¿Aparatos por caja o para todas?', 'Por caja', 'Cada caja tiene los suyos. Se pagan la palanca, el comedero y los sensores; de lo demás, el primero es gratis. Con el taller, un botón prepara todas las cajas de una investigación.'],
+  ['¿Aparatos por caja o para todas?', 'Por caja', 'Cada caja tiene los suyos. Se pagan la palanca, el comedero y el sensor; de lo demás, el primero es gratis. Con el taller, un botón prepara todas las cajas de una investigación.'],
   ['¿Bastan tres recursos?', 'Sí', 'Han quedado en dos, dinero y bolitas. Los datos los he quitado al dejar de ser un incremental.'],
   ['¿Metemos palomas?', 'Segunda especie', 'Un palomar con hasta 4, al convencer al departamento con 6 ratas.'],
   ['¿Tiene final?', 'De 3 a 6 horas', 'Sí. Se abre al cerrar las cuatro ramas del árbol y después puedes seguir.'],
   ['¿Cuánto texto?', 'Frase y ficha larga', 'La ficha larga se abre al publicar, con enlaces a las fuentes. Se puede desactivar en Ajustes.'],
   ['¿Dónde se juega?', 'Web, y en móvil ya', 'En móvil el juego ocupa la pantalla, con el botón abajo. Funciona en vertical y tumbado.'],
+  ['¿Y si el móvil es pequeño?', 'Dos formas de bajar', 'Si arrastras abajo, se mueve solo el panel. Si arrastras sobre la rata, sube todo y el panel gana sitio. Arriba a la derecha, el zoom, que sigue a la rata.'],
+  ['¿Se ve qué está haciendo?', 'Sí, de momento siempre', 'El texto de arriba a la izquierda, y un contorno amarillo cuando una bolita contaría para algo. Puestos para probar: se cambian en Datos. Más adelante habrá que conseguirlos.'],
+  ['¿Cada cuánto cambia de acción?', 'Un segundo como poco', 'Hace una pausa entre una cosa y otra, y el texto ya no parpadea.'],
+  ['¿De dónde sale cada cosa?', 'De un estudio, con enlace', 'En las fichas, en los aparatos y en Rumbo. Lo que es invento del juego o está a ojo, lo pone.'],
   ['¿El juego avisa de cuándo dar la bolita?', 'Solo en el tutorial', 'El botón se ilumina en las dos primeras investigaciones. Después hay que mirar.'],
   ['¿Y si la das a destiempo?', 'Un poco menos', 'La palanca pierde algo de sentido y gastas la bolita. Ningún nivel se pierde.'],
   ['¿Y si acaba de cambiar a otra cosa?', 'Cuenta', 'Tienes algo más de un segundo de margen. Y si casi lo hace, la bolita ni suma ni resta.'],
   ['¿Hay que elegir qué se moldea?', 'No, y sin pasos', 'La bolita premia lo que estuviera haciendo. Cada movimiento tiene su barra. Al llenarse se vacía, cambia de color y pide algo más: girar un poco, media vuelta, la vuelta entera.'],
-  ['¿Cómo sé por dónde va?', 'Cada nivel, su postura y su color', 'Levantar las patas, ponerse de pie y estirarse hasta arriba se distinguen a la vista, y el texto de abajo a la derecha usa las mismas palabras que la barra.'],
+  ['¿Cómo sé por dónde va?', 'Cada nivel, su postura y su color', 'Levantar las patas, ponerse de pie y estirarse hasta arriba se distinguen a la vista, y el texto de arriba a la izquierda usa las mismas palabras que la barra.'],
   ['¿Cómo se consigue dinero?', 'Moldeando y publicando', 'Cada barra llena da 3 $, y la última de cada movimiento, 6 $. Publicar da entre 20 y 220 $. Además, 3 $ por minuto del departamento.'],
   ['¿Con qué se empieza?', 'Sin palanca', 'Una caja vacía y nada de dinero. Con lo que ganas moldeando compras la palanca, 15 $, y luego el comedero automático, 30 $.'],
-  ['¿El comedero premia otras cosas?', 'Sí, con sensores', 'Uno de altura y un contador de vueltas. Se compran cuando la rata ya sabe hacerlo, y se programan como la palanca.'],
+  ['¿El comedero premia otras cosas?', 'Sí, con un solo sensor', 'Se paga una vez en cada caja y ve todos los movimientos: estirarse, dar la vuelta, lavarse y los que vengan. También le enseña a acercarse a la palanca. Si cambias de rata, se queda.'],
+  ['¿Qué cuenta la curva acumulativa?', 'Solo la palanca', 'Sale cuando la caja tiene palanca y comedero automático. Si el comedero premia otra cosa, verás cómo se va quedando plana.'],
   ['¿Cómo aprende y cómo olvida?', 'Como en los estudios', 'Si deja de caer comida, primero insiste, luego cae deprisa y de vez en cuando lo prueba otra vez. Se explica en el signo de interrogación, junto a las barras.'],
   ['¿Dónde están los números?', 'En Datos', 'Un apartado para probar: dinero, premios, precios y cómo va cada movimiento por dentro.'],
   ['¿Hace la rata solo lo que toca?', 'No, va por libre', 'Aunque esté aprendiendo se va a la otra esquina, y desde la palanca también. Puede apretarla antes de que se lo pidas: si la premias, se salta los niveles que faltaban.'],
@@ -128,7 +136,7 @@ J.DECIDIDO = [
   ['¿Cómo se eligen las investigaciones?', 'Un árbol como el de Civilization', 'Pestaña Árbol, de izquierda a derecha y con enlaces curvos. Solo se ve el nombre de lo siguiente; lo lejano es un dibujo sin nombre.'],
   ['¿Es un incremental?', 'No como tal', 'Varias investigaciones a la vez, cada una con su espera. Más de cuatro ratas en la misma no ayudan.'],
   ['¿Así la caja de control?', 'Sí', 'Opcional. Apartas una rata y esa investigación tarda un cuarto menos.'],
-  ['¿Se castigan otros movimientos?', 'Sí, más adelante', 'Con suelo electrificado y un sensor, una descarga cada vez que lo haga. Al quitarla, vuelve.'],
+  ['¿Se castigan otros movimientos?', 'Sí, más adelante', 'Con suelo electrificado y el sensor, una descarga cada vez que lo haga. Al quitarla, vuelve.'],
   ['¿Cuándo llega el taller?', 'Más tarde', 'Ahora se abre al publicar la batería. Hasta entonces, las cajas se preparan a mano.'],
   ['¿Doce ratas?', 'Sí', 'Y hasta cuatro palomas.'],
   ['¿Que pasen cosas mientras esperas?', 'Sí, pero más tarde', 'Primero, más que hacer con una sola caja.'],
@@ -142,6 +150,10 @@ J.DECIDIDO = [
 
 // rec = índice de la opción que recomiendo
 J.DUDAS = [
+  { id: 'sensor2', p: '¿El sensor viene puesto en las cajas nuevas?', por: 'Ahora hay uno solo para todos los movimientos. Se paga una vez, 35 $, y se queda en esa caja aunque cambies de rata. Pero cada caja necesita el suyo.', rec: 0,
+    ops: [['Se compra en cada caja', 'La mayoría de las ratas trabajan con la palanca y no lo necesitan.'], ['Viene puesto', 'Compras el primero y las cajas nuevas ya lo traen, como la palanca y el comedero.'], ['Uno para todo el laboratorio', 'Un pago y vale para todas las cajas, también las que ya tienes.']] },
+  { id: 'ver', p: '¿Cómo se consiguen el texto y el contorno amarillo?', por: 'Dijiste que en el futuro se desbloquearan por separado. Ahora los dos están puestos, para probar.', rec: 0,
+    ops: [['Comprándolos', 'El texto, barato y pronto: un cuaderno de observación. El contorno, después y movimiento a movimiento.'], ['Al llenar una barra', 'Cuando la rata completa el primer nivel de un movimiento, ya sabes reconocerlo y se marca.'], ['Con el sensor', 'La caja que lo tiene los enseña. Sin sensor, hay que mirar a la rata.']] },
   { id: 'olvido2', p: '¿Ahora olvida al ritmo adecuado?', por: 'Dijiste que era lento. Ahora, sin bolitas, en un minuto lo hace la mitad de veces y en dos, un tercio. Algo que solo has premiado cinco veces se va en un minuto.', rec: 0,
     ops: [['Sí, así', 'Se nota enseguida, y lo muy practicado aguanta algo más.'], ['Más rápido todavía', 'Medio minuto y casi fuera.'], ['Un poco más lento', 'Que dé tiempo a enseñar dos cosas a la vez.']] },
   { id: 'paga', p: '¿Cuánto debe pagar una barra?', por: 'Ahora da 3 $, y la última de cada movimiento, 6 $. Una rata que lo aprende todo te da unos 40 $. La palanca cuesta 15 $ y el comedero, 30 $.', rec: 0,
@@ -149,7 +161,7 @@ J.DUDAS = [
   { id: 'vacia', p: '¿Cuánto rato sin palanca?', por: 'Hay que llenar tres barras para publicar la primera investigación. Es cosa de un minuto o dos.', rec: 0,
     ops: [['Así', 'Entiendes el juego y pasas a la palanca.'], ['Más', 'Pedir un movimiento aprendido entero, de principio a fin.'], ['Menos', 'Con una barra basta.']] },
   { id: 'una', p: '¿Qué añado primero a una sola caja?', por: 'Dijiste que aún queda mucho que hacer con una caja. Estas son las que veo.', rec: 0,
-    ops: [['Más movimientos', 'Saltar, tirar de una cuerda, meter el hocico en un agujero. Cada uno con su barra y su sensor.'], ['Enseñar secuencias', 'Que haga una cosa y luego otra para cobrar: girar y después apretar.'], ['Más objetos', 'Una rampa, un túnel, una pelota. Cambian lo que hace por su cuenta.'], ['Medir antes de premiar', 'Un minuto sin tocar nada para saber cuánto lo hace sola, como en un experimento de verdad.']] },
+    ops: [['Más movimientos', 'Saltar, tirar de una cuerda, meter el hocico en un agujero. Cada uno con su barra. El sensor que ya tengas los verá sin pagar más.'], ['Enseñar secuencias', 'Que haga una cosa y luego otra para cobrar: girar y después apretar.'], ['Más objetos', 'Una rampa, un túnel, una pelota. Cambian lo que hace por su cuenta.'], ['Medir antes de premiar', 'Un minuto sin tocar nada para saber cuánto lo hace sola, como en un experimento de verdad.']] },
   { id: 'nivel', p: '¿Una barra puede bajar de nivel?', por: 'Ahora la barra se vacía si no lo premias, pero el nivel que pide no baja nunca.', rec: 0,
     ops: [['No', 'Lo que ya entendió, entendido está.'], ['Sí, si lo dejas mucho', 'Tendrías que volver a empezar por «Girar un poco».']] },
   { id: 'rata2', p: '¿Qué le toca ahora al dibujo?', por: 'La rata es nueva: cuerpo, patas, pelo y manchas.', rec: 0,
