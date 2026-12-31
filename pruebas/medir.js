@@ -11,7 +11,7 @@ const PRUEBAS = {};
 for (const [r, ap] of Object.entries(RATAS)) for (const x of ['cerca', 'palanca', 'erguir', 'girar']) PRUEBAS[`aprende.${x}.${r}`] = (J) => {
   const S = [], N = []; for (let q = 0; q < 40; q++) {
     const [p, k] = caja(J, { aprende: ap, ap: { palanca: 1 }, cerca: x !== 'cerca' }); if (x === 'cerca') p.desc = {}; delete p.gastaBolita;
-    let s = 0, mano = 0, n = 0, da = 0, vis = false; const listo = () => (x === 'cerca' ? k.grado('palanca') > 1 : k.sabe[x]);
+    let s = 0, mano = 0, n = 0, da = 0, vis = false; const listo = () => (x === 'cerca' ? k.sabe.acercarse : k.sabe[x]);
     while (!listo() && s < 1500) {
       p.bolitas = 50; k.paso(1 / 60); s += 1 / 60; const h = k.hizo;
       const v = !k.come && (x === 'cerca' ? k.radio && k.lejos() < k.radio : x === 'palanca' ? k.t - k.tocada < 0.3 : h && h.x === x && k.t - h.t < 0.1 && h.g >= k.grado(x));
@@ -50,6 +50,20 @@ for (const [pr, n] of [['RFC', 0], ['IF', 20], ['IV', 20], ['RF', 5], ['RF', 20]
 for (const [nom, pone] of [['sola', (k) => { k.ap = {}; k.programa = 'EXT'; }], ['palanca', (k) => { domina(k, 'palanca'); k.ponPrograma('RFC'); }], ['girando', (k) => { k.ap = {}; k.programa = 'EXT'; domina(k, 'girar'); k.enBalde = () => {}; }]]) PRUEBAS['ritmo.' + nom] = (J) => {
   const T = [], C = {}; for (let q = 0; q < 8; q++) { const [, k] = caja(J, { cerca: nom === 'palanca' }); pone(k); corre(k, 60); let e = null, te = null, a = null; corre(k, 600, () => { if (k.rotulo !== e) { if (te !== null) T.push(k.t - te); if (e !== null) te = k.t; e = k.rotulo; } if (k.accion !== a) { a = k.accion; if (a) C[a.tipo] = (C[a.tipo] || 0) + 1; } }); }
   const cada = (x) => (C[x] ? 4800 / C[x] : 0), r = { textosPorMinuto: T.length / 80, textosDeMenosDeMedioSegundo: T.filter((x) => x < 0.5).length }; if (nom === 'sola') Object.assign(r, { levantarseCada: cada('erguir'), girarCada: cada('girar'), lavarseCada: cada('asear') }); return r;
+};
+// Una rata nueva con el comedero puesto, que ya la ha apretado una vez por casualidad: ¿se le puede enseñar aún a acercarse?
+// Mide el tiempo que pasa junto a la palanca y las veces que la aprieta por minuto: sola, enseñada a mano y tras diez minutos sin comida.
+PRUEBAS['cadena.nueva'] = (J) => {
+  const R = { junto0: [], aprieta0: [], bolitas: [], segundos: [], junto1: [], aprieta1: [], ganas1: [], junto2: [], ganas2: [], juntoSinEnsenar: [] };
+  const mira = (k, s) => { let d = 0, n = 0; const a = k.total; corre(k, s, () => { n++; if (k.lejos() < 1.3) d++; }); return [100 * d / n, (k.total - a) / s * 60]; };
+  for (let q = 0; q < 24; q++) {
+    { const [, k] = caja(J, { ap: { palanca: 1 }, cerca: false }); k.programa = 'EXT'; R.juntoSinEnsenar.push(mira(k, 180)[0]); }
+    const [p, k] = caja(J, { ap: { palanca: 1, comedero: 1 }, cerca: false }); k.ponPrograma('RFC'); while (!k.total) corre(k, 1);
+    let [a, b] = mira(k, 60); R.junto0.push(a); R.aprieta0.push(b); const g = p.gastaBolita; delete p.gastaBolita; let mano = 0, n = 0; const t0 = k.t;
+    while (!k.sabe.acercarse && k.t - t0 < 600) { p.bolitas = 50; k.paso(1 / 60); if (!k.come && k.lejos() < k.radio && k.t > mano) { mano = k.t + 1.5; p.darBolita(); n++; } } R.bolitas.push(n); R.segundos.push(k.t - t0);
+    p.gastaBolita = g; [a, b] = mira(k, 60); R.junto1.push(a); R.aprieta1.push(b); R.ganas1.push(k.habitos.acercarse * 100);
+    k.ponPrograma('EXT'); corre(k, 600); [a] = mira(k, 60); R.junto2.push(a); R.ganas2.push(k.habitos.acercarse * 100);
+  } return Object.fromEntries(Object.entries(R).map(([k, l]) => [k, media(l)]));
 };
 for (const n of [1, 2, 3]) PRUEBAS['partida.' + n] = (J) => require('./jugador.js')(J);
 

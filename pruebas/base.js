@@ -15,7 +15,7 @@ const media = (l) => l.reduce((a, b) => a + b, 0) / l.length, mediana = (l) => l
 const caja = (J, { aprende = 1, ap = { palanca: 1, comedero: 1, sensor: 1 }, cerca = true, especie = 'rata' } = {}) => {
   const p = new J.Partida(); for (const d of ['moldeamiento', 'efecto', 'registro']) p.desc[d] = true;
   p.marcha = []; p.atascos = 1; p.gastadas = 0; p.gastaBolita = () => { p.gastadas++; return true; }; p.ensenado = { palanca: true, erguir: true, girar: true, patas: true };
-  const k = especie === 'rata' ? p.caja : p.nuevaCaja(especie); k.animal = { nombre: 'x', rasgo: 'aplicada', pelo: 0, aprende }; k.ap = { ...ap }; if (cerca) { k.habitos.acercarse = 1; k.grados.palanca = 2; }
+  const k = especie === 'rata' ? p.caja : p.nuevaCaja(especie); k.animal = { nombre: 'x', rasgo: 'aplicada', pelo: 0, aprende }; k.ap = { ...ap }; if (cerca) k.yaVa();
   return [p, k];
 };
 const corre = (k, s, f) => { for (let i = 0; i < s * 60; i++) { k.paso(1 / 60); f?.(); } };

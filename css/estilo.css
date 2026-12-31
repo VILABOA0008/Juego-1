@@ -193,7 +193,7 @@ textarea { width: 100%; max-width: 78ch; margin-top: 8px; padding: 9px 12px; bor
   .mesa { display: flex; flex-direction: column; gap: 0; align-items: stretch; }
   .vista, .der { display: contents; }
   .barra { order: 1; padding: 6px 12px; margin: 0; justify-content: space-between; flex-wrap: nowrap; min-height: 0; } .barra button { min-height: 38px; padding: 5px 11px; font-size: 14px; white-space: nowrap; }
-  #cual { min-width: 0; font-size: 14px; white-space: nowrap; }
+  #cual { min-width: 0; padding: 0 4px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #paginas { min-width: 0; flex: 0 1 auto; flex-wrap: nowrap; } #antes, #despues { flex: none; min-width: 38px; }
   .lienzo { order: 2; flex: none; } .lienzo canvas { border-radius: 0; }
   #escena { height: 31vh; height: clamp(150px, 31dvh, 380px); } [data-vista="lab"] #escena { height: 48vh; height: clamp(230px, 50dvh, 620px); }
   .rotulo { font-size: 13px; padding: 4px 8px; }

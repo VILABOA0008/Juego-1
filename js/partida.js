@@ -156,7 +156,7 @@ J.Partida = class {
   // El primer movimiento que aprende una rata saca el sensor a la tienda. Los demás los ve el mismo.
   aprendido(k, x) {
     const nuevo = !this.ensenado[x], sensor = J.MOVS[x].sensor; this.ensenado[x] = true;
-    if (nuevo) this.anota(`${k.animal.nombre} ya sabe ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x].replace('jugar con', 'llevar')}.${!sensor ? '' : this.cajas.some((c) => c.ap.sensor) ? ' El sensor ya puede enseñarlo y premiarlo.' : this.hay(J.aparato('sensor'), k) ? ' En la Tienda hay un sensor que puede enseñarlo y premiarlo sin ti.' : ''}`);
+    if (nuevo) this.anota(`${k.animal.nombre} ya sabe ${x === 'acercarse' && !k.ap.palanca ? 'acercarse al comedero' : J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x].replace('jugar con', 'llevar')}.${!sensor ? '' : this.cajas.some((c) => c.ap.sensor) ? ' El sensor ya puede enseñarlo y premiarlo.' : this.hay(J.aparato('sensor'), k) ? ' En la Tienda hay un sensor que puede enseñarlo y premiarlo sin ti.' : ''}`);
   }
 
   // Lo aprendido se va si deja de haber comida, y vuelve mucho antes que la primera vez.
@@ -230,7 +230,7 @@ J.Partida = class {
     this.cajas.push(k); this.estrena(k); this.anota(`Llega ${k.animal.nombre}. ${J.cuantoAprende(J.aprende(k.animal, this))}. ${k.rasgo.txt}`);
     return k;
   }
-  estrena(k) { k.ponPrograma(k.ap.comedero ? 'RFC' : 'EXT'); if (this.ap.auto) { k.habitos.acercarse = 1; k.grados.palanca = 2; } }
+  estrena(k) { k.ponPrograma(k.ap.comedero ? 'RFC' : 'EXT'); if (this.ap.auto) k.yaVa(); }
   get precioBaja() { return 15; }
   darDeBaja() {
     const p = this.precioBaja, k = this.caja; if (this.dinero < p) return false;
@@ -244,9 +244,9 @@ J.Partida = class {
     const k0 = this.cajas[0], lista = this.marcha.find((r) => this.lista(r));
     if (lista) return { txt: `Ya puedes publicar «${J.inv(lista.id).nombre}».`, ir: lista.id, bien: true };
     if (this.fin) return { txt: 'No queda nada por publicar. Lo demás es costumbre.' };
-    if (this.run('moldeamiento')) { const v = this.avance(this.run('moldeamiento')); return { txt: `${v.a ? 'Ya se acerca. Ahora da la bolita solo cuando esté justo delante del comedero.' : 'Enséñale a acercarse al comedero. Da la bolita cuando pise la zona marcada.'}`, a: (k0.grado('palanca') + (k0.sub.palanca || 0)) / 2, b: 1, ir: 'moldeamiento' }; }
+    if (this.run('moldeamiento')) { const v = this.avance(this.run('moldeamiento')); return { txt: `${v.a ? 'Ya se acerca. Ahora da la bolita solo cuando esté justo delante del comedero.' : 'Enséñale a acercarse al comedero. Da la bolita cuando pise la zona marcada.'}`, a: k0.sabe.acercarse ? 1 : (k0.grado('acercarse') + (k0.sub.acercarse || 0)) / 2, b: 1, ir: 'moldeamiento' }; }
     if (!k0.ap.palanca) { const c = J.aparato('palanca').juego.coste(); return { txt: this.dinero >= c ? 'Ya puedes comprar la palanca. Abre todo lo demás.' : `Reúne ${c} $ para la palanca. Cada barra que llenas paga.`, tienda: true, bien: this.dinero >= c }; }
-    if (this.run('efecto') && k0.grado('palanca') < 2) return { txt: 'La rata no sabe para qué sirve la palanca. Da la bolita cuando pise la zona marcada.', a: (k0.grado('palanca') + (k0.sub.palanca || 0)) / 2, b: 1, ir: 'efecto' };
+    if (this.run('efecto') && k0.pideCerca) return { txt: 'La rata no sabe para qué sirve la palanca. Da la bolita cuando pise la zona marcada.', a: (k0.grado('acercarse') + (k0.sub.acercarse || 0)) / 2, b: 1, ir: 'efecto' };
     if (this.run('efecto')) { const v = this.avance(this.run('efecto')); return { txt: `Da la bolita justo cuando apriete la palanca: ${v.a} de ${v.b}.`, a: v.total, b: 1, ir: 'efecto' }; }
     if (this.cajas.length === 1 && !k0.ap.comedero && this.hay(J.aparato('comedero'), k0)) { const c = J.aparato('comedero').juego.coste(); return { txt: this.dinero >= c ? 'Ya puedes comprar el comedero automático. Premiará la palanca sin ti.' : `Reúne ${c} $ para el comedero automático: premiará la palanca sin ti.`, tienda: true, bien: this.dinero >= c }; }
     if (this.bolitas < 6 && !this.ap.prensa) return { txt: 'Se acaban las bolitas. Fabrica más, o la rata dejará de apretar.', mal: true };
@@ -281,7 +281,7 @@ J.Partida = class {
       k.ap.palanca = k.ap.comedero = 1; if (tarde && i % 2) k.ap.insonora = 1;
       if (k.especie === 'rata' && fase !== 'mesa') for (const [a, m, x] of [['luz', 3, 0], ['bebedero', 5, 4], ...(fase === 'final' ? [['rueda', 4, 1], ['canica', 6, 2]] : [])]) if (i % m === x) k.ap[a] = 1;
       k.ponPrograma(pr[i % pr.length]); if (k.especie === 'paloma') k.ponPrograma(['RV', 'IV'][i % 2]);
-      Object.assign(k, { fuerza: 0.85, pico: 0.85, habitual: 5, sabe: { palanca: true }, paciencia: 0.8 }); k.habitos.acercarse = 1; k.grados.palanca = 2; k.repasa();
+      Object.assign(k, { fuerza: 0.85, pico: 0.85, habitual: 5, sabe: { palanca: true }, paciencia: 0.8 }); k.yaVa(); k.repasa();
     });
     Object.assign(this, { dinero: { mesa: 90, bateria: 220, palomar: 320, final: 400 }[fase], bolitas: this.tolva, diario: [], mirando: 0 });
     Object.assign(this.stats, { manuales: 60, reforzadas: 200, respuestas: 500, entregadas: 300 }); this.anota('Has saltado a esta fase para probarla. La partida anterior se ha borrado.');

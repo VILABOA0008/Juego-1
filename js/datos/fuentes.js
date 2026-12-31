@@ -52,5 +52,8 @@ J.FUENTES = {
   skinner1958: { cita: 'Skinner, B. F. (1958). Teaching machines. Science, 128, 969–977.', url: 'https://doi.org/10.1126/science.128.3330.969' },
   escobar2014: { cita: 'Escobar, R. y Lattal, K. A. (2014). Nu-Way snaps and snap leads: an important connection in the history of behavior analysis. The Behavior Analyst, 37, 95–107.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4883472/', libre: true },
   schindler1993: { cita: 'Schindler, C. W., Thorndike, E. B. y Goldberg, S. R. (1993). Acquisition of a nose-poke response in rats as an operant. Bulletin of the Psychonomic Society, 31, 291–294.', url: 'https://doi.org/10.3758/BF03334932' },
+  galbicka1994: { cita: 'Galbicka, G. (1994). Shaping in the 21st century: moving percentile schedules into applied settings. Journal of Applied Behavior Analysis, 27, 739–760.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1297861/', libre: true },
+  thrailkill2015: { cita: 'Thrailkill, E. A. y Bouton, M. E. (2015). Extinction of chained instrumental behaviors: effects of procurement extinction on consumption responding. JEP: Animal Learning and Cognition, 41, 232–246.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4548295/', libre: true },
+  thrailkill2016: { cita: 'Thrailkill, E. A. y Bouton, M. E. (2016). Extinction of chained instrumental behaviors: effects of consumption extinction on procurement responding. Learning & Behavior, 44, 85–96.', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4754168/', libre: true },
   staddon1971: { cita: 'Staddon, J. E. R. y Simmelhag, V. L. (1971). The «superstition» experiment: a reexamination. Psychological Review, 78, 3–43.', url: 'https://doi.org/10.1037/h0030305' },
 };
