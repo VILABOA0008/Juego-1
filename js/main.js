@@ -75,7 +75,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   mas.onclick = () => { globoA.hidden = true; abre(J.APRENDE.ficha); };
   // Las dos compras que mandan al principio, a mano: la palanca y luego el comedero.
   const pieza = (k) => ['palanca', 'comedero'].find((id) => !k.ap[id] && k.especie === 'rata' && (id === 'comedero' || p.desc.moldeamiento) && p.hay(J.aparato(id), k));
-  $('#compraYa').onclick = () => { const id = pieza(p.caja); if (compra(id)) dice(id === 'palanca' ? 'Montada. Da la bolita cuando pise la zona marcada.' : 'Instalado. Cada vez que apriete, caerá una bolita.', 'bien'); pinta(); };
+  $('#compraYa').onclick = () => { const id = pieza(p.caja); if (compra(id)) dice(id === 'palanca' ? (p.caja.radio ? 'Montada. Da la bolita cuando pise la zona marcada.' : 'Montada. Ahora, la bolita justo cuando la apriete.') : 'Instalado. Cada vez que apriete, caerá una bolita.', 'bien'); pinta(); };
   $('#prensar').onclick = () => { if (!p.prensar()) return; p.clic(); suena(200, false); pinta(); };
   $('#arreglar').onclick = () => { p.desatascar(); p.clic(); pinta(); };
   document.addEventListener('keydown', (e) => {
@@ -162,7 +162,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     // Rótulos sobre el dibujo
     // Arriba, la barra que acabas de mover. Al principio, siempre la de la palanca.
     if (tocada && (tocada.k !== k || t > tocada.hasta)) tocada = null;
-    const S = k.saberes(), cual = tocada ? tocada.x : !p.desc.efecto && k.ap.palanca ? 'palanca' : null, suya1 = S.find((x) => x.x === cual), ps = $('#paso'); ps.hidden = lab || !suya1;
+    const S = k.saberes(), cual = tocada ? tocada.x : !p.desc.efecto ? 'palanca' : null, suya1 = S.find((x) => x.x === cual), ps = $('#paso'); ps.hidden = lab || !suya1;
     if (suya1) { escribe(ps.children[0], suya1.nombre); ps.children[1].className = `nivel ${suya1.color}`; ps.children[1].children[0].style.width = `${2 + suya1.barra * 98}%`; }
     $('#hace').hidden = lab || !aj.rotulo; ponHace();
 
@@ -194,7 +194,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
       n.children[0].style.width = `${x.barra > 0 ? 2 + x.barra * 98 : 0}%`; n.children[1].hidden = x.resto < 0.03; n.children[1].style.left = `${2 + x.resto * 98}%`;
     });
     const M0 = S.map((x) => k.momento(x.x)).find(Boolean), resto = S.some((x) => x.resto > 0.03 && x.barra < 0.6);
-    escribe($('#pieSaberes'), !p.desc.moldeamiento ? 'Lo hace sola de vez en cuando. Da la bolita justo entonces y lo hará más. Cada barra llena paga 3 $, y la última de cada movimiento, 6 $.' : M0 === 'insiste' ? 'Ha dejado de caer comida y lo hace más que antes. Es lo normal: primero insiste.' : M0 === 'prueba' ? 'Llevaba un rato sin hacerlo y lo prueba otra vez, por si acaso.'
+    escribe($('#pieSaberes'), !p.desc.moldeamiento ? 'Lo primero, que se acerque. Lo demás lo hace sola de vez en cuando: si le das la bolita justo entonces, lo hará más. Cada barra llena paga 3 $, y la última de cada movimiento, 6 $.' : M0 === 'insiste' ? 'Ha dejado de caer comida y lo hace más que antes. Es lo normal: primero insiste.' : M0 === 'prueba' ? 'Llevaba un rato sin hacerlo y lo prueba otra vez, por si acaso.'
       : resto ? 'La raya es lo que le queda siempre. Si vuelves a premiarlo, lo recupera mucho antes que la primera vez.' : k.fuente === 'palanca' && k.ap.comedero && !['EXT', 'RUI', 'EVI'].includes(k.programa) && S.some((x) => !x.sabe && tocada?.x === x.x && x.x !== 'palanca') ? 'El comedero sigue premiando la palanca y la tiene ocupada. Si lo apagas un rato, hará más esto.' : 'Da la bolita cuando haga lo que quieras y subirá su barra. Al llenarse, pide algo más difícil.');
         const bj = $('#baja'); bj.hidden = p.cajas.length < 2; if (!bj.dataset.seguro) escribe(bj, `Cambiar por otra, ${num(p.precioBaja)} $`); bj.disabled = p.dinero < p.precioBaja;
 
@@ -243,7 +243,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     escribe($('#tDentro'), `${k.animal.nombre} por dentro`);
     const filas = Object.keys(J.MOVS).filter((x) => { const M = J.MOVS[x]; return !M.imposible && (!M.solo || M.solo === k.especie) && (!M.pide || k.ap[M.pide]) && (x !== 'palanca' || k.ap.palanca); }).map((x) => {
       const pal = x === 'palanca', e = k.ext[x], seco = pal ? k.secas : e?.seco || 0, ag = pal ? k.corto : k.aguanta(x);
-      return [J.nivelDe(x, k.grado(x), k.especie), pc(k.nivel(x)), k.porMinuto(x), `${seco} de ${Math.round(ag)}`, pc(k.suelo(x)), k.practica[x] || 0];
+      return [k.nombra(x), pc(k.nivel(x)), k.porMinuto(x), `${seco} de ${Math.round(ag)}`, pc(k.suelo(x)), k.practica[x] || 0];
     });
     tabla($('#dDentro'), ['Movimiento', 'Ganas', 'Por min', 'En balde', 'No baja de', 'Bolitas'], filas);
     escribe($('#dResto'), `Aprende ×${num(J.aprende(k.animal, p), 2)}. Saciada al ${pc(k.saciedad)}. Lleva ${num(k.t / 60, 1)} min en la caja. «En balde» son las veces seguidas sin bolita y las que aguanta antes de aflojar.`);

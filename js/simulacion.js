@@ -149,11 +149,11 @@ J.Caja = class {
   // Lo que se enseña en el panel: una barra por movimiento, con el nivel que se está pidiendo.
   saberes() {
     const D = this.lab.desc || {};
-    return Object.keys(J.MOVS).filter((x) => { const M = J.MOVS[x]; return (!M.solo || M.solo === this.especie) && (!M.pide || this.ap[M.pide]) && (!M.desc || D[M.desc]) && (x !== 'palanca' || this.ap.palanca) && (!M.oculto || this.nivel(x) > 0.12); }).map((x) => {
+    return Object.keys(J.MOVS).filter((x) => { const M = J.MOVS[x]; return (!M.solo || M.solo === this.especie) && (!M.pide || this.ap[M.pide]) && (!M.desc || D[M.desc]) && (!M.oculto || this.nivel(x) > 0.12); }).map((x) => {
       const M = J.MOVS[x], N = M.niveles.length, v = this.grado(x), n = this.barra(x), m = M.imposible ? null : this.momento(x), sabe = !!this.sabe[x], T = this.tope[x] || 0, veces = M.imposible || (x === 'palanca' && v < 2) ? 0 : this.porMinuto(x);
       const llena = x === 'palanca' ? J.LLENA.palanca : J.LLENA.otra, estado = m ? { freno: 'frenado por la descarga', prueba: 'lo prueba otra vez', insiste: 'insiste, aunque no cae nada', baja: 'se va apagando' }[m]
-        : M.imposible ? 'no sube' : sabe ? (n > 0.62 ? 'aprendido' : this.sube[x] === 1 ? 'recuperándolo' : 'casi olvidado') : N > 1 ? `${v + 1} de ${N}` : n > 0.03 ? 'aprendiendo' : '';
-      return { x, nombre: J.nivelDe(x, v, this.especie), barra: M.imposible ? 0 : n, color: sabe || (N > 1 && v === N - 1) ? 'fin' : 'g' + (N > 3 ? v : v === 1 ? 2 : 0), baja: m === 'baja' || m === 'freno', resto: sabe && T > 0.25 ? this.suelo(x) / llena : 0, estado, veces, sabe };
+        : M.imposible ? 'no sube' : x === 'palanca' && v > 1 && !this.ap.palanca ? 'falta la palanca' : sabe ? (n > 0.62 ? 'aprendido' : this.sube[x] === 1 ? 'recuperándolo' : 'casi olvidado') : N > 1 ? `${v + 1} de ${N}` : n > 0.03 ? 'aprendiendo' : '';
+      return { x, nombre: this.nombra(x), barra: M.imposible ? 0 : n, color: sabe || (N > 1 && v === N - 1) ? 'fin' : 'g' + (N > 3 ? v : v === 1 ? 2 : 0), baja: m === 'baja' || m === 'freno', resto: sabe && T > 0.25 ? this.suelo(x) / llena : 0, estado, veces, sabe };
     });
   }
   get mania() { return Math.max(...Object.values(this.manias)); }
@@ -229,8 +229,11 @@ J.Caja = class {
     if (!a.visto && a.g >= (this.sabe[x] ? fin : this.grado(x))) { a.visto = true; this.nota(x, a.g); }
   }
   // Zona del suelo que se premia mientras aprende a acercarse. Se va encogiendo.
-  get radio() { const g = this.grado('palanca'); return this.ap.palanca && g < 2 ? J.mezcla(2.3, 0.85, (g + (this.sub.palanca || 0)) / 2) : 0; }
-  lejos() { return Math.hypot(this.rata.x - J.SITIOS.palanca.x, this.rata.y - J.SITIOS.palanca.y); }
+  // Sin palanca, el sitio es el comedero, que está al lado: así empezaba también Skinner (1938).
+  get sitio() { return this.ap.palanca ? J.SITIOS.palanca : J.SITIOS.comer; }
+  nombra(x, v = this.grado(x)) { return x === 'palanca' && !this.ap.palanca && v < 2 ? ['Acercarse al comedero', 'Quedarse justo delante'][v] : J.nivelDe(x, v, this.especie); }
+  get radio() { const g = this.grado('palanca'); return g < 2 ? J.mezcla(2.3, 0.85, (g + (this.sub.palanca || 0)) / 2) : 0; }
+  lejos() { return Math.hypot(this.rata.x - this.sitio.x, this.rata.y - this.sitio.y); }
   get come() { return this.comida > 0 || this.accion?.tipo === 'comer'; }
   get ahora() { return !this.come && ((this.radio > 0 && this.lejos() < this.radio) || this.t - this.tocada < 0.5 || (this.hizo && this.hizo.x in this.habitos && !this.sabe[this.hizo.x] && this.hizo.g >= this.grado(this.hizo.x) && this.t - this.hizo.t < 0.4)); }        // para el tutorial: es buen momento
 
@@ -321,7 +324,7 @@ J.Caja = class {
   // Adónde pasea. Va pegada a las paredes y cruza poco por el medio (Tchernichovski y otros, 1998).
   // Si acercarse se ha premiado, ronda la palanca, pero sigue yéndose a otra parte de vez en cuando.
   rumbo(rnd) {
-    const { ap, habitos: h } = this, P = J.SITIOS.palanca, y0 = ap.rueda ? 1.9 : 1, x1 = ap.canica ? 4.2 : 4.9;
+    const { ap, habitos: h, sitio: P } = this, y0 = ap.rueda ? 1.9 : 1, x1 = ap.canica ? 4.2 : 4.9;
     if (Math.random() < h.acercarse * 0.7) { const r = J.mezcla(2.1, 0.5, h.acercarse); return { x: J.limita(P.x + rnd(-0.1, r), 1.2, x1), y: J.limita(P.y + rnd(-r, r * 0.7), y0, 3.7) }; }
     const { x, y } = this.rata, lado = (v, a, b) => (Math.abs(v - a) < 0.5 ? a : Math.abs(v - b) < 0.5 ? b : null), px = lado(x, 1.4, x1), py = lado(y, y0, 3.7), z = Math.random();
     if (z < 0.14) return this.casa;
@@ -469,9 +472,9 @@ J.Caja = class {
   oye() { if (['erguir', 'girar', 'asear', 'olisquear', 'quieta', 'explorar', 'pausa'].includes(this.accion?.tipo)) { this.accion = null; this.rata.z = 0; } }
   marca() { const f = this.curva[this.curva.length - 1]; if (f && this.t - this.tocada < 1.5) f[2] = 1; }
   di(x, que) {                                    // qué ha pasado con la barra, en una frase
-    const v = this.grado(x), nombre = J.nivelDe(x, v, this.especie), pc = Math.round(this.barra(x) * 100);
+    const nombre = this.nombra(x), pc = Math.round(this.barra(x) * 100);
     if (que === 'fin') return { tipo: 'fin', que: x, x, txt: `¡Aprendido! «${nombre}» ya es suyo.` };
-    if (que === 'sube') return { tipo: 'sube', que: x, x, txt: `¡Barra llena! Ahora, «${J.minus(nombre)}».` };
+    if (que === 'sube') return { tipo: 'sube', que: x, x, txt: x === 'palanca' && !this.ap.palanca && this.grado(x) > 1 ? '¡Barra llena! Ya sabe de dónde sale la comida.' : `¡Barra llena! Ahora, «${J.minus(nombre)}».` };
     return { tipo: 'bien', que: x, x, txt: this.sabe[x] && pc > 97 ? `${nombre}: ya lo sabe. Una bolita de vez en cuando basta.` : `${nombre}: ${pc} %.` };
   }
   premiaPalanca(tarde) {

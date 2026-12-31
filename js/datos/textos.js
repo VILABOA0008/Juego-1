@@ -6,7 +6,7 @@ J.RUMBO = [
     <p>Lo que frena es el tiempo y las cajas: cada caja solo puede estar en una investigación. Con dos ratas en la misma acaba antes, y con cuatro tardas la mitad. La quinta ya no suma, así que compensa abrir otra investigación.</p>
     <p>La caja de control es opcional y vale para una sola investigación: con ella se tarda un cuarto menos.</p>` },
   { t: 'Las fases', h: `<div class="tabla"><table><thead><tr><th>Fase</th><th>Qué haces</th><th>Qué cambia</th></tr></thead><tbody>
-    <tr><td>1. Una rata</td><td>Una caja vacía. Moldeas a mano y, con lo que ganas, compras la palanca, el comedero y el sensor</td><td>Todo es atención y puntería</td></tr>
+    <tr><td>1. Una rata</td><td>Una caja vacía. Le enseñas a acercarse al comedero y, con lo que ganas, compras la palanca, el comedero y el sensor</td><td>Todo es atención y puntería</td></tr>
     <tr><td>2. La mesa</td><td>Unas pocas cajas, los primeros programas y la de control</td><td>Dos o tres investigaciones a la vez</td></tr>
     <tr><td>3. La batería</td><td>Hasta 12 ratas, con ramas: miedo, paciencia, sed, cría, canica</td><td>Repartes cajas y miras curvas</td></tr>
     <tr><td>4. El palomar</td><td>Hasta 4 palomas, más rápidas y con sus rarezas</td><td>La máquina ya moldea por ti</td></tr>
@@ -90,7 +90,7 @@ J.DECIDIDO = [
   ['¿Cómo se ve la caja por dentro?', 'Isométrica', 'Solo isométrica. El laboratorio entero sigue viéndose de perfil.'],
   ['¿Qué estilo visual?', 'Cuaderno', 'Cuaderno por defecto y Plano como alternativa, en Notas, Ajustes. Los otros cuatro están borrados.'],
   ['¿Qué hacemos con las descargas?', 'Jugable', 'Tres investigaciones: castigo, miedo y evitación. El peso está en lo que se aprende; lo explico en Rumbo.'],
-  ['¿Cuánta fidelidad histórica?', 'Hechos reales, orden libre', 'Empiezas con una caja vacía y el moldeamiento, nada más. Ponerse de pie, dar vueltas, luego la palanca… y lavarse la cara, que no sale.'],
+  ['¿Cuánta fidelidad histórica?', 'Hechos reales, orden libre', 'Primero, que se acerque al comedero, como hacía Skinner. Luego la palanca, y después ponerse de pie, dar vueltas… y lavarse la cara, que no sale.'],
   ['¿A quién manejas?', 'Alguien anónimo', 'Nunca se dice tu nombre. Los investigadores reales salen en las fichas.'],
   ['¿Cuánto hace el jugador?', 'Manual al principio y para lo especial', 'Las bolitas las das tú hasta que compras el comedero. El sensor hace el moldeamiento inicial por ti, más despacio. Los trucos, siempre a mano.'],
   ['¿Las ratas son individuos?', 'Con nombre y carácter', 'Siete caracteres y una velocidad de aprendizaje. Puedes cambiar una rata pagando, criar ratas mejores o enriquecer la jaula para ayudar a las lentas.'],
@@ -110,7 +110,7 @@ J.DECIDIDO = [
   ['¿Hay que elegir qué se moldea?', 'No, y sin pasos', 'La bolita premia lo que estuviera haciendo. Cada movimiento tiene su barra. Al llenarse se vacía, cambia de color y pide algo más: girar un poco, media vuelta, la vuelta entera.'],
   ['¿Cómo sé por dónde va?', 'Cada nivel, su postura y su color', 'Levantar las patas, ponerse de pie y estirarse hasta arriba se distinguen a la vista, y el texto de arriba a la izquierda usa las mismas palabras que la barra.'],
   ['¿Cómo se consigue dinero?', 'Moldeando y publicando', 'Cada barra llena da 3 $, y la última de cada movimiento, 6 $. Publicar da entre 20 y 220 $. Además, 3 $ por minuto del departamento.'],
-  ['¿Con qué se empieza?', 'Sin palanca', 'Una caja vacía y nada de dinero. Con lo que ganas moldeando compras la palanca, 15 $, y luego el comedero automático, 30 $.'],
+  ['¿Con qué se empieza?', 'Sin palanca', 'Lo primero es enseñarle a acercarse al comedero. Con eso compras la palanca, 15 $, que va al lado, y luego el comedero automático, 30 $.'],
   ['¿El comedero premia otras cosas?', 'Sí, con un solo sensor', 'Se paga una vez en cada caja y ve todos los movimientos: estirarse, dar la vuelta, lavarse y los que vengan. También le enseña a acercarse a la palanca. Si cambias de rata, se queda.'],
   ['¿Qué cuenta la curva acumulativa?', 'Solo la palanca', 'Sale cuando la caja tiene palanca y comedero automático. Si el comedero premia otra cosa, verás cómo se va quedando plana.'],
   ['¿Cómo aprende y cómo olvida?', 'Como en los estudios', 'Si deja de caer comida, primero insiste, luego cae deprisa y de vez en cuando lo prueba otra vez. Se explica en el signo de interrogación, junto a las barras.'],
@@ -152,8 +152,6 @@ J.DUDAS = [
     ops: [['Sí, así', 'Se nota enseguida, y lo muy practicado aguanta algo más.'], ['Más rápido todavía', 'Medio minuto y casi fuera.'], ['Un poco más lento', 'Que dé tiempo a enseñar dos cosas a la vez.']] },
   { id: 'paga', p: '¿Cuánto debe pagar una barra?', por: 'Ahora da 3 $, y la última de cada movimiento, 6 $. Una rata que lo aprende todo te da unos 40 $. La palanca cuesta 15 $ y el comedero, 30 $.', rec: 0,
     ops: [['Así está bien', 'Moldear paga las primeras compras. Luego mandan las investigaciones.'], ['Más', 'Que entrenar ratas nuevas sea una forma de vivir.'], ['Solo la primera vez', 'La segunda rata que aprende lo mismo ya no da nada.']] },
-  { id: 'vacia', p: '¿Cuánto rato sin palanca?', por: 'Hay que llenar tres barras para publicar la primera investigación. Es cosa de un minuto o dos.', rec: 0,
-    ops: [['Así', 'Entiendes el juego y pasas a la palanca.'], ['Más', 'Pedir un movimiento aprendido entero, de principio a fin.'], ['Menos', 'Con una barra basta.']] },
   { id: 'una', p: '¿Qué añado primero a una sola caja?', por: 'Dijiste que aún queda mucho que hacer con una caja. Estas son las que veo.', rec: 0,
     ops: [['Más movimientos', 'Saltar, tirar de una cuerda, meter el hocico en un agujero. Cada uno con su barra. El sensor que ya tengas los verá sin pagar más.'], ['Enseñar secuencias', 'Que haga una cosa y luego otra para cobrar: girar y después apretar.'], ['Más objetos', 'Una rampa, un túnel, una pelota. Cambian lo que hace por su cuenta.'], ['Medir antes de premiar', 'Un minuto sin tocar nada para saber cuánto lo hace sola, como en un experimento de verdad.']] },
   { id: 'nivel', p: '¿Una barra puede bajar de nivel?', por: 'Ahora la barra se vacía si no lo premias, pero el nivel que pide no baja nunca.', rec: 0,

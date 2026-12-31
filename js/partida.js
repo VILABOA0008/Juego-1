@@ -19,7 +19,7 @@ J.Partida = class {
   }
   // Todo el dinero pasa por aquí. de: 'barras', 'publicar', 'minuto' o 'gastos'
   cobra(n, de, txt) { this.dinero += n; this.sumas[de] = (this.sumas[de] || 0) + n; if (txt && n) { this.cuentas.unshift([Math.round(this.t), n, txt]); this.cuentas.length = Math.min(this.cuentas.length, 12); } }
-  barra(k, x, v, fin) { const n = J.PAGA[fin ? 'fin' : 'barra']; this.cobra(n, 'barras', `Barra llena: ${J.minus(J.nivelDe(x, v, k.especie))}`); this.apunta(k, 'barras'); this.avisa(k, `+${n} $`); }
+  barra(k, x, v, fin) { const n = J.PAGA[fin ? 'fin' : 'barra']; this.cobra(n, 'barras', `Barra llena: ${J.minus(k.nombra(x, v))}`); this.apunta(k, 'barras'); this.avisa(k, `+${n} $`); }
   anota(txt) { this.diario.unshift(txt); this.diario.length = Math.min(this.diario.length, 16); }
   get caja() { return this.cajas[this.mirando]; }
   de(especie) { return this.cajas.filter((k) => k.especie === especie); }
@@ -244,7 +244,7 @@ J.Partida = class {
     const k0 = this.cajas[0], lista = this.marcha.find((r) => this.lista(r));
     if (lista) return { txt: `Ya puedes publicar «${J.inv(lista.id).nombre}».`, ir: lista.id, bien: true };
     if (this.fin) return { txt: 'No queda nada por publicar. Lo demás es costumbre.' };
-    if (this.run('moldeamiento')) { const v = this.avance(this.run('moldeamiento')); return { txt: `Da una bolita cuando la rata se levante o gire. Lo repetirá. Llena ${v.b} barras: ${v.a} de ${v.b}.`, a: v.total, b: 1, ir: 'moldeamiento' }; }
+    if (this.run('moldeamiento')) { const v = this.avance(this.run('moldeamiento')); return { txt: `${v.a ? 'Ya se acerca. Ahora da la bolita solo cuando esté justo delante del comedero.' : 'Enséñale a acercarse al comedero. Da la bolita cuando pise la zona marcada.'}`, a: (k0.grado('palanca') + (k0.sub.palanca || 0)) / 2, b: 1, ir: 'moldeamiento' }; }
     if (!k0.ap.palanca) { const c = J.aparato('palanca').juego.coste(); return { txt: this.dinero >= c ? 'Ya puedes comprar la palanca. Abre todo lo demás.' : `Reúne ${c} $ para la palanca. Cada barra que llenas paga.`, tienda: true, bien: this.dinero >= c }; }
     if (this.run('efecto') && k0.grado('palanca') < 2) return { txt: 'La rata no sabe para qué sirve la palanca. Da la bolita cuando pise la zona marcada.', a: (k0.grado('palanca') + (k0.sub.palanca || 0)) / 2, b: 1, ir: 'efecto' };
     if (this.run('efecto')) { const v = this.avance(this.run('efecto')); return { txt: `Da la bolita justo cuando apriete la palanca: ${v.a} de ${v.b}.`, a: v.total, b: 1, ir: 'efecto' }; }

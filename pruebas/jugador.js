@@ -8,7 +8,7 @@ module.exports = (J, MIN = 400) => {
     // Qué quiere premiar a mano.
     if (i % 60 === 0) {
       meta = null; const r = (id) => { const x = p.run(id); return x && x.cajas.length ? p.cajas[x.cajas[0]] : null; };
-      if (r('moldeamiento')) meta = [p.cajas[0], 'algo']; else if (p.run('efecto')) meta = [p.cajas[0], 'palanca'];
+      if (r('moldeamiento')) meta = [p.cajas[0], 'palanca']; else if (p.run('efecto')) meta = [p.cajas[0], 'palanca'];
       else {
         const nov = p.cajas.find((c) => c.especie && c.grado('palanca') < 2), o = r('otras'), a = r('aseo'), c = r('cadena') || r('deriva');
         if (nov) meta = [nov, 'palanca']; else if (o) { const x = ['erguir', 'girar'].find((x) => !p.ensenado[x]); if (x) meta = [o, x]; } else if (a) meta = [a, 'cara']; else if (c && c.ap.canica && !c.sabe.canica) meta = [c, 'canica']; else if (!p.cajas[0].ap.comedero) meta = [p.cajas[0], 'palanca'];

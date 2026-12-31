@@ -67,7 +67,7 @@ J.capaViva = (g, k, t, { zona = false, contorno = false } = {}) => {
 
   if (k.chispa > 0) for (let i = 0; i < 4; i++) g.trazo([0, 1, 2, 3, 4, 5].map((j) => [0.5 + j, 0.7 + i + (j % 2) * 0.35, 0.05]), 0.08, 'luz');
   if (zona && k.radio) {                         // zona del suelo que se premia mientras aprende a acercarse
-    const P = J.SITIOS.palanca, si = k.ahora;
+    const P = k.sitio, si = k.ahora;
     g.trazo(g.aro(P.x, P.y, 0.04, k.radio, 'xy', 30).map(([x, y, z]) => [J.limita(x, 0.08, W - 0.1), J.limita(y, 0.08, D - 0.08), z]), si ? 0.12 : 0.08, si ? 'zonaSi' : 'zona', { cerrado: true });
   }
   if (ap.palanca && !ave) {
