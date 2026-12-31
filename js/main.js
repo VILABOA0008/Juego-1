@@ -107,12 +107,15 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   $('#estudio').onclick = () => { const r = p.runDe(p.caja); if (r) abreInv(r.id); else abreLibre(p.caja); };
   // Las listas solo se reconstruyen si cambia su contenido; si no, se actualizan en sitio.
   const rehaz = (el, firma, crea) => { if (el.dataset.firma !== firma) { el.dataset.firma = firma; crea(); } };
+  // El botón puede ser el mismo para dos cajas: lo que hace se lee al pulsarlo, no al crearlo.
   const lista = (el, items, accion, cambia, vacio) => {
-    rehaz(el, items.map((i) => i.id).join() || '-', () => el.replaceChildren(...(items.length ? items.map((it) => { const b = document.createElement('button'); b.innerHTML = '<b></b><em></em><span></span>'; b.onclick = () => { accion(it.id); pinta(); }; return b; }) : [Object.assign(document.createElement('p'), { className: 'pie', textContent: vacio })])));
+    el.accion = accion;
+    rehaz(el, items.map((i) => i.id).join() || '-', () => el.replaceChildren(...(items.length ? items.map((it) => { const b = document.createElement('button'); b.innerHTML = '<b></b><em></em><span></span>'; b.onclick = () => { el.accion(it.id); pinta(); }; return b; }) : [Object.assign(document.createElement('p'), { className: 'pie', textContent: vacio })])));
     items.forEach((it, i) => { const b = el.children[i], [tit, pre, txt, ok] = cambia(it); escribe(b.children[0], tit); escribe(b.children[1], pre); escribe(b.children[2], txt); b.disabled = !ok; });
   };
   const botones = (el, items, accion) => {       // items: [id, texto, pulsado, apagado, ayuda]
-    rehaz(el, items.map((i) => i[0]).join(), () => el.replaceChildren(...items.map(([id]) => { const b = document.createElement('button'); b.onclick = () => { accion(id); p.clic(); pinta(); }; return b; })));
+    el.accion = accion;
+    rehaz(el, items.map((i) => i[0]).join(), () => el.replaceChildren(...items.map(([id]) => { const b = document.createElement('button'); b.onclick = () => { el.accion(id); p.clic(); pinta(); }; return b; })));
     items.forEach(([, txt, si, no, ayuda], i) => { const b = el.children[i]; escribe(b, txt); marca(b, si); b.disabled = !!no; b.title = ayuda || ''; });
   };
   const aMano = (k) => { const r = p.runDe(k); if (r) r.auto = false; };      // si lo cambias tú, el taller no lo vuelve a tocar
