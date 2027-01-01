@@ -1,0 +1,6 @@
+#!/bin/sh
+# Al guardar una versión: repaso rápido. Si va bien no dice nada; si falla, no se guarda.
+s=$(node pruebas/comprobar.js 2>&1) && exit 0
+echo "NO SE GUARDA. Falla el repaso rápido (node pruebas/comprobar.js):"
+echo "$s" | grep -v -e "^ *at " -e "^Node.js" -e "^ *$" | cut -c1-300 | head -n 25
+exit 1

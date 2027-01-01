@@ -1,0 +1,6 @@
+#!/bin/sh
+# Al subir: todo. Una línea si va bien; si falla, no se sube y solo enseña lo justo.
+s=$(node pruebas/todo.js 2>&1) && { echo "Comprobado todo. $(echo "$s" | tail -n 1)"; exit 0; }
+echo "NO SE SUBE. Falla algo (node pruebas/todo.js):"
+echo "$s" | grep -v -e "^ *at " -e "^Node.js" -e "^ *$" | cut -c1-300 | head -n 40
+exit 1

@@ -58,6 +58,8 @@ Hace falta Node 22 o posterior y Chrome. No hay nada que instalar.
 | `node pruebas/ver.js --informe informe.txt` | Abre la partida de un informe copiado en Juego, Datos | 5 s |
 | `node pruebas/todo.js` | Todo lo anterior | 30 s |
 
+Saltan solas, así que no hace falta lanzarlas antes: `comprobar.js` al guardar una versión y `todo.js` al subir. Si algo falla, no se guarda o no se sube, y sale solo el error. Están en `pruebas/ganchos`. En otro ordenador se activan una vez con `git config core.hooksPath pruebas/ganchos`.
+
 ## Dinero
 
 Llenar una barra da 3 $, y la última de cada movimiento, 6 $ (`J.PAGA`, en `js/partida.js`). Publicar da lo que diga `premio` en cada investigación. No hay paga fija. Con menos de 15 $, cambiar de rata es gratis, para que siempre se pueda ganar algo moldeando a otra.
