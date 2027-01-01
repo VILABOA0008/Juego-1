@@ -35,7 +35,7 @@
     for (const d of lista) {
       const b = nodos.get(d.id), e = p.estado(d), r = p.run(d.id), v = r && p.avance(r);
       const t = e === 'marcha' ? (!r.cajas.length ? 'Sin cajas' : v.tiempo < 1 ? (r.vel ? `Quedan ${J.tiempo(v.quedan)}` : 'Le falta algo') : `${v.a} de ${v.b}`) : TXT[e](d, p);
-      const lejos = p.lejos(d), n = lejos ? '¿…?' : d.juego.corto || d.nombre, s = lejos ? 'Más adelante' : t; if (b.children[1].textContent !== n) b.children[1].textContent = n;
+      const lejos = p.lejos(d), n = lejos ? '¿…?' : d.juego.corto || d.nombre, s = lejos ? 'Más adelante' : t; J.fondo(b, lejos ? null : d.id); if (b.children[1].textContent !== n) b.children[1].textContent = n;
       if (b.dataset.e !== e || b.classList.contains('lejos') !== lejos) { b.dataset.e = e; b.classList.toggle('lejos', lejos); todo = true; }
       if (b.children[2].textContent !== s) b.children[2].textContent = s;
       b.children[3].style.width = r ? `${(v.total * 100).toFixed(1)}%` : '0';

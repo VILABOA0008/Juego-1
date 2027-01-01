@@ -12,7 +12,7 @@ J.RUMBO = [
     <tr><td>3. La batería</td><td>Hasta 12 ratas, con ramas: miedo, paciencia, sed, cría, canica</td><td>Repartes cajas y miras curvas</td></tr>
     <tr><td>4. El palomar</td><td>Hasta 4 palomas, más rápidas y con sus rarezas</td><td>La máquina ya moldea por ti</td></tr>
     <tr><td>5. El final</td><td>Una última investigación</td><td>El sujeto eres tú</td></tr></tbody></table></div>
-    <p>Un jugador automático, que no lee ni se distrae y casi siempre tiene cuatro investigaciones en marcha, termina en unas dos horas y cuarto. Una persona debería quedar dentro de las 3 a 6 que pediste, pero eso hay que comprobarlo jugando.</p>` },
+    <p>Un jugador automático, que no lee ni se distrae y casi siempre tiene cuatro investigaciones en marcha, termina en unas dos horas. Una persona debería quedar dentro de las 3 a 6 que pediste, pero eso hay que comprobarlo jugando.</p>` },
   { t: 'Qué hay de real en cómo se porta la rata', h: `<p>He tomado como guía las cifras de <a href="https://www.bfskinner.org/wp-content/uploads/2016/02/BoO.pdf" target="_blank" rel="noopener">«The Behavior of Organisms»</a> (Skinner, 1938). En el juego todo va unas <b>tres veces más rápido</b>, para que no sea eterno.</p>
     <div class="tabla"><table><thead><tr><th>Situación</th><th>En sus ratas</th><th>En el juego</th></tr></thead><tbody>
     <tr><td>Dejas de darle comida tras unos 100 premios</td><td>De 75 a 100 respuestas en una hora, a oleadas</td><td>Unas 70 en 20 minutos, 18 de ellas en el primero</td></tr>

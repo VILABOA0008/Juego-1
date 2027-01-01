@@ -58,9 +58,9 @@ J.contornea = (g, [x, y], dibuja) => {
   const a = Math.max(2.4, g.S * 0.085); for (let i = 0; i < 14; i++) c.drawImage(q, x - R + Math.cos((i / 14) * J.TAU) * a, y - R + Math.sin((i / 14) * J.TAU) * a, L / e, L / e);
 };
 
-J.capaViva = (g, k, t, { zona = false, contorno = false } = {}) => {
+J.capaViva = (g, k, t, { zona = false, contorno = false, cristal = true } = {}) => {
   const { W, D, H } = J.CAJA, { ap } = k, ave = k.especie === 'paloma', cosas = [], pon = (x, y, f) => cosas.push([g.hondo(x, y), f]);
-  if (ap.comedero) g.aro(-0.75, 1.95, 4.05, 0.45, 'xy', 8, k.disco).forEach((p, i) => i && g.bulto([[...p, 0.075]], 'pellet', { liso: true }));
+  if (ap.comedero && !k.vacio) g.aro(-0.75, 1.95, 4.05, 0.45, 'xy', 8, k.disco).forEach((p, i) => i && g.bulto([[...p, 0.075]], 'pellet', { liso: true }));
   // En la bandeja está hasta que la coge. Al caer, baja por el tubo.
   if (k.cae > 0 && k.comida > 0) { const u = k.cae / 0.3; g.bulto([[0.2 - u * 0.12, 1.95, 0.5 + u * u * 0.75, 0.085]], 'pellet', { menudo: true }); }
   for (let i = 0; i < Math.min(k.comida - (k.cae > 0 ? 1 : 0), 5); i++) g.bulto([[0.2 + (i % 2) * 0.17, 1.75 + i * 0.11, 0.5, 0.085]], 'pellet', { menudo: true });
@@ -104,7 +104,7 @@ J.capaViva = (g, k, t, { zona = false, contorno = false } = {}) => {
   }
   const r = k.rata; r.canica = k.canicaEn === 'boca'; if (!ave) r.manto ||= J.manto(k.animal);
   const salto = k.chispa > 0 ? Math.sin((1 - k.chispa / 0.35) * Math.PI) * 0.35 : 0;
-  pon(r.x, r.y, () => {
+  if (!k.sinRata) pon(r.x, r.y, () => {
     const animal = (q) => (ave ? J.dibujaPaloma : J.dibujaRata)(q, salto ? { ...r, z: (r.z || 0) + salto } : r, t);
     if (contorno) J.contornea(g, g.P(r.x, r.y, 0.5), animal); animal(g);
   });
@@ -116,6 +116,7 @@ J.capaViva = (g, k, t, { zona = false, contorno = false } = {}) => {
   }
 
   // Lo que queda delante: cristales y marco.
+  if (!cristal) return;
   g.vidrio([[0, D, 0], [W, D, 0], [W, D, H], [0, D, H]]);
   if (g.dir[0] > 0.05) g.vidrio([[W, 0, 0], [W, D, 0], [W, D, H], [W, 0, H]]);
   // En isométrica, las aristas que dan a quien mira van finas para no tapar al animal.

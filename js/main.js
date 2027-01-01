@@ -122,7 +122,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   const lista = (el, items, accion, cambia, vacio) => {
     el.accion = accion;
     rehaz(el, items.map((i) => i.id).join() || '-', () => el.replaceChildren(...(items.length ? items.map((it) => { const b = document.createElement('button'); b.innerHTML = '<b></b><em></em><span></span>'; b.onclick = () => { el.accion(it.id); pinta(); }; return b; }) : [Object.assign(document.createElement('p'), { className: 'pie', textContent: vacio })])));
-    items.forEach((it, i) => { const b = el.children[i], [tit, pre, txt, ok] = cambia(it); escribe(b.children[0], tit); escribe(b.children[1], pre); escribe(b.children[2], txt); b.disabled = !ok; });
+    items.forEach((it, i) => { const b = el.children[i], [tit, pre, txt, ok] = cambia(it); J.fondo(b, it.a?.id || it.id); escribe(b.children[0], tit); escribe(b.children[1], pre); escribe(b.children[2], txt); b.disabled = !ok; });
   };
   const botones = (el, items, accion) => {       // items: [id, texto, pulsado, apagado, ayuda]
     el.accion = accion;
@@ -207,11 +207,11 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     // En marcha
     const cj = $('#marcha'); $('#pieMarcha').hidden = !p.desc.efecto; escribe($('#pieMarcha'), `Una caja es ${p.desc.palomar ? 'un animal' : 'una rata'}. Tú eliges quién participa en cada investigación, y nadie puede estar en dos a la vez. Cuantas más cajas en la misma, antes acaba, hasta cuatro.`);
     rehaz(cj, p.marcha.map((r) => r.id).join() || '-', () => cj.replaceChildren(...p.marcha.map((r) => {
-      const a = document.createElement('article'); a.className = 'curso'; a.innerHTML = `<button class="cursoIr">${J.icono(r.id)}<b>${J.inv(r.id).nombre}</b><span></span></button><progress max="1"></progress><div class="chips"></div>`;
+      const a = document.createElement('article'); a.className = 'curso'; a.innerHTML = `<button class="cursoIr"><b>${J.inv(r.id).nombre}</b><span></span></button><progress max="1"></progress><div class="chips"></div>`;
       a.children[0].onclick = () => abreInv(r.id); return a;
     })));
     p.marcha.forEach((r, i) => {
-      const a = cj.children[i], l = p.lista(r), v = p.avance(r); escribe(a.querySelector('span'), como(r)); a.children[1].value = v.total; a.classList.toggle('acabada', l); a.classList.toggle('mal', !l && !r.ok && !J.inv(r.id).juego.sinCajas);
+      const a = cj.children[i], l = p.lista(r), v = p.avance(r); J.fondo(a, r.id); escribe(a.querySelector('span'), como(r)); a.children[1].value = v.total; a.classList.toggle('acabada', l); a.classList.toggle('mal', !l && !r.ok && !J.inv(r.id).juego.sinCajas);
       botones(a.children[2], l ? [['publicar', 'Publicar']] : [...r.cajas.map((x) => [`c${x}`, p.cajas[x].animal.nombre]), ['mas', r.cajas.length ? 'Añadir o quitar' : 'Elegir quién participa']], (x) => { if (x === 'publicar') p.publicar(r.id); else if (x === 'mas') abreInv(r.id); else aLaCaja(+x.slice(1)); });
     });
     const libres = p.libres(); $('#tLibres').hidden = !libres.length;
@@ -269,9 +269,9 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
 
   // ================= Fichas =================
   const cuerpo = $('#fCuerpo'), dlg = $('#ficha');
-  const abre = (html) => { viva = null; delete cuerpo.dataset.firma; cuerpo.innerHTML = html; cuerpo.querySelector('.gordo').autofocus = true; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; cuerpo.querySelector('.gordo').onclick = () => dlg.close(); };
+  const abre = (html) => { viva = null; delete cuerpo.dataset.firma; cuerpo.innerHTML = html; J.fondos(cuerpo); cuerpo.querySelector('.gordo').autofocus = true; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; cuerpo.querySelector('.gordo').onclick = () => dlg.close(); };
   dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); }; dlg.onclose = () => { viva = null; };
-  const ficha = (d, nueva, { curvas = [], control, dura } = {}) => { const ave = curvas[0]?.especie === 'paloma'; abre(`<p class="ano">${d.ano} · ${d.quien}</p><h2 id="fTitulo">${d.nombre}</h2><p class="frase">${d.juego.frase}</p>
+  const ficha = (d, nueva, { curvas = [], control, dura } = {}) => { const ave = curvas[0]?.especie === 'paloma'; abre(`<div class="titInv" data-fondo="${d.id}"><p class="ano">${d.ano} · ${d.quien}</p><h2 id="fTitulo">${d.nombre}</h2></div><p class="frase">${d.juego.frase}</p>
     ${curvas.length ? `<div class="cabCurva"><h3>${curvas.length > 1 ? 'Sus curvas' : 'Su curva'}</h3><div role="group" aria-label="Cuánto rato se ve"><button id="cfMenos" aria-label="Ver más rato">−</button><b id="cfRato" aria-live="polite"></b><button id="cfMas" aria-label="Ver menos rato, más de cerca">+</button></div></div>
     ${control ? `<p class="pie clave"><i></i>${control.nombre}, la rata de control, a la que nunca le cae comida.</p>` : ''}<div class="curvas">${curvas.map((k) => `<figure><canvas role="img" aria-label="Curva acumulativa de ${k.nombre}"></canvas><figcaption>${k.nombre}</figcaption></figure>`).join('')}</div><p class="pie" id="cfPie"></p>` : ''}
     <h3>Lo que pasó de verdad</h3><p>${d.hallazgo}</p>${d.juego.abre ? `<h3>Lo que cambia aquí</h3><p>${d.juego.abre}</p>` : ''}
@@ -311,7 +311,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     const rq = r || { id: d.id, m: {}, alta: {}, cajas: [] }, pideR = (k) => { const q = p.requisito(rq, k); return q && !q.ok && !r?.cajas.includes(k.i) && !q.mano ? { ...q, ok: q.v >= 1 } : q; }, listo = (k) => { const q = pideR(k); return !q || q.ok; };
     const esp = p.de(p.especieDe(d)), firma = [viva, e, [!!p.control, p.dinero >= J.aparato('cajaControl').juego.coste()], r && [r.cajas, r.ok, r.auto, r.cajas.map((i) => p.falta(r, p.cajas[i]))].join('|'), esp.map((k) => [p.runDe(k)?.id, listo(k), p.seEntrena(k), !!k.ap.sensor]).join(), p.ap.taller].join('/');
     rehaz(cuerpo, firma, () => {
-      const cab = `<p class="ano">${{ bloqueada: 'Todavía no', libre: 'Se puede empezar', marcha: 'En marcha', lista: 'Lista para publicar' }[e]}</p><div class="titInv">${J.icono(d.id)}<h2 id="fTitulo">${d.nombre}</h2></div><p class="frase">${j.pista}</p>`;
+      const cab = `<div class="titInv" data-fondo="${d.id}"><p class="ano">${{ bloqueada: 'Todavía no', libre: 'Se puede empezar', marcha: 'En marcha', lista: 'Lista para publicar' }[e]}</p><h2 id="fTitulo">${d.nombre}</h2></div><p class="frase">${j.pista}</p>`;
       const M0 = p.monta(rq), usa = p.especieDe(d) === 'rata' ? 'apretar la palanca' : 'picar el disco', regla = M0.tarea ? 'Que ya sepa hacer los cuatro pasos de la canica. Solo se enseñan a mano.' : M0.sabia ? `Que tenga llena la barra de ${usa} antes de empezar. Después puede bajar.` : M0.sabe ? `Que haya aprendido a ${usa} y lo siga haciendo.` : 'Ninguno. Vale cualquiera, aunque no sepa nada.';
       const requisitos = j.sinCajas ? '' : `<h3>Requisito de cada ${p.especieDe(d)}</h3><p>${regla}</p>${r && r.cajas.length && p.requisito(rq, p.cajas[r.cajas[0]]) ? `<ul class="requisitos">${r.cajas.map((i) => { const k = p.cajas[i], q = p.requisito(r, k), va = p.seEntrena(k); return `<li class="${q.ok ? 'si' : ''}" data-rq="${i}"><b>${k.animal.nombre}</b><span></span>${q.ok ? '' : `<div class="nivel g0"><i></i></div>${q.mano ? '' : va ? '' : `<button data-entrena="${i}">Que aprenda sola</button>`}`}</li>`; }).join('')}</ul>` : ''}`;
       const compara = j.sinCajas || p.especieDe(d) !== 'rata' || ['moldeamiento', 'efecto'].includes(d.id) ? '' : `<h3>Con quién se compara</h3><p>${p.control ? `Con ${p.control.animal.nombre}, la rata de control, a la que nunca le cae comida. Al publicar verás su curva junto a las demás.${p.bono(d) > 1 ? ' Gracias a ella llega un tercio más de datos por segundo.' : ''}` : 'Con una rata de control, a la que nunca le cae comida. Todavía no la tienes, y hace falta para empezar.'}</p>`;
@@ -329,7 +329,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
         const taller = p.ap.taller && !j.sinCajas && n && j.min;
         html += `<p class="fin">${e === 'lista' ? '<button class="gordo" data-publica>Publicar</button>' : ''}${taller && e !== 'lista' ? `<button class="${mal && !r.auto ? 'gordo' : ''}" data-prepara ${r.auto ? 'aria-pressed="true"' : ''}>${r.auto ? 'El taller las mantiene a punto' : 'Preparar las cajas'}</button>` : ''}${mal ? `<button data-ve="${mal.i}">Ir a la caja de ${mal.animal.nombre}</button>` : ''}<button data-cierra>Cerrar</button></p>`;
       }
-      cuerpo.innerHTML = html;
+      cuerpo.innerHTML = html; J.fondos(cuerpo);
     });
     if (r && $('#iBarra')) { $('#iBarra').value = p.avance(r).total; escribe($('#iComo'), como(r)); }
     if (r) cuerpo.querySelectorAll('[data-rq]').forEach((li) => { const k = p.cajas[+li.dataset.rq], q = p.requisito(r, k), i = li.querySelector('.nivel i'); if (!q) return; if (i) i.style.width = `${q.v > 0 ? 2 + q.v * 98 : 0}%`; escribe(li.querySelector('span'), q.ok ? 'Cumple' : q.mano ? `${Math.round(q.v * 100)} %, se enseña a mano` : !p.seEntrena(k) ? `${Math.round(q.v * 100)} %, no está aprendiendo` : k.fase < 2 ? (k.ap.sensor ? 'El sensor le enseña a acercarse' : 'Sin sensor: enséñale a acercarse') : `${Math.round(q.v * 100)} %, aprende sola`); });
@@ -343,7 +343,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   const abreLibre = (k) => {
     const suyas = (d) => p.especieDe(d) === k.especie, une = p.marcha.filter((r) => { const d = J.inv(r.id); return !d.juego.sinCajas && d.juego.min && suyas(d) && !p.lista(r); }), nuevas = p.libres().filter((d) => !d.juego.sinCajas && suyas(d));
     const falta = (r, n) => J.tiempo(((1 - Math.min(1, p.avance(r).tiempo)) * J.inv(r.id).juego.min * 60) / J.EQUIPO[Math.min(4, n)] / p.bono(J.inv(r.id)));
-    const boton = (dato, d, txt) => `<button ${dato}="${d.id}">${J.icono(d.id)}<b>${d.nombre}</b><span>${txt}</span></button>`;
+    const boton = (dato, d, txt) => `<button ${dato}="${d.id}" data-fondo="${d.id}"><b>${d.nombre}</b><span>${txt}</span></button>`;
     abre(`<p class="ano">${k.animal.nombre} está libre</p><h2 id="fTitulo">¿En qué investigación participa?</h2>
       ${une.length ? `<h3>Sumarse a una en marcha</h3><div class="opciones">${une.map((r) => { const n = r.cajas.length; return boton('data-une', J.inv(r.id), n >= 4 ? 'Ya tiene cuatro. Una más no lo acelera.' : n ? `Con ${n} ${n === 1 ? 'tarda' : 'tardan'} ${falta(r, n)}. Con ${k.animal.nombre}, ${falta(r, n + 1)}.` : `Está parada, no tiene a nadie. Le quedan ${falta(r, 1)}.`); }).join('')}</div>` : ''}
       ${nuevas.length ? `<h3>${une.length ? 'Empezar otra' : 'Empezar una'}</h3><div class="opciones">${nuevas.map((d) => boton('data-nueva', d, d.juego.min ? `${d.juego.min} min con una. ${d.juego.pista}` : d.juego.pista)).join('')}</div>` : ''}

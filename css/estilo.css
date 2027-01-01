@@ -101,7 +101,7 @@ table.datos { min-width: 0; } .datos td, .datos th { white-space: normal; } .dat
 .hojaFicha ol { padding-left: 22px; margin: 10px 0 0; } .hojaFicha ol li { margin: 6px 0; }
 .nivel u { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--tinta); border-radius: 1px; } .nivel u[hidden] { display: none; }
 .cuanto { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .cuanto li { background: var(--panel); border: 1px solid var(--linea); border-radius: 6px; padding: 6px 4px; text-align: center; } .cuanto b { display: block; font: 700 16px/1.2 var(--rotulo); } .cuanto span { font: 13px/1.2 var(--rotulo); color: var(--gris); } .cuanto .es { border-color: var(--verde2); box-shadow: inset 0 0 0 1px var(--verde2); }
-.opciones { display: grid; gap: 6px; } .opciones button { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; align-items: center; text-align: left; padding: 8px 12px; } .opciones .icono { grid-row: 1 / 3; } .opciones b { font-size: 16px; } .opciones span { font: 14px/1.35 var(--texto); color: var(--gris); }
+.opciones { display: grid; gap: 6px; } .opciones button { display: grid; gap: 0 12px; align-items: center; text-align: left; padding: 8px 12px; } .opciones b { font-size: 16px; } .opciones span { font: 14px/1.35 var(--texto); color: var(--gris); }
 .lista { display: grid; gap: 6px; }
 .lista button { text-align: left; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px; padding: 9px 12px; }
 .lista button:not(:disabled) { border-left: 5px solid var(--laton); }
@@ -119,7 +119,7 @@ table.datos { min-width: 0; } .datos td, .datos th { white-space: normal; } .dat
 .verArbol { margin-top: 10px; }
 .icono { width: 44px; height: 30px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .icono .m { stroke: #c0761a; } .icono .b { fill: #e3a83a; } .icono .s { stroke-dasharray: 3 4; }
 .curso { background: var(--panel); border: 1px solid var(--linea); border-left: 5px solid var(--verde2); border-radius: 6px; padding: 9px 12px 11px; margin-bottom: 8px; } .curso.acabada { border-left-color: var(--laton); } .curso.mal { border-left-color: var(--rojo); }
-.cursoIr { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 12px; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: 0; } .cursoIr .icono { grid-row: 1 / 3; } .cursoIr b { font-size: 16px; } .cursoIr span { font: 14px/1.4 var(--texto); color: var(--gris); }
+.cursoIr { display: grid; gap: 0 12px; align-items: center; width: 100%; text-align: left; border: 0; background: none; padding: 0; } .cursoIr b { font-size: 16px; } .cursoIr span { font: 14px/1.4 var(--texto); color: var(--gris); }
 .curso progress { margin: 8px 0; height: 6px; display: block; } .curso .chips button { font-size: 14px; padding: 5px 10px; min-height: 36px; } .curso.acabada .chips button { background: var(--laton); border-color: #b98524; font-weight: 700; padding: 7px 18px; }
 
 /* ---------------- Árbol ---------------- */
@@ -235,3 +235,15 @@ textarea { width: 100%; max-width: 78ch; margin-top: 8px; padding: 9px 12px; bor
   .cabecera { padding-left: max(8px, env(safe-area-inset-left)); } .dock, .barra { padding-left: max(12px, env(safe-area-inset-left)); }
 }
 @media (prefers-reduced-motion: reduce) { button:active:not(:disabled) { transform: none; } }
+
+/* ---- Láminas: el dibujo va a la derecha y se funde con el papel de la ficha, y el texto queda siempre sobre liso ---- */
+.lam { position: relative; isolation: isolate; overflow: hidden; }
+.lam::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: var(--ancho, 148px); background: var(--lam, none) 72% center / cover no-repeat; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); pointer-events: none; }
+.nodo.lam { position: absolute; grid-template-columns: minmax(0, 1fr); padding-right: 46px; } .nodo.lam .icono { display: none; } .nodo.lam::before { --ancho: 100px; } .nodo.lam b { font-size: 14px; }
+.nodo.lam[data-e="bloqueada"]::before { opacity: .4; filter: grayscale(.7); }
+.lista .lam, .opciones .lam { padding-right: 112px; min-height: 84px; align-content: center; } .lista .lam { grid-template-columns: minmax(0, 1fr); } .lista .lam em { position: absolute; right: 8px; top: 8px; background: var(--panel); border-radius: 4px; padding: 0 7px; line-height: 1.5; }
+.lista .lam:disabled::before { opacity: .45; filter: grayscale(.7); }
+.curso.lam .cursoIr { padding-right: 100px; min-height: 52px; }
+.titInv.lam { display: grid; align-content: center; min-height: 118px; padding-right: 250px; margin-bottom: 10px; } .titInv.lam::before { --ancho: 280px; border-radius: 6px; }
+@media (max-width: 620px) { .titInv.lam { padding: 100px 0 0; } .titInv.lam::before { --ancho: 78%; bottom: auto; height: 96px; } .titInv.lam .ano { position: absolute; top: 0; left: 0; max-width: 45%; } }
+@media (min-width: 700px) { .nodo.lam { padding-right: 58px; } }
