@@ -27,4 +27,7 @@ for (const f of fs.readdirSync(path.join(__dirname, 'partidas'))) { const A = JS
   p.suelta(p.cajas[1]); ok(r.t === t && p.velocidad(r) < v && p.velocidad(r) > 0, 'Al quitar una rata cambia lo reunido, o no baja el ritmo');
   const e = { id: 'extincion', cajas: [3], control: null, t: 0, m: {}, alta: {} }, k = p.cajas[3]; p.marcha = [e]; k.acoge(k.animal); k.ponPrograma('EXT'); k.fuerza = 0.5; juega(p, 2); ok(!p.velocidad(e) && /llenar la barra/.test(p.falta(e, k)), 'La extinción deja entrar a una rata con la barra a medias');
   p.entrena(k); k.ap.sensor = 1; juega(p, 900); ok(p.requisito(e, k).ok, 'Con el sensor no llega sola al requisito'); k.ponPrograma('EXT'); juega(p, 5); ok(p.velocidad(e) > 0, 'Cumple y aun así no cuenta'); }
+// Sin dinero y sin nada que moldear, siempre queda cambiar de rata gratis. Con dinero, o con barras por llenar, no se ofrece con una sola.
+{ const J = carga('pobre'), p = new J.Partida(), k = p.caja; p.desc.moldeamiento = true; ok(!p.ofreceCambio(), 'Ofrece cambiar la primera rata antes de tiempo'); k.yaVa(); for (const x of ['erguir', 'girar', 'patas']) k.sabe[x] = true;
+  ok(p.ofreceCambio() && p.darDeBaja() && p.dinero === 0 && !p.ofreceCambio(), 'Sin dinero no se puede seguir'); p.dinero = 20; ok(p.precioBaja === 15, 'Con dinero, cambiar debería costar'); }
 console.log(mal ? `${mal} cosas mal.` : `Todo bien: ${js.length} archivos, versión ${V[0]}, fuentes y partidas guardadas.`); process.exitCode = mal ? 1 : 0;

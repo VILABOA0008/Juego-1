@@ -263,6 +263,8 @@ J.Partida = class {
   estrena(k) { k.ponPrograma(k.ap.comedero ? 'RFC' : 'EXT'); if (this.ap.auto) k.yaVa(); }
   // Si no te llega, gratis: moldear a una nueva da dinero, así que nunca te quedas sin forma de ganarlo.
   get precioBaja() { return this.dinero < 15 ? 0 : 15; }
+  // Con una sola rata, solo se ofrece cuando no te llega para nada y a ella ya no le queda ninguna barra que pague.
+  ofreceCambio(k = this.caja) { return this.cajas.length > 1 || (!!this.desc.moldeamiento && !this.precioBaja && k.saberes().every((x) => x.sabe || J.MOVS[x.x].imposible || J.MOVS[x.x].oculto || (x.x === 'palanca' && !k.ap.palanca))); }
   darDeBaja() {
     const p = this.precioBaja, k = this.caja; if (this.dinero < p) return false;
     const antes = k.animal.nombre; this.cobra(-p, 'gastos', 'Cambiar de rata'); this.stats.bajas++;
