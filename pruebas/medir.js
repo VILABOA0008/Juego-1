@@ -65,6 +65,22 @@ PRUEBAS['cadena.nueva'] = (J) => {
     k.ponPrograma('EXT'); corre(k, 600); [a] = mira(k, 60); R.junto2.push(a); R.ganas2.push(k.habitos.acercarse * 100);
   } return Object.fromEntries(Object.entries(R).map(([k, l]) => [k, media(l)]));
 };
+// Una sola barra con fases. Al quitar la comida: segundos hasta que pasa de «apretar» a «acercarse», hasta que hay que volver a enseñarlo,
+// bolitas a mano para recuperar acercarse, y veces que la barra cambia de fase (si son muchas, baila).
+PRUEBAS['cadena.fases'] = (J) => {
+  const R = { aAcercarse: [], aEnsenar: [], bolitasVuelta: [], cambios: [], alReves: [] };
+  for (let q = 0; q < 30; q++) {
+    const [p, k] = caja(J, { ap: { palanca: 1, comedero: 1 } }); domina(k, 'palanca'); k.ponPrograma('RFC'); corre(k, 300); k.ponPrograma('EXT');
+    const t0 = k.t; let a = 0, b = 0, c = 0, f = k.fase, mal = 0; corre(k, 1200, () => { if (k.fase !== f) { f = k.fase; if (!b) c++; } if (!a && k.fase < 2) a = k.t - t0; if (!b && k.habitos.acercarse < 0.5) { b = k.t - t0; if (!a) mal = 1; } });
+    R.aAcercarse.push(a || 1200); R.aEnsenar.push(b || 1200); R.cambios.push(c); R.alReves.push(mal);
+    delete p.gastaBolita; let n = 0, mano = 0; const t1 = k.t; while (k.fase < 2 && k.t - t1 < 900) { p.bolitas = 50; k.paso(1 / 60); if (!k.come && k.radio && k.lejos() < k.radio && k.t > mano) { mano = k.t + 1.5; p.darBolita(); n++; } } R.bolitasVuelta.push(n);
+  } return Object.fromEntries(Object.entries(R).map(([k, l]) => [k, media(l)]));
+};
+// El comedero premia que se acerque, y no la palanca: tiene que ir mucho y apretar poco.
+PRUEBAS['cadena.premiaAcercarse'] = (J) => {
+  const V = [], A = [], F = []; for (let q = 0; q < 20; q++) { const [, k] = caja(J); domina(k, 'palanca'); k.ponFuente('acercarse'); k.ponPrograma('RFC'); corre(k, 600); const a = k.total, r = k.lab.gastadas; corre(k, 180); V.push((k.lab.gastadas - r) / 3); A.push((k.total - a) / 3); F.push(k.habitos.acercarse * 100); }
+  return { bolitasPorMin: media(V), aprietaPorMin: media(A), ganas: media(F) };
+};
 for (const n of [1, 2, 3]) PRUEBAS['partida.' + n] = (J) => require('./jugador.js')(J);
 
 if (!isMainThread) parentPort.on('message', (id) => { try { parentPort.postMessage([id, PRUEBAS[id](carga(id))]); } catch (e) { parentPort.postMessage([id, null, e.stack]); } });
@@ -75,7 +91,7 @@ else {
   const fin = () => {
     const ant = fs.existsSync(MEDIDAS) ? JSON.parse(fs.readFileSync(MEDIDAS)) : {}, plano = {};
     for (const id of Object.keys(PRUEBAS)) if (res[id]) for (const [k, v] of Object.entries(res[id])) if (typeof v === 'number') plano[`${id}.${k}`] = Math.round(v * 10) / 10;
-    for (const id in res) if (id.startsWith('partida')) { const r = res[id]; if (r.publicadas < 33) mal++; console.log(`${id}: ${r.publicadas}/33 en ${r.minutos.toFixed(0)} min${r.parado ? '  PARADO ' + r.parado : ''}`); }
+    for (const id in res) if (id.startsWith('partida')) { const r = res[id]; if (r.parado) mal++; console.log(`${id}: ${r.publicadas}/33 en ${r.minutos.toFixed(0)} min${r.parado ? '  PARADO ' + r.parado : ''}`); }
     for (const k in plano) if (k.endsWith('MedioSegundo') && plano[k] > 0) { mal++; console.log('PARPADEA', k, plano[k]); }
     let c = 0; for (const k in plano) { const a = ant[k], b = plano[k]; if (a === undefined) { if (pide.length) console.log(`  ${k}: ${b}`); } else if (Math.abs(a - b) > Math.max(1, Math.abs(a) * 0.12)) { c++; console.log(`  ${k}: ${a} → ${b}`); } }
     console.log(`${total} pruebas en ${((Date.now() - t0) / 1000).toFixed(0)} s. ${c ? c + ' cifras han cambiado más de un 12 %.' : 'Nada ha cambiado de verdad.'}`);

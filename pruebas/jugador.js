@@ -28,17 +28,17 @@ module.exports = (J, MIN = 400) => {
     const k0 = p.cajas[0]; if (p.desc.moldeamiento && !k0.ap.palanca) p.comprar('palanca'); if (p.desc.efecto && !k0.ap.comedero) { p.mira(0); p.comprar('comedero'); }
     for (const r of [...p.marcha]) if (p.lista(r)) { p.publicar(r.id); log.push(`${r.id}@${m()}(${Math.round((s - ini[r.id]) / 60)})`); if (r.id === 'espejo') p.fin = true; }
     for (const d of p.libres()) if (d.juego.sinCajas || p.de(p.especieDe(d)).some((c) => !p.runDe(c))) { p.empieza(d.id); ini[d.id] = s; }
-    for (const r of p.marcha) { ini[r.id] ??= s; if (J.inv(r.id).juego.pideControl && r.control === null) { const c = p.de('rata').find((c) => !p.runDe(c)); if (c) p.ponControl(r, c); } }
+    for (const r of p.marcha) { ini[r.id] ??= s; if (J.inv(r.id).juego.pideControl && r.control === null) { const c = p.de('rata').find((c) => !p.runDe(c) && p.valeControl(c)); if (c) p.ponControl(r, c); } }
     for (const c of p.cajas.filter((c) => !p.runDe(c))) { const r = p.marcha.filter((r) => r.cajas.length < 4 && J.inv(r.id).juego.min && p.especieDe(J.inv(r.id)) === c.especie).sort((a, b) => a.cajas.length - b.cajas.length)[0]; if (r) p.asigna(r, c); }
     if (i % 300 === 0) for (const r of p.marcha) {
-      if (r.id === 'sensores') { for (const j of r.cajas) { const c = p.cajas[j]; p.mira(j); for (const id of ['comedero', 'sensor']) if (!c.ap[id]) p.compraPara(c, id); const x = c.fuentes().find((x) => x !== 'palanca'); if (x) { c.ponFuente(x); if (c.programa === 'EXT') c.ponPrograma('RFC'); } } continue; }
+      if (r.id === 'sensores') { for (const j of r.cajas) { const c = p.cajas[j]; p.mira(j); for (const id of ['comedero', 'sensor']) if (!c.ap[id]) p.compraPara(c, id); const x = c.fuentes().find((x) => x !== 'palanca' && x !== 'acercarse'); if (x) { c.ponFuente(x); if (c.programa === 'EXT') c.ponPrograma('RFC'); } } continue; }
       if (!apag || !r.cajas.includes(apag[0].i)) p.prepara(r);
       if (r.id === 'razon') r.cajas.forEach((j) => { const c = p.cajas[j]; if (c.programa === 'RF' && c.fuerza > 0.8) { const E = [2, 5, 10], q = E[E.indexOf(c.n) + 1]; if (q && c.habitual > c.n * 0.7) c.ponN(q); } });
     }
     const v = p.enVenta(), pide = (id) => { const x = v.find((x) => x.id === id); return x && p.dinero >= x.precio && p.comprar(id); };
     if (p.run('ambiente')) pide('cria');
     if (p.run('etiqueta') && p.stats.bajas < 2 && !meta) { const R = p.de('rata'), c = R.find((c) => !p.runDe(c)) || R[R.length - 1]; p.mira(c.i); p.darDeBaja(); }
-    const reserva = (p.run('ambiente') && !p.ap.cria ? 90 : 0) + (p.run('sensores') && !p.cajas.some((c) => c.fuentes().length > 1) ? 35 : 0) + (!k0.ap.comedero ? 30 : 0);
+    const reserva = (p.run('ambiente') && !p.ap.cria ? 90 : 0) + (p.run('sensores') && !p.cajas.some((c) => c.fuentes().length > 2) ? 35 : 0) + (!k0.ap.comedero ? 30 : 0);
     if (p.dinero > reserva && p.desc.registro) {
       if (p.desc.palomar || p.cajas.length < 12) pide('caja') || pide('cajaPaloma');
       if (p.bolitas < 25) pide('prensa') || pide('molde') || pide('rodillo'); if (p.dinero > 60) pide('molde') || pide('rodillo');

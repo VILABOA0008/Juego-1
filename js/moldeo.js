@@ -34,10 +34,11 @@ J.cuantoAprende = (v) => (v < 0.78 ? 'Aprende despacio' : v < 1.15 ? 'Aprende bi
 J.ALZA = { patas: 0.38, pie: 0.8, arriba: 1.2 };       // a partir de qué altura cuenta cada postura
 J.GIRO = [1, 2.7, 5.3];                                  // radianes: un poco, media vuelta, entera
 J.MOVS = {
-  // Ir a la palanca y apretarla son dos eslabones de una cadena. Se enseñan y se apagan por separado (Skinner, 1938),
-  // pero si uno se apaga, el otro se debilita (Thrailkill y Bouton, 2015 y 2016).
-  acercarse: { niveles: [{ rata: 'Acercarse a la palanca', paloma: 'Acercarse al disco' }, 'Ponerse justo delante'] },
-  palanca: { niveles: [{ rata: 'Apretar la palanca', paloma: 'Picar el disco' }] },
+  // Ir a la palanca y apretarla es un solo aprendizaje con tres fases: una barra, que va pidiendo más. Por dentro son dos
+  // eslabones de una cadena, cada uno con su fuerza (Skinner, 1938), y si uno se apaga, el otro se debilita (Thrailkill y Bouton, 2015 y 2016).
+  // "parte" = no tiene barra propia, sale en la de ese otro movimiento.
+  palanca: { niveles: [{ rata: 'Acercarse a la palanca', paloma: 'Acercarse al disco' }, 'Ponerse justo delante', { rata: 'Apretar la palanca', paloma: 'Picar el disco' }] },
+  acercarse: { parte: 'palanca', niveles: [{ rata: 'Acercarse a la palanca', paloma: 'Acercarse al disco' }, 'Ponerse justo delante'] },
   erguir: { solo: 'rata', niveles: ['Levantar las patas', 'Ponerse de pie', 'Estirarse hasta arriba'], sensor: true },
   girar: { niveles: ['Girar un poco', 'Dar media vuelta', 'Dar la vuelta entera'], sensor: true },
   patas: { niveles: [{ rata: 'Lavarse', paloma: 'Atusarse las plumas' }], sensor: true },

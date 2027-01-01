@@ -10,7 +10,7 @@
 <meta name="description" content="Alfa de un juego sobre un laboratorio de conducta: ratas, palancas y descubrimientos reales.">
 <title>Razón variable · alfa</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1713'/><path d='M4 27h5v-5h4v-6h5v-6h5V5h5' fill='none' stroke='%23efe5cf' stroke-width='2.6'/></svg>">
-<link rel="stylesheet" href="css/estilo.css?v=10">
+<link rel="stylesheet" href="css/estilo.css?v=11">
 </head>
 <body data-hoja="juego" data-panel="pCaja">
 <header class="cabecera">
@@ -43,7 +43,7 @@
       </div>
       <div class="lienzo">
         <canvas id="escena" role="img" aria-label="La caja por dentro"></canvas>
-        <div class="rotulos"><p id="hace" class="rotulo"></p><p id="paso" class="rotulo" hidden><b></b><span class="nivel"><i></i></span></p></div>
+        <div class="rotulos"><p id="hace" class="rotulo"></p><p id="aviso" class="rotulo" hidden></p><p id="paso" class="rotulo" hidden><b></b><span class="nivel"><i></i></span></p></div>
         <div class="zoom" id="zoom" role="group" aria-label="Tamaño del dibujo"><button id="menos" aria-label="Alejar">−</button><button id="masZoom" aria-label="Acercar">+</button></div>
       </div>
       <div class="dock">
@@ -81,7 +81,7 @@
         <p class="pie" id="pieProg"></p>
       </section>
       <section class="bloqueCaja" id="bRegistro" hidden>
-        <h2>Curva acumulativa</h2>
+        <div class="cabCurva"><h2>Curva acumulativa</h2><div role="group" aria-label="Cuánto rato se ve"><button id="curvaMenos" aria-label="Ver más rato">−</button><b id="curvaRato" aria-live="polite"></b><button id="curvaMas" aria-label="Ver menos rato, más de cerca">+</button></div></div>
         <canvas id="registro" role="img" aria-label="Curva acumulativa: veces que ha usado la palanca"></canvas>
         <p class="pie" id="pieRegistro"></p>
       </section>
@@ -187,25 +187,25 @@
 
 <dialog id="ficha" aria-labelledby="fTitulo"><div class="hojaFicha" id="fCuerpo"></div></dialog>
 
-<script src="js/util.js?v=10"></script>
-<script src="js/depura.js?v=10"></script>
-<script src="js/camara.js?v=10"></script>
-<script src="js/animales.js?v=10"></script>
-<script src="js/modelos.js?v=10"></script>
-<script src="js/moldeo.js?v=10"></script>
-<script src="js/simulacion.js?v=10"></script>
-<script src="js/estilos/cuaderno.js?v=10"></script>
-<script src="js/estilos/plano.js?v=10"></script>
-<script src="js/datos/fuentes.js?v=10"></script>
-<script src="js/datos/descubrimientos.js?v=10"></script>
-<script src="js/datos/aparatos.js?v=10"></script>
-<script src="js/datos/iconos.js?v=10"></script>
-<script src="js/datos/textos.js?v=10"></script>
-<script src="js/datos/medido.js?v=10"></script>
-<script src="js/partida.js?v=10"></script>
-<script src="js/escenas.js?v=10"></script>
-<script src="js/main.js?v=10"></script>
-<script src="js/arbol.js?v=10"></script>
-<script src="js/pestanas.js?v=10"></script>
+<script src="js/util.js?v=11"></script>
+<script src="js/depura.js?v=11"></script>
+<script src="js/camara.js?v=11"></script>
+<script src="js/animales.js?v=11"></script>
+<script src="js/modelos.js?v=11"></script>
+<script src="js/moldeo.js?v=11"></script>
+<script src="js/simulacion.js?v=11"></script>
+<script src="js/estilos/cuaderno.js?v=11"></script>
+<script src="js/estilos/plano.js?v=11"></script>
+<script src="js/datos/fuentes.js?v=11"></script>
+<script src="js/datos/descubrimientos.js?v=11"></script>
+<script src="js/datos/aparatos.js?v=11"></script>
+<script src="js/datos/iconos.js?v=11"></script>
+<script src="js/datos/textos.js?v=11"></script>
+<script src="js/datos/medido.js?v=11"></script>
+<script src="js/partida.js?v=11"></script>
+<script src="js/escenas.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
+<script src="js/arbol.js?v=11"></script>
+<script src="js/pestanas.js?v=11"></script>
 </body>
 </html>

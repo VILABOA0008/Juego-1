@@ -22,15 +22,15 @@ J.MEDIDO = {
    ],
    [
     "Estirarse hasta arriba",
-    "110 s, 9 bolitas",
-    "121 s, 11",
-    "179 s, 16"
+    "97 s, 9 bolitas",
+    "129 s, 11",
+    "194 s, 16"
    ],
    [
     "Dar la vuelta entera",
-    "119 s, 9 bolitas",
-    "154 s, 11",
-    "209 s, 16"
+    "115 s, 9 bolitas",
+    "144 s, 12",
+    "221 s, 16"
    ],
    [
     "La palanca, solo con el sensor",
@@ -61,18 +61,18 @@ J.MEDIDO = {
     "Palanca, si cobraba siempre",
     14,
     19,
+    5,
+    3,
     4,
-    3,
-    3,
     2
    ],
    [
     "Palanca, si cobraba 1 de 5",
-    40,
-    23,
-    6,
+    39,
+    24,
+    7,
     4,
-    3,
+    2,
     2
    ],
    [

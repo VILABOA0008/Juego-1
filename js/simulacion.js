@@ -34,7 +34,7 @@ J.PROGRAMAS = {
   AUTO: { nombre: 'Luz y grano', largo: () => 'El disco se enciende y luego cae grano, haga lo que haga.', desc: 'palomar', solo: 'paloma' },
   CONC: { nombre: 'Dos discos', largo: () => 'El de la izquierda paga el triple que el de la derecha.', desc: 'palomar', pide: 'disco2', solo: 'paloma' },
 };
-J.nombreProg = (id, especie, fuente = 'palanca') => (id === 'RFC' && fuente !== 'palanca' ? { erguir: 'Cada vez que se estire', girar: 'Con cada vuelta', patas: 'Cada vez que se lave' }[fuente] : (especie === 'paloma' && J.PROGRAMAS[id].ave) || J.PROGRAMAS[id].nombre);
+J.nombreProg = (id, especie, fuente = 'palanca') => (id === 'RFC' && fuente !== 'palanca' ? { acercarse: 'Cada vez que se acerque', erguir: 'Cada vez que se estire', girar: 'Con cada vuelta', patas: 'Cada vez que se lave' }[fuente] : (especie === 'paloma' && J.PROGRAMAS[id].ave) || J.PROGRAMAS[id].nombre);
 J.MODOS = { luzModo: 'Solo con luz', golpeModo: 'Golpe al apretar', tonoModo: 'Tono y descarga' };
 J.CONDUCTAS = {
   rata: { palanca: 'apretar la palanca', pulsador: 'apretar el botón', acercarse: 'acercarse a la palanca', girar: 'dar vueltas', asear: 'acicalarse', erguir: 'ponerse de pie', olisquear: 'olisquear el suelo', rueda: 'correr en la rueda', beber: 'beber', canica: 'jugar con la canica' },
@@ -54,14 +54,14 @@ J.vuelta = (a) => Math.atan2(Math.sin(a), Math.cos(a));       // ángulo entre -
 
 J.Caja = class {
   constructor(lab, i, especie, animal) {
-    Object.assign(this, { lab, i, especie, ap: { palanca: 1, comedero: 1 }, programa: 'RFC', ns: {}, luzModo: false, tonoModo: false, golpeModo: false, atasco: false, t: 0, total: 0, curva: [], giroRueda: 0, disco: 0, relojLuz: 0 });
+    Object.assign(this, { lab, i, especie, ap: { palanca: 1, comedero: 1 }, programa: 'RFC', ns: {}, luzModo: false, tonoModo: false, golpeModo: false, atasco: false, t: 0, total: 0, curva: [], larga: null, giroRueda: 0, disco: 0, relojLuz: 0 });
     this.acoge(animal);
   }
   // Entra un animal nuevo. Lo aprendido se va con el anterior.
   acoge(animal) {
     Object.assign(this, {
       animal, fuerza: 0.005, pico: 0, habitos: { acercarse: 0, girar: 0, erguir: 0, patas: 0, canica: 0 }, manias: { girar: 0, erguir: 0, patas: 0, olisquear: 0 }, sabe: {}, grados: {}, sub: {}, practica: {}, ext: {},
-      tope: {}, sube: {}, olvido: {}, castigo: 0, freno: {}, castiga: null, castigadas: {}, fuente: 'palanca', secas: 0, refs: 0, primera: 0, premiado: {}, hechas: [], hizo: null, cae: 0, rincon: Math.random() < 0.6 ? 1 : 0,
+      tope: {}, sube: {}, olvido: {}, castigo: 0, freno: {}, castiga: null, castigadas: {}, perdida: false, fuente: 'palanca', secas: 0, refs: 0, primera: 0, premiado: {}, hechas: [], hizo: null, cae: 0, rincon: Math.random() < 0.6 ? 1 : 0,
       desdeRef: 0, desdeResp: 99, cuentaRef: 0, meta: 1, habitual: 1, enfado: 0, saciedad: 0, dentro: false, sinAtasco: 0, comida: 0, discr: 0, miedo: 0, supresion: 0, evita: 0, paciencia: 0, razonP: 2, deriva: 0,
       palancaBaja: 0, pulsadorBaja: 0, golpe: 0, chispa: 0, relojTono: 0, tono: false, relojGratis: 0, discoOn: false, amenaza: 8, dos: [0, 0, 1, 1], cebo: [4, 12],
       tocada: -9, cerca: 0, visita: null, vino: null, visto: null, rot: null, luego: null, previa: null, comio: -9, vuelve: -99, accion: null, canicaEn: 'cuerda',
@@ -81,7 +81,7 @@ J.Caja = class {
   pon(x, v) { if (x in this.habitos) { this.habitos[x] = v; if (x in this.manias) this.manias[x] = 0; } else this.manias[x] = v; }
   grado(x) { return this.grados[x] || 0; }
   barra(x) {
-    if (x === 'palanca') return Math.min(1, this.fuerza / J.LLENA.palanca);
+    if (x === 'palanca') return this.fase === 2 ? Math.min(1, this.fuerza / J.LLENA.palanca) : this.sabe.acercarse ? Math.min(1, this.habitos.acercarse / J.LLENA.otra) : this.sub.acercarse || 0;
     return this.sabe[x] || J.MOVS[x].oculto ? Math.min(1, this.nivel(x) / J.LLENA.otra) : this.sub[x] || 0;
   }
   e(x) { return (this.ext[x] ||= { seco: 0, hab: 1, enf: 0, pico: 0, fin: 0, vuelve: -99 }); }        // cómo va sin premio: veces seguidas, a cuántas está acostumbrada, enfado
@@ -102,6 +102,7 @@ J.Caja = class {
       this.grados.acercarse = g; this.sub.acercarse = ya ? 1 : n * 2 - g; delete this.grados.palanca; delete this.sub.palanca;
       if (ya) { this.sabe.acercarse = true; this.habitos.acercarse = Math.max(a, 0.85); this.practica.acercarse ??= 15; this.recuerda('acercarse'); }
     }
+    if (this.sabe.acercarse && this.habitos.acercarse < 0.5 && this.fuerza < 0.5) this.perdida = true;
     if (this.tope.palanca >= J.LLENA.palanca) this.sabe.palanca = true; this.practica.palanca ??= this.tope.palanca > 0.6 ? 60 : 0;
     for (const x of ['girar', 'erguir', 'patas', 'canica']) {
       const vieja = this.grados[x] === undefined && this.sub[x] === undefined; if (this.sabe[x] || (vieja && this.nivel(x) > 0.94)) { this.sabe[x] = true; this.tope[x] = Math.max(this.tope[x], 0.7); this.grados[x] = J.MOVS[x].niveles.length - 1; this.sub[x] = 1; this.practica[x] ??= 15; }
@@ -114,14 +115,14 @@ J.Caja = class {
     const mas = 1 + 2.2 * this.ahorro(x), e = this.e(x); if (!(x in donde)) donde = this.manias;
     donde[x] = Math.min(1, donde[x] + d * mas); this.practica[x] = (this.practica[x] || 0) + 1;
     Object.assign(e, { hab: J.mezcla(e.hab, Math.max(1, e.seco), 0.25), seco: 0, enf: 0, pico: this.nivel(x), fin: this.t + 70 + Math.random() * 40 });
-    this.sube[x] = 1; this.premiado[x] = this.t; const que = this.avanza(x, sube * this.ritmo * mas, g); this.recuerda(x); return que;
+    this.sube[x] = 1; this.premiado[x] = this.t; const que = this.avanza(x, sube * this.ritmo * mas, g); this.recuerda(x); this.vuelve3(); return que;
   }
   // Llena la barra. Solo cuenta lo que llega al nivel que se está pidiendo; si lo pasa, sube más.
   avanza(x, d, g) {
     const M = J.MOVS[x], v = this.grado(x); if (M.oculto || this.sabe[x] || g < v) return null;
     this.sub[x] = (this.sub[x] || 0) + d * (g > v ? 1.4 : 1); if (this.sub[x] < 0.97) return null;
-    if (v < M.niveles.length - 1) { this.grados[x] = v + 1; this.sub[x] = 0; this.lab.barra?.(this, x, v); return 'sube'; }
-    this.sub[x] = 1; this.sabe[x] = true; this.habitos[x] = Math.max(this.habitos[x], J.LLENA.otra); this.lab.barra?.(this, x, v, true); this.lab.aprendido(this, x); return 'fin';
+    if (v < M.niveles.length - 1) { this.grados[x] = v + 1; this.sub[x] = 0; this.lab.barra?.(this, M.parte || x, v); return 'sube'; }
+    this.sub[x] = 1; this.sabe[x] = true; this.habitos[x] = Math.max(this.habitos[x], J.LLENA.otra); this.lab.barra?.(this, M.parte || x, v, !M.parte); this.lab.aprendido(this, x); return 'fin';
   }
   // Lo ha hecho y no ha caído nada. Primero insiste; después, cada vez que lo hace en balde afloja, a oleadas.
   enBalde(x) {
@@ -130,6 +131,7 @@ J.Caja = class {
     e.enf = Math.min(1, e.enf + 0.15); this.sube[x] = -1;
     let d = ((n - s) * 0.2) / (1 + e.hab * 0.1) / (this.rasgo.terca || 1); if (!this.sabe[x]) this.sub[x] = (this.sub[x] || 0) * 0.8;
     if (x in this.manias) { const m = Math.min(this.manias[x], d); this.manias[x] -= m; d -= m; } if (x in this.habitos) this.habitos[x] -= d;
+    if (x === 'acercarse' && this.sabe[x] && this.habitos[x] < 0.5 && this.fuerza < 0.5) this.perdida = true;
     this.pierde(x);
   }
   // Recuperación espontánea: pasado un rato lo vuelve a probar, cada vez con menos ganas.
@@ -154,11 +156,12 @@ J.Caja = class {
   // Lo que se enseña en el panel: una barra por movimiento, con el nivel que se está pidiendo.
   saberes() {
     const D = this.lab.desc || {};
-    return Object.keys(J.MOVS).filter((x) => { const M = J.MOVS[x]; return (!M.solo || M.solo === this.especie) && (!M.pide || this.ap[M.pide]) && (!M.desc || D[M.desc]) && (x !== 'palanca' || this.ap.palanca || this.sabe.acercarse) && (!M.oculto || this.nivel(x) > 0.12); }).map((x) => {
-      const M = J.MOVS[x], N = M.niveles.length, v = this.grado(x), n = this.barra(x), m = M.imposible ? null : this.momento(x), sabe = !!this.sabe[x], T = this.tope[x] || 0, veces = M.imposible ? 0 : this.porMinuto(x);
-      const llena = x === 'palanca' ? J.LLENA.palanca : J.LLENA.otra, estado = m ? { freno: 'frenado por la descarga', prueba: 'lo prueba otra vez', insiste: 'insiste, aunque no cae nada', baja: 'se va apagando' }[m]
-        : M.imposible ? 'no sube' : x === 'palanca' && !this.ap.palanca ? 'falta la palanca' : sabe ? (n > 0.62 ? 'aprendido' : this.sube[x] === 1 ? 'recuperándolo' : 'casi olvidado') : N > 1 ? `${v + 1} de ${N}` : n > 0.03 ? 'aprendiendo' : '';
-      return { x, nombre: this.nombra(x), barra: M.imposible ? 0 : n, color: sabe || (N > 1 && v === N - 1) ? 'fin' : 'g' + (N > 3 ? v : v === 1 ? 2 : 0), baja: m === 'baja' || m === 'freno', resto: sabe && T > 0.25 ? this.suelo(x) / llena : 0, estado, veces, sabe };
+    return Object.keys(J.MOVS).filter((x) => { const M = J.MOVS[x]; return !M.parte && (!M.solo || M.solo === this.especie) && (!M.pide || this.ap[M.pide]) && (!M.desc || D[M.desc]) && (!M.oculto || this.nivel(x) > 0.12); }).map((x) => {
+      // y = lo que cuenta ahora mismo en esa barra: en la de la palanca, mientras está en las dos primeras fases, es acercarse.
+      const M = J.MOVS[x], N = M.niveles.length, pal = x === 'palanca', v = pal ? this.fase : this.grado(x), y = pal && v < 2 ? 'acercarse' : x, n = this.barra(x), m = M.imposible ? null : this.momento(y), sabe = !!this.sabe[y], T = this.tope[y] || 0, veces = M.imposible ? 0 : this.porMinuto(y);
+      const llena = y === 'palanca' ? J.LLENA.palanca : J.LLENA.otra, estado = pal && this.perdida ? (this.habitos.acercarse < 0.5 ? 'vuelve a enseñárselo' : 'casi no aprieta') : m ? { freno: 'frenado por la descarga', prueba: 'lo prueba otra vez', insiste: 'insiste, aunque no cae nada', baja: 'se va apagando' }[m]
+        : M.imposible ? 'no sube' : y === 'palanca' && !this.ap.palanca ? 'falta la palanca' : sabe ? (n > 0.62 ? 'aprendido' : this.sube[x] === 1 ? 'recuperándolo' : 'casi olvidado') : N > 1 ? `${v + 1} de ${N}` : n > 0.03 ? 'aprendiendo' : '';
+      return { x, nombre: this.nombra(x), barra: M.imposible ? 0 : n, momento: m, color: (sabe && y === x) || (N > 1 && v === N - 1) ? 'fin' : 'g' + (N > 3 ? v : v === 1 ? 2 : 0), baja: m === 'baja' || m === 'freno' || (y !== x && sabe && this.sube.acercarse === -1), resto: sabe && T > 0.25 ? this.suelo(y) / llena : 0, estado, veces, sabe };
     });
   }
   get mania() { return Math.max(...Object.values(this.manias)); }
@@ -174,9 +177,9 @@ J.Caja = class {
   // ---- Qué premia el comedero: la palanca o, con el sensor, cualquier otro movimiento ----
   // Un solo sensor los ve todos. Se pueden elegir los que ya haya aprendido alguna rata.
   // Además moldea: premia lo que pida la barra en ese momento, también acercarse a la palanca (Pear y Legris, 1987).
-  get moldeaSolo() { return !!this.ap.sensor && !!this.ap.comedero && !['EXT', 'RUI', 'TF', 'EVI', 'AUTO', 'CONC'].includes(this.programa) && (this.fuente === 'palanca' ? this.pideCerca : !this.sabe[this.fuente]); }
-  ve(x) { const M = J.MOVS[x]; return x === 'palanca' ? !!this.ap.palanca : !!this.ap.sensor && !!M?.sensor && (!M.solo || M.solo === this.especie); }
-  fuentes() { return Object.keys(J.MOVS).filter((x) => this.ve(x) && (x === 'palanca' || this.sabe[x] || this.lab.ensenado?.[x])); }
+  get moldeaSolo() { return !!this.ap.sensor && !!this.ap.comedero && !['EXT', 'RUI', 'TF', 'EVI', 'AUTO', 'CONC'].includes(this.programa) && (['palanca', 'acercarse'].includes(this.fuente) ? this.pideCerca : !this.sabe[this.fuente]); }
+  ve(x) { const M = J.MOVS[x]; return x === 'palanca' ? !!this.ap.palanca : x === 'acercarse' ? !!this.ap.palanca && !!this.ap.sensor : !!this.ap.sensor && !!M?.sensor && (!M.solo || M.solo === this.especie); }
+  fuentes() { return Object.keys(J.MOVS).filter((x) => this.ve(x) && (x === 'palanca' || x === 'acercarse' || this.sabe[x] || this.lab.ensenado?.[x])); }
   ponFuente(x) { if (!this.ve(x) || this.fuente === x) return; this.fuente = x; if (!['EXT', 'RFC', 'IF', 'RF', 'TF', 'IV', 'RV'].includes(this.programa)) this.programa = 'RFC'; Object.assign(this, { desdeRef: 0, cuentaRef: 0 }); this.sortea(); }
 
   paso(dt) {
@@ -192,7 +195,7 @@ J.Caja = class {
     // Recuperación espontánea: tras un rato sin probar, vuelve a intentarlo.
     if ((this.fuente !== 'palanca' || this.programa === 'EXT' || this.programa === 'RUI') && this.desdeResp > 45) {
       const s = this.suelo('palanca'), a = this.pico - s;
-      if (a > 0.15 && this.tope.palanca > 0.5 && this.fuerza < s + a * 0.15) { this.fuerza = s + a * 0.36; this.pico = s + a * 0.78; this.secas = this.corto; this.desdeResp = 0; this.vuelve = this.t; }
+      if (a > 0.15 && this.tope.palanca > 0.5 && this.fuerza < s + a * 0.15) { this.fuerza = s + a * 0.36; this.pico = s + a * 0.78; this.secas = this.corto; this.desdeResp = 0; this.vuelve = this.t; if (this.habitos.acercarse >= 0.5) this.perdida = false; }
     }
     if (this.ap.luz) { this.relojLuz += dt; this.luzOn = !this.luzModo || this.relojLuz % 24 < 12; } else this.luzOn = false;
     if (this.tonoModo) this.suena(dt); else { this.tono = false; this.supresion = Math.max(0, this.supresion - dt * 0.004); }
@@ -210,7 +213,7 @@ J.Caja = class {
       if (this.accion === a && a.t >= a.dur) { r.z = 0; this.accion = null; if (x && this.t - (this.premiado[x] ?? -99) > a.t) this.enBalde(x); }
     }
     if (!r.anda) r.v = 0;
-    if (this.fuente === 'palanca' && this.moldeaSolo) this.vigila();
+    if (this.fuente === 'acercarse' ? this.ap.comedero : this.fuente === 'palanca' && this.moldeaSolo) this.vigila();
     this.ronda(dt);
     this.rotula();
     r.dobla += (J.limita((J.vuelta(r.ang - ang0) / dt) * 0.16, -0.95, 0.95) + r.mira - r.dobla) * Math.min(1, dt * 7);        // el cuerpo se curva al girar y al mirar a un lado
@@ -237,11 +240,15 @@ J.Caja = class {
   // Zona del suelo que se premia mientras aprende a acercarse. Se va encogiendo.
   // Sin palanca, el sitio es el comedero, que está al lado: así empezaba también Skinner (1938).
   get sitio() { return this.ap.palanca ? J.SITIOS.palanca : J.SITIOS.comer; }
-  nombra(x, v = x === 'acercarse' && this.sabe.acercarse ? 0 : this.grado(x)) { return x === 'acercarse' && !this.ap.palanca ? ['Acercarse al comedero', 'Quedarse justo delante'][v] : J.nivelDe(x, v, this.especie); }
+  // La fase del aprendizaje de la palanca: 0 acercarse, 1 justo delante, 2 apretarla. Si deja de apretar, vuelve a la 0: aún se acerca,
+  // y si sigue sin comida también eso se le pasa. Para apretarla hay que llegar hasta ella, así que lo que aguanta más es acercarse.
+  get fase() { return !this.sabe.acercarse ? this.grado('acercarse') : this.perdida || (this.fuente === 'acercarse' && this.fuerza < 0.3) ? 0 : 2; }
+  nombra(x, v = x === 'palanca' || x === 'acercarse' ? this.fase : this.grado(x)) { if (x === 'acercarse') x = 'palanca'; return x === 'palanca' && v < 2 && !this.ap.palanca ? ['Acercarse al comedero', 'Quedarse justo delante'][v] : J.nivelDe(x, v, this.especie); }
+  vuelve3() { if (this.perdida && (this.habitos.acercarse >= 0.85 || this.fuerza >= 0.5)) this.perdida = false; }
   // Hace falta enseñárselo si aún no sabe, y también si se le ha pasado: al moldear, si deja de salir lo que pedías, se vuelve a pedir menos (Galbicka, 1994).
-  yaVa() { this.habitos.acercarse = 1; this.grados.acercarse = 1; this.sub.acercarse = 1; this.sabe.acercarse = true; this.practica.acercarse = 15; this.recuerda('acercarse'); }
-  get pideCerca() { return !this.sabe.acercarse || (this.habitos.acercarse < 0.5 && this.fuerza < 0.5); }
-  get radio() { return !this.pideCerca ? 0 : this.sabe.acercarse ? 1.3 : J.mezcla(2.3, 0.85, (this.grado('acercarse') + (this.sub.acercarse || 0)) / 2); }
+  yaVa() { this.habitos.acercarse = 1; this.grados.acercarse = 1; this.sub.acercarse = 1; this.sabe.acercarse = true; this.practica.acercarse = 15; this.perdida = false; this.recuerda('acercarse'); }
+  get pideCerca() { return !this.sabe.acercarse || this.perdida; }
+  get radio() { return !this.pideCerca ? (this.fuente === 'acercarse' ? 1.3 : 0) : this.sabe.acercarse ? 1.3 : J.mezcla(2.3, 0.85, (this.grado('acercarse') + (this.sub.acercarse || 0)) / 2); }
   lejos() { return Math.hypot(this.rata.x - this.sitio.x, this.rata.y - this.sitio.y); }
   get come() { return this.comida > 0 || this.accion?.tipo === 'comer'; }
   get ahora() { return !this.come && ((this.radio > 0 && this.lejos() < this.radio) || this.t - this.tocada < 0.5 || (this.hizo && this.hizo.x in this.habitos && !this.sabe[this.hizo.x] && this.hizo.g >= this.grado(this.hizo.x) && this.t - this.hizo.t < 0.4)); }        // para el tutorial: es buen momento
@@ -410,7 +417,14 @@ J.Caja = class {
   }
   // La curva acumulativa: solo palanca. Skinner la sacó del disco de su comedero, así que hacen falta los dos.
   get conCurva() { return !!this.ap.palanca && !!this.ap.comedero; }
-  linea(ref) { this.curva.push([this.t, this.total, ref ? 1 : 0]); if (this.curva.length > 700) this.curva.shift(); }
+  linea(ref) { this.curva.push([this.t, this.total, ref ? 1 : 0]); if (this.curva.length > 700) this.curva.shift(); this.suma(1, ref ? 1 : 0); }
+  // Para verla entera: cuántas veces apretó (n) y cuántas bolitas cayeron (r) en cada tramo de 5 segundos. A la hora se juntan
+  // los tramos de dos en dos, así que siempre cabe toda la historia de la caja. "desde" puede ser negativo: viene de otra sesión.
+  suma(n, r) {
+    const L = (this.larga ||= { paso: 5, desde: this.t, n: [], r: [] }); let i = Math.floor((this.t - L.desde) / L.paso);
+    while (i >= 720) { for (const x of ['n', 'r']) { const v = []; for (let j = 0; j < L[x].length; j += 2) v.push(L[x][j] + (L[x][j + 1] || 0)); L[x] = v; } L.paso *= 2; i = Math.floor((this.t - L.desde) / L.paso); }
+    while (L.n.length <= i) { L.n.push(0); L.r.push(0); } L.n[i] += n; L.r[i] += r;
+  }
   responde(donde) {
     const mira = this.fuente === 'palanca', p = mira ? this.programa : 'EXT', lab = this.lab;        // si el comedero premia otra cosa, la palanca no da nada
     if (donde === 'palanca') this.palancaBaja = 0.16; else this.pulsadorBaja = 0.16;
@@ -429,24 +443,26 @@ J.Caja = class {
     // Aflojar: solo cuando lleva más respuestas sin comida de las que está acostumbrada a hacer.
     const seca = p === 'EXT' || p === 'RUI'; if (['EVI', 'AUTO', 'TF', 'DRL', 'CONC'].includes(p) || this.secas <= (seca ? this.corto : this.tolera)) return;
     if (seca) this.enfado = Math.min(1, this.enfado + 0.1);
-    this.fuerza = Math.max(0.03, Math.min(this.fuerza, this.suelo('palanca')), this.fuerza * (1 - (p === 'RUI' ? 0.024 : seca ? 0.058 : 0.042) / (1 + this.habitual * 0.08) / (this.rasgo.terca || 1))); this.sube.palanca = -1; this.pierde('palanca');
+    const f0 = this.fuerza; this.fuerza = Math.max(0.03, Math.min(this.fuerza, this.suelo('palanca')), this.fuerza * (1 - (p === 'RUI' ? 0.024 : seca ? 0.058 : 0.042) / (1 + this.habitual * 0.08) / (this.rasgo.terca || 1))); this.sube.palanca = -1; this.pierde('palanca');
+    if (this.sabe.acercarse && this.tope.palanca > 0.5 && f0 >= 0.3 && this.fuerza < 0.3) this.perdida = true;
   }
   // El sensor avisa: el suelo puede castigar el movimiento entero y el comedero, pagar lo que se esté pidiendo.
   pega(x) { if (this.castiga !== x || !this.ap.rejilla) return; this.visto = { x, t: this.t }; this.descarga(0.22); this.freno[x] = Math.min(1, (this.freno[x] || 0) + 0.34); this.castigadas[x] = 1; }
   paga(x) { this.visto = { x, t: this.t }; this.cuentaRef++; const ref = this.toca(99) && !!this.ap.comedero && !this.atasco && this.lab.gastaBolita(); this.lab.sensor(this, x, ref); if (ref) { this.entrega(); this.trasPremio(); } return ref; }
   nota(x, g) { if (this.fuente === x && this.programa !== 'TF' && this.paga(x)) { this.gana(x, 0.05 * this.ritmo, { g, sube: 0.12 }); this.accion = null; this.rata.z = 0; } }
-  // Mientras no sepa ir a la palanca, premia que entre en la zona. Si se queda dentro, espera un poco antes de volver a contar.
+  // Mientras no sepa ir a la palanca, o si se ha elegido premiar eso, premia que entre en la zona. Si se queda dentro, espera un poco antes de volver a contar.
   vigila() {
-    const d = this.lejos() < this.radio; if (d && !this.come && (!this.cerca || this.t - this.cerca > 6)) { this.cerca = this.t; if (this.paga('palanca')) { this.premiaCerca(0.5); this.oye(); } } else if (!d) this.cerca = 0;
+    const d = this.lejos() < this.radio; if (d && !this.come && (!this.cerca || this.t - this.cerca > 6)) { this.cerca = this.t; if (this.paga(this.fuente)) { this.premiaCerca(0.5); this.oye(); } } else if (!d) this.cerca = 0;
   }
   // Cada visita a la zona cuenta como una vez que se ha acercado. Si sale de vacío, se le van pasando las ganas, como con lo demás.
   // Ir a por una bolita ya caída no cuenta ni a favor ni en contra. Evitar descargas también vale la pena.
+  // Mientras siga apretando bastante, lo de acercarse no se toca: primero se apaga apretar. El orden es decisión del juego.
   ronda(dt) {
-    const V = this.visita, d = this.lejos() < (this.radio || 1.3);
-    if (!d) { if (V && V.t > 1 && !V.pago) this.enBalde('acercarse'); this.visita = null; return; }
+    const V = this.visita, d = this.lejos() < (this.radio || 1.3), sigue = this.fuerza > 0.3;
+    if (!d) { if (V && V.t > 1 && !V.pago && !sigue) this.enBalde('acercarse'); this.visita = null; return; }
     if (!V) { this.visita = { t: 0, pago: this.come }; if (!this.come && this.t - (this.vino ?? -9) > 3) { this.vino = this.t; this.hechas.push([this.t, 'acercarse']); } return; }
     V.t += dt; if (this.come || this.programa === 'EVI') V.pago = true;
-    if (V.t > 10) { if (!V.pago) this.enBalde('acercarse'); V.t = 1; V.pago = false; }
+    if (V.t > 10) { if (!V.pago && !sigue) this.enBalde('acercarse'); V.t = 1; V.pago = false; }
   }
   entrega() { this.comida++; this.cae = 0.3; this.disco += J.TAU / 8; }
   trasPremio() { this.desdeRef = 0; this.cuentaRef = 0; this.sortea(); }
@@ -456,8 +472,8 @@ J.Caja = class {
     const h = this.habitos; this.gana('acercarse', cerca * 0.5 * this.ritmo, { g: 1, sube: cerca }); this.practica.palanca = (this.practica.palanca || 0) + 1;
     this.fuerza = Math.min(1, this.fuerza + x * this.ritmo * (0.16 + 0.84 * h.acercarse) * (1 - this.fuerza) * (1 + 2.2 * this.ahorro('palanca'))); this.sube.palanca = 1; this.refs++;
     if (this.fuerza > 0.6) { if (!this.primera) this.primera = this.refs; else if (this.olvido.palanca) this.lab.reaprende?.(this, 'palanca', this.refs); this.refs = 0; } this.recuerda('palanca');
-    this.pico = Math.max(this.pico, this.fuerza); this.habitual = J.mezcla(this.habitual, Math.max(1, this.secas), 0.18); this.enfado = 0; this.secas = 0; if (this.fuente === 'palanca') this.trasPremio();
-    if (!this.sabe.palanca && this.fuerza >= J.LLENA.palanca) { this.sabe.palanca = true; this.lab.barra?.(this, 'palanca', 0, true); this.lab.aprendido(this, 'palanca'); return true; } return false;
+    this.vuelve3(); this.pico = Math.max(this.pico, this.fuerza); this.habitual = J.mezcla(this.habitual, Math.max(1, this.secas), 0.18); this.enfado = 0; this.secas = 0; if (this.fuente === 'palanca') this.trasPremio();
+    if (!this.sabe.palanca && this.fuerza >= J.LLENA.palanca) { this.sabe.palanca = true; this.lab.barra?.(this, 'palanca', 2, true); this.lab.aprendido(this, 'palanca'); return true; } return false;
   }
   // Comida que no viene a cuento: refuerza lo que pillara haciendo y le quita sentido a la palanca.
   sinVenir(x, afloja) {
@@ -479,7 +495,7 @@ J.Caja = class {
     }
     else if (cerca) r = this.premiaCerca();
     else if (h?.x === 'palanca' && tarde < 3) r = this.premiaPalanca(tarde);
-    else if (this.lejos() < 1.1) { this.gana('acercarse', 0.05 * this.ritmo); r = { tipo: 'bien', que: 'acercarse', x: 'acercarse', txt: this.ap.palanca ? 'Acercarse ya lo sabe. Ahora espera a que la apriete.' : 'Acercarse ya lo sabe. Le falta una palanca.' }; }
+    else if (this.lejos() < 1.1) { this.gana('acercarse', 0.05 * this.ritmo); r = { tipo: 'bien', que: 'acercarse', x: 'palanca', txt: this.ap.palanca ? 'Acercarse ya lo sabe. Ahora espera a que la apriete.' : 'Acercarse ya lo sabe. Le falta una palanca.' }; }
     else if (h?.x === 'olisquear' && hace < J.MARGEN) r = this.premia('olisquear', 0);
     else {
       const casi = this.radio > 0 && this.lejos() < this.radio * 1.3, antes = this.fuerza; if (!casi) this.resta(D.efecto ? 0.08 : 0.03);
@@ -489,20 +505,27 @@ J.Caja = class {
   }
   // Suena el comedero: deja lo que estuviera haciendo y va a comer.
   oye() { if (['erguir', 'girar', 'asear', 'olisquear', 'quieta', 'explorar', 'pausa'].includes(this.accion?.tipo)) { this.accion = null; this.rata.z = 0; } }
-  marca() { const f = this.curva[this.curva.length - 1]; if (f && this.t - this.tocada < 1.5) f[2] = 1; }
+  marca() { const f = this.curva[this.curva.length - 1]; if (f && !f[2] && this.t - this.tocada < 1.5) { f[2] = 1; this.suma(0, 1); } }
   di(x, que) {                                    // qué ha pasado con la barra, en una frase
-    const nombre = this.nombra(x), pc = Math.round(this.barra(x) * 100);
-    if (que === 'fin') return { tipo: 'fin', que: x, x, txt: x === 'acercarse' ? `¡Aprendido! Ya sabe ir ${this.ap.palanca ? `${this.especie === 'paloma' ? 'al disco' : 'a la palanca'}. Ahora, que ${this.especie === 'paloma' ? 'lo pique' : 'la apriete'}.` : 'a por la comida.'}` : `¡Aprendido! «${nombre}» ya es suyo.` };
+    const ave = this.especie === 'paloma', nombre = this.nombra(x);
+    if (x === 'acercarse') {                       // va en la barra de la palanca
+      const r = { tipo: que ? 'sube' : 'bien', que: x, x: 'palanca' };
+      if (que === 'fin' || que === 'otra') return Object.assign(r, this.ap.palanca ? { txt: `${que === 'fin' ? '¡Barra llena! Ya sabe ir' : 'Ya se acerca otra vez'} ${ave ? 'al disco' : 'a la palanca'}. Ahora, que ${ave ? 'lo pique' : 'la apriete'}.` } : { tipo: 'fin', txt: '¡Aprendido! Ya sabe ir a por la comida.' });
+      return Object.assign(r, { txt: que ? `¡Barra llena! Ahora, «${J.minus(nombre)}».` : this.fase === 2 ? `Acercarse ya lo sabe.${this.fuente === x ? '' : ` Ahora espera a que ${ave ? 'lo pique' : 'la apriete'}.`}` : `${nombre}: ${Math.round(this.barra('palanca') * 100)} %.` });
+    }
+    const pc = Math.round(this.barra(x) * 100);
+    if (que === 'fin') return { tipo: 'fin', que: x, x, txt: `¡Aprendido! «${nombre}» ya es suyo.` };
     if (que === 'sube') return { tipo: 'sube', que: x, x, txt: `¡Barra llena! Ahora, «${J.minus(nombre)}».` };
     return { tipo: 'bien', que: x, x, txt: this.sabe[x] && pc > 97 ? `${nombre}: ya lo sabe. Una bolita de vez en cuando basta.` : `${nombre}: ${pc} %.` };
   }
   premiaPalanca(tarde) {
-    this.marca(); const salto = !this.sabe.acercarse;
+    this.marca(); const salto = !this.sabe.acercarse, f = this.fase;
     const fin = this.refuerza(0.15 * (1 - tarde / 6), salto ? 0.6 : 0.2);         // a los 2 segundos, un tercio menos
-    const r = this.di('palanca', fin ? 'fin' : null); if (salto) r.txt = `Se ha adelantado: ha ${this.especie === 'paloma' ? 'picado el disco' : 'apretado la palanca'} sin que se lo pidieras. Suben las dos barras.`; else if (tarde > 1.2) r.txt = 'Un poco tarde. Cuenta, pero menos.'; return r;
+    const r = fin ? this.di('palanca', 'fin') : f < 2 && this.fase === 2 ? { ...this.di('acercarse', salto ? 'fin' : 'otra'), que: 'palanca' } : this.di('palanca', this.fase > f ? 'sube' : null);
+    if (salto && r.tipo === 'bien') r.txt = `Se ha adelantado: ha ${this.especie === 'paloma' ? 'picado el disco' : 'apretado la palanca'} sin que se lo pidieras. Cuenta el doble que acercarse.`; else if (tarde > 1.2) r.txt = 'Un poco tarde. Cuenta, pero menos.'; return r;
   }
   premiaCerca(parte = 1) {
-    return this.di('acercarse', this.gana('acercarse', 0.14 * this.ritmo * parte, { g: this.grado('acercarse'), sube: J.SUBE * parte }));
+    const antes = this.perdida, q = this.gana('acercarse', 0.14 * this.ritmo * parte, { g: this.grado('acercarse'), sube: J.SUBE * parte }); return this.di('acercarse', antes && !this.perdida ? 'otra' : q);
   }
   premiaCara() { this.gana('patas', 0.15 * this.ritmo); return { tipo: 'casi', que: 'cara', x: 'patas', txt: 'Has premiado lavarse la cara… y lo que sube es lavarse las patas.' }; }
   premia(x, g) {

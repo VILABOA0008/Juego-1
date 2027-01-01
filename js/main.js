@@ -11,7 +11,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   const marca = (el, si) => el.setAttribute('aria-pressed', !!si);
   const p = (J.partida = new J.Partida()); p.cargar();
   const aj = J.lee('skinner-ajustes', { estilo: 'cuaderno', sonido: true, ficha: true });
-  aj.contorno ??= 'todo'; aj.rotulo ??= true; aj.zoom ??= 0;          // para probar, de serie; luego habrá que desbloquearlo
+  aj.contorno ??= 'todo'; aj.rotulo ??= true; aj.zoom ??= 0; aj.curva ??= 1;          // para probar, de serie; luego habrá que desbloquearlo
   const guardaAj = () => J.pon('skinner-ajustes', aj);
   J.estilo = () => J.estilos.find((e) => e.id === aj.estilo) || J.estilos[0];
   let vista = 'caja', sala = 'rata', vel = 1, zonas = [], avisos = [], t = 0, viva = null, tocada = null;        // tocada: la barra que acaba de moverse
@@ -139,7 +139,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     if (!r.ok && mal.length) return `A ${mal[0].animal.nombre} le falta ${p.falta(r, mal[0])}.`;
     const que = v.b > 1 ? `${num(v.a)} de ${num(v.b)}${v.de[0] === '%' ? '' : ' '}${v.de}` : v.de;
     if (!d.juego.min) return `${que[0].toUpperCase()}${que.slice(1)}.`;
-    return `${v.tiempo < 1 ? `Quedan unos ${J.tiempo(v.quedan)}` : v.hecho ? '' : 'Tiempo cumplido'}${v.hecho ? '' : `. ${v.b > 1 ? que : `Falta: ${que}`}`}${mal.length ? `. ${mal.length === 1 ? 'Una caja no cuenta' : `${mal.length} cajas no cuentan`} todavía` : ''}.`;
+    return `${v.tiempo < 1 ? `${r.vel ? `${num(r.vel, 1)} ${r.vel === 1 ? 'dato' : 'datos'} por segundo, quedan unos ${J.tiempo(v.quedan)}` : 'Sin datos ahora mismo'}` : v.hecho ? '' : 'Ya tienes los datos'}${v.hecho ? '' : `. ${v.b > 1 ? que : `Falta: ${que}`}`}${mal.length ? `. ${mal.length === 1 ? 'Una caja no cuenta' : `${mal.length} cajas no cuentan`} todavía` : ''}.`;
   };
 
   const ponHace = () => escribe($('#hace'), `${p.caja.animal.nombre} ${p.caja.rotulo}`);
@@ -162,8 +162,9 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     // Rótulos sobre el dibujo
     // Arriba, la barra que acabas de mover. Al principio, siempre la de la palanca.
     if (tocada && (tocada.k !== k || t > tocada.hasta)) tocada = null;
-    const S = k.saberes(), cual = tocada ? tocada.x : !p.desc.efecto ? (k.pideCerca ? 'acercarse' : 'palanca') : null, suya1 = S.find((x) => x.x === cual), ps = $('#paso'); ps.hidden = lab || !suya1;
+    const S = k.saberes(), cual = tocada ? tocada.x : !p.desc.efecto ? 'palanca' : null, suya1 = S.find((x) => x.x === cual), ps = $('#paso'); ps.hidden = lab || !suya1;
     if (suya1) { escribe(ps.children[0], suya1.nombre); ps.children[1].className = `nivel ${suya1.color}`; ps.children[1].children[0].style.width = `${2 + suya1.barra * 98}%`; }
+    const av = lab ? '' : p.aviso(k); $('#aviso').hidden = !av; escribe($('#aviso'), av);
     $('#hace').hidden = lab || !aj.rotulo; ponHace();
 
     // Caja: en qué está
@@ -175,15 +176,16 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     // Caja: comedero
     const g = J.PROGRAMAS[k.programa], pc = (v) => Math.round(v * 100) + ' %', d = k.dos, auto = !!k.ap.comedero, F = k.fuentes();
     $('#bPrograma').hidden = !auto;
-    $('#bFuente').hidden = !auto || F.length < 2; if (auto && F.length > 1) botones($('#fuentes'), F.map((x) => [x, x === 'palanca' ? (k.especie === 'rata' ? 'La palanca' : 'El disco') : J.entero(x, k.especie), k.fuente === x]), (x) => { aMano(k); k.ponFuente(x); if (k.programa === 'EXT') k.ponPrograma('RFC'); });
+    $('#bFuente').hidden = !auto || F.length < 2; if (auto && F.length > 1) botones($('#fuentes'), F.map((x) => [x, J.fuenteTxt(x, k.especie), k.fuente === x]), (x) => { aMano(k); k.ponFuente(x); if (k.programa === 'EXT') k.ponPrograma('RFC'); });
     $('#programas').hidden = !auto; if (auto) botones($('#programas'), p.programas(k).map((id) => [id, J.nombreProg(id, k.especie, k.fuente), k.programa === id, !k.puede(id), k.puede(id) ? '' : `Necesita: ${J.aparato(J.PROGRAMAS[id].pide).nombre.toLowerCase()}`]), (id) => { aMano(k); k.ponPrograma(id); });
     $('#bEscala').hidden = !auto || !g.escala; if (g.escala) { escribe($('#uEscala'), g.uni === 's' ? 'Segundos' : k.fuente === 'palanca' ? 'Respuestas' : 'Veces'); botones($('#escala'), g.escala.map((n) => [n, String(n), k.n === n]), (n) => { aMano(k); k.ponN(n); }); }
-    const castigables = k.ap.rejilla ? F.filter((x) => x !== 'palanca') : [];
+    const castigables = k.ap.rejilla ? F.filter((x) => x !== 'palanca' && x !== 'acercarse') : [];
     botones($('#modos'), [...[k.ap.luz && 'luzModo', k.ap.golpeador && 'golpeModo', k.ap.altavoz && k.ap.rejilla && 'tonoModo'].filter(Boolean).map((x) => [x, J.MODOS[x], k[x]]), ...castigables.map((x) => ['c:' + x, `Descarga al ${J.minus(J.entero(x, k.especie))}`, k.castiga === x])], (x) => { aMano(k); if (x[1] === ':') { x = x.slice(2); k.castiga = k.castiga === x ? null : x; } else k[x] = !k[x]; });
-    escribe($('#pieProg'), (k.atasco ? 'Atascado: no cae nada. ' : '') + (k.moldeaSolo ? `El sensor le está enseñando: ahora premia «${J.minus(k.nombra(k.fuente === 'palanca' ? 'acercarse' : k.fuente))}». ` : '') + g.largo(k.n) + (k.plantada ? ' Se está plantando: es demasiado para lo que está acostumbrada.' : '') + (k.luzModo ? ` Con la luz apagada no cuenta. Ya la distingue al ${pc(k.discr)}.` : '') + (k.golpeModo ? ' Cada respuesta le da un golpe en las patas.' : '') + (k.tonoModo ? ` El tono la frena al ${pc(k.supresion)}.` : '')
+    escribe($('#pieProg'), (k.atasco ? 'Atascado: no cae nada. ' : '') + (k.moldeaSolo ? `El sensor le está enseñando: ahora premia «${J.minus(k.nombra(k.fuente))}». ` : '') + g.largo(k.n) + (k.plantada ? ' Se está plantando: es demasiado para lo que está acostumbrada.' : '') + (k.luzModo ? ` Con la luz apagada no cuenta. Ya la distingue al ${pc(k.discr)}.` : '') + (k.golpeModo ? ' Cada respuesta le da un golpe en las patas.' : '') + (k.tonoModo ? ` El tono la frena al ${pc(k.supresion)}.` : '')
       + (k.programa === 'RP' ? ` Ahora pide ${k.razonP}.` : '') + (k.programa === 'CONC' && d[0] + d[1] > 20 ? ` El izquierdo se lleva el ${pc(d[0] / (d[0] + d[1]))} de los picotazos y da el ${pc(d[2] / (d[2] + d[3]))} de la comida.` : ''));
     $('#bRegistro').hidden = !p.desc.efecto || !k.conCurva;
-    escribe($('#pieRegistro'), `Cada escalón es ${k.especie === 'rata' ? 'una vez que aprieta la palanca' : 'un picotazo en el disco'} y cada marca naranja, una bolita. Cuanto más empinada, más rápido trabaja.${k.fuente === 'palanca' ? '' : ' Ahora el comedero premia otra cosa, así que se irá quedando plana.'}`);
+    const rato = J.rato(k, aj.curva), ry = J.raya(rato), lej = rato > 180;
+    escribe($('#pieRegistro'), `${lej ? `Sube cada vez que ${k.especie === 'rata' ? 'aprieta la palanca' : 'pica el disco'}. Las marcas naranjas son ratos con bolita` : `Cada escalón es ${k.especie === 'rata' ? 'una vez que aprieta la palanca' : 'un picotazo en el disco'} y cada marca naranja, una bolita`}. Cuanto más empinada, más rápido trabaja. De raya a raya, ${ry < 60 ? `${ry} segundos` : ry === 60 ? '1 minuto' : ry < 3600 ? `${ry / 60} minutos` : ry === 3600 ? '1 hora' : `${ry / 3600} horas`}.${k.fuente === 'palanca' ? '' : ' Ahora el comedero premia otra cosa, así que se irá quedando plana.'}`);
 
     // Caja: lo que hace la rata
     escribe($('#tSaberes'), `Lo que hace ${k.animal.nombre}`); escribe($('#rRasgo'), `${k.rasgo.nombre}. ${k.rasgo.txt} ${J.cuantoAprende(J.aprende(k.animal, p))}.`);
@@ -193,8 +195,8 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
       n.className = `nivel ${x.color}${x.baja ? ' baja' : ''}`; li.className = tocada?.x === x.x && t < tocada.hasta - 3.6 ? (tocada.sube ? 'toca sube' : 'toca') : '';
       n.children[0].style.width = `${x.barra > 0 ? 2 + x.barra * 98 : 0}%`; n.children[1].hidden = x.resto < 0.03; n.children[1].style.left = `${2 + x.resto * 98}%`;
     });
-    const lejana = k.ap.palanca && k.pideCerca && p.desc.moldeamiento && !(k.sabe.acercarse && k.ap.comedero && k.programa === 'EXT'), M0 = S.map((x) => k.momento(x.x)).find(Boolean), resto = S.some((x) => x.resto > 0.03 && x.barra < 0.6);
-    escribe($('#pieSaberes'), !p.desc.moldeamiento ? 'Lo primero, que se acerque. Lo demás lo hace sola de vez en cuando: si le das la bolita justo entonces, lo hará más. Cada barra llena paga 3 $, y la última de cada movimiento, 6 $.' : lejana ? (k.sabe.acercarse ? 'Se le ha pasado lo de ir a la palanca, así que casi no la aprieta. Vuelve a premiar que se acerque.' : `${k.animal.nombre} aún no sabe que ahí pasa algo, y por eso casi no la aprieta. Da la bolita cuando pise la zona marcada.`) : M0 === 'insiste' ? 'Ha dejado de caer comida y lo hace más que antes. Es lo normal: primero insiste.' : M0 === 'prueba' ? 'Llevaba un rato sin hacerlo y lo prueba otra vez, por si acaso.'
+    const lejana = k.ap.palanca && k.pideCerca && p.desc.moldeamiento, M0 = S.map((x) => x.momento).find(Boolean), resto = S.some((x) => x.resto > 0.03 && x.barra < 0.6);
+    escribe($('#pieSaberes'), !p.desc.moldeamiento ? 'Lo primero, que se acerque. Lo demás lo hace sola de vez en cuando: si le das la bolita justo entonces, lo hará más. Cada barra llena paga 3 $, y la última de cada movimiento, 6 $.' : lejana ? (k.perdida ? (k.habitos.acercarse < 0.5 ? 'Ya ni la aprieta ni se acerca. Vuelve a premiar que se acerque y lo recuperará antes que la primera vez.' : 'Ya casi no la aprieta, pero aún se acerca. Si sigue sin comida, también dejará de ir.') : `${k.animal.nombre} aún no sabe que ahí pasa algo, y por eso casi no la aprieta. Da la bolita cuando pise la zona marcada.`) : M0 === 'insiste' ? 'Ha dejado de caer comida y lo hace más que antes. Es lo normal: primero insiste.' : M0 === 'prueba' ? 'Llevaba un rato sin hacerlo y lo prueba otra vez, por si acaso.'
       : resto ? 'La raya es lo que le queda siempre. Si vuelves a premiarlo, lo recupera mucho antes que la primera vez.' : k.fuente === 'palanca' && k.ap.comedero && !['EXT', 'RUI', 'EVI'].includes(k.programa) && S.some((x) => !x.sabe && tocada?.x === x.x && x.x !== 'palanca') ? 'El comedero sigue premiando la palanca y la tiene ocupada. Si lo apagas un rato, hará más esto.' : 'Da la bolita cuando haga lo que quieras y subirá su barra. Al llenarse, pide algo más difícil.');
         const bj = $('#baja'); bj.hidden = p.cajas.length < 2; if (!bj.dataset.seguro) escribe(bj, `Cambiar por otra, ${num(p.precioBaja)} $`); bj.disabled = p.dinero < p.precioBaja;
 
@@ -243,7 +245,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     escribe($('#tDentro'), `${k.animal.nombre} por dentro`);
     const filas = Object.keys(J.MOVS).filter((x) => { const M = J.MOVS[x]; return !M.imposible && (!M.solo || M.solo === k.especie) && (!M.pide || k.ap[M.pide]) && (x !== 'palanca' || k.ap.palanca); }).map((x) => {
       const pal = x === 'palanca', e = k.ext[x], seco = pal ? k.secas : e?.seco || 0, ag = pal ? k.corto : k.aguanta(x);
-      return [k.nombra(x), pc(k.nivel(x)), k.porMinuto(x), `${seco} de ${Math.round(ag)}`, pc(k.suelo(x)), k.practica[x] || 0];
+      return [pal || x === 'acercarse' ? J.fuenteTxt(x, k.especie) : k.nombra(x), pc(k.nivel(x)), k.porMinuto(x), `${seco} de ${Math.round(ag)}`, pc(k.suelo(x)), k.practica[x] || 0];
     });
     tabla($('#dDentro'), ['Movimiento', 'Ganas', 'Por min', 'En balde', 'No baja de', 'Bolitas'], filas);
     escribe($('#dResto'), `Aprende ×${num(J.aprende(k.animal, p), 2)}. Saciada al ${pc(k.saciedad)}. Lleva ${num(k.t / 60, 1)} min en la caja. «En balde» son las veces seguidas sin bolita y las que aguanta antes de aflojar.`);
@@ -252,6 +254,9 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   const pintaContorno = () => botones($('#contorno'), [['todo', 'Todo'], ['palanca', 'Palanca'], ['erguir', 'Levantarse'], ['girar', 'Girar'], ['patas', 'Lavarse'], ['nada', 'Nada']].map(([id, n]) => [id, n, aj.contorno === id]), (id) => { aj.contorno = id; guardaAj(); pintaContorno(); }); pintaContorno();
   $('#oRotulo').checked = aj.rotulo; $('#oRotulo').onchange = (e) => { aj.rotulo = e.target.checked; guardaAj(); pinta(); };
   const acerca = (d) => { aj.zoom = J.limita(aj.zoom + d, 0, J.ZOOM.length - 1); guardaAj(); $('#menos').disabled = !aj.zoom; $('#masZoom').disabled = aj.zoom === J.ZOOM.length - 1; };
+  // La curva: con menos se aleja y se ve más rato; con más, al revés.
+  const aleja = (d) => { aj.curva = J.limita(aj.curva + d, 0, J.RATOS.length - 1); guardaAj(); escribe($('#curvaRato'), J.RATOS[aj.curva][1]); $('#curvaMas').disabled = !aj.curva; $('#curvaMenos').disabled = aj.curva === J.RATOS.length - 1; };
+  $('#curvaMenos').onclick = () => { aleja(1); pinta(); }; $('#curvaMas').onclick = () => { aleja(-1); pinta(); }; aleja(0);
   $('#menos').onclick = () => acerca(-1); $('#masZoom').onclick = () => acerca(1); acerca(0);
   $('#mas50').onclick = () => { p.cobra(50, 'trampas', 'Trampa'); pinta(); }; $('#masBol').onclick = () => { p.bolitas = p.tolva; pinta(); };
   const precio = (a) => { const l = a.juego.max > 1 ? Array.from({ length: Math.min(4, a.juego.max) }, (_, i) => a.juego.coste(i)) : [a.juego.coste(0)]; return `${l.join(', ')} $${a.para === 'caja' && !a.juego.paga ? '. El primero, gratis' : a.juego.max > 4 ? '…' : ''}`; };
@@ -268,9 +273,9 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
 
   // Lo que pide una investigación, en palabras.
   const pide = (d) => {
-    const M = p.monta(p.run(d.id) || { id: d.id, m: {} }), esp = p.especieDe(d), que = esp === 'rata' ? 'una rata' : 'una paloma', usa = esp === 'rata' ? 'la palanca' : 'el disco', l = [];
+    const M = p.monta(p.run(d.id) || { id: d.id, m: {} }), esp = p.especieDe(d), que = esp === 'rata' ? 'una rata' : 'una paloma', l = [];
     if (M.sensor) return 'Pide una rata con comedero automático y el sensor de movimiento.';
-    l.push(M.tarea ? `${que} que ya sepa llevar la canica` : M.sabia ? `${que} que use bien ${usa}` : M.sabe ? `${que} que ya use ${usa}` : que);
+    l.push(que);
     for (const a of M.ap || []) l.push(J.conArt(a));
     if (M.comida) l.push('el comedero automático en marcha'); if (M.prog) l.push(`el comedero en ${M.prog.map((x) => `«${J.nombreProg(x, esp)}»`).join(' o ')}`); if (M.modo) l.push(`«${J.MODOS[M.modo]}» activado`); if (d.juego.pideControl) l.push('otra rata de control');
     return `Pide ${l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0]}.`;
@@ -278,11 +283,15 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   const abreInv = (J.abreInv = (id) => { const d = J.inv(id); if (p.lejos(d)) { abre(`<p class="ano">Más adelante</p><div class="titInv">${J.icono(id)}<h2 id="fTitulo">Todavía no se ve</h2></div><p>Se verá el nombre cuando estés a un paso. Sigue publicando.</p><p class="fin"><button class="gordo">Cerrar</button></p>`); return; } if (p.desc[id]) { if (id === 'espejo') final(d); else ficha(d); return; } viva = id; delete cuerpo.dataset.firma; pintaInv(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; });
   const pintaInv = () => {
     const d = J.inv(viva), e = p.estado(d), r = p.run(viva), j = d.juego; if (e === 'publicada') return;
-    const esp = p.de(p.especieDe(d)), firma = [viva, e, r && [r.cajas, r.control, r.ok, r.auto, r.conControl, r.cajas.map((i) => p.falta(r, p.cajas[i]))].join('|'), esp.map((k) => p.runDe(k)?.id).join(), p.ap.taller].join('/');
+    // Requisito de cada rata: lo que tiene que saber antes de contar.
+    const rq = r || { id: d.id, m: {}, alta: {}, cajas: [] }, pideR = (k) => { const q = p.requisito(rq, k); return q && !q.ok && !r?.cajas.includes(k.i) && !q.mano ? { ...q, ok: q.v >= 1 } : q; }, listo = (k) => { const q = pideR(k); return !q || q.ok; };
+    const esp = p.de(p.especieDe(d)), firma = [viva, e, r && [r.cajas, r.control, r.ok, r.auto, r.conControl, r.cajas.map((i) => p.falta(r, p.cajas[i]))].join('|'), esp.map((k) => [p.runDe(k)?.id, listo(k), p.seEntrena(k), !!k.ap.sensor, p.valeControl(k)]).join(), p.ap.taller].join('/');
     rehaz(cuerpo, firma, () => {
       const cab = `<p class="ano">${{ bloqueada: 'Todavía no', libre: 'Se puede empezar', marcha: 'En marcha', lista: 'Lista para publicar' }[e]}</p><div class="titInv">${J.icono(d.id)}<h2 id="fTitulo">${d.nombre}</h2></div><p class="frase">${j.pista}</p>`;
-      const dura = j.min ? `<p>${pide(d)}</p>` : j.sinCajas ? '' : `<p>${pide(d)} Aquí no cuenta el tiempo, cuenta lo que hagas tú.</p>`;
-      const chip = (k, tipo, si) => { const x = p.runDe(k), de = r && x === r ? (r.control === k.i ? 'de control' : p.falta(r, k) ? `le falta ${p.falta(r, k)}` : 'cuenta') : x ? `en «${J.inv(x.id).nombre}»` : k.fuerza < 0.35 ? 'libre, sin entrenar' : 'libre'; return `<button data-${tipo}="${k.i}" aria-pressed="${si}">${k.animal.nombre}<small>${de}</small></button>`; };
+      const M0 = p.monta(rq), usa = p.especieDe(d) === 'rata' ? 'apretar la palanca' : 'picar el disco', regla = M0.tarea ? 'Que ya sepa llevar la canica. Esto solo se enseña a mano.' : M0.sabia ? `Que tenga llena la barra de ${usa} antes de empezar. Después puede bajar.` : M0.sabe ? `Que haya aprendido a ${usa} y lo siga haciendo.` : 'Ninguno. Vale cualquiera, aunque no sepa nada.';
+      const requisitos = j.sinCajas ? '' : `<h3>Requisito de cada ${p.especieDe(d)}</h3><p>${regla}</p>${r && r.cajas.length && p.requisito(rq, p.cajas[r.cajas[0]]) ? `<ul class="requisitos">${r.cajas.map((i) => { const k = p.cajas[i], q = p.requisito(r, k), va = p.seEntrena(k); return `<li class="${q.ok ? 'si' : ''}" data-rq="${i}"><b>${k.animal.nombre}</b><span></span>${q.ok ? '' : `<div class="nivel g0"><i></i></div>${q.mano ? '' : va ? '' : `<button data-entrena="${i}">Entrenarla sola</button>`}`}</li>`; }).join('')}</ul>` : ''}`;
+      const dura = requisitos + (j.min ? `<h3>Montaje</h3><p>${pide(d)}</p>` : j.sinCajas ? '' : `<h3>Montaje</h3><p>${pide(d)} Aquí no cuenta el tiempo, cuenta lo que hagas tú.</p>`);
+      const chip = (k, tipo, si) => { const x = p.runDe(k), de = r && x === r ? (r.control === k.i ? 'de control' : p.falta(r, k) ? `le falta ${p.falta(r, k)}` : 'cuenta') : x ? `en «${J.inv(x.id).nombre}»` : listo(k) ? 'libre, cumple' : 'libre, aún no cumple'; const no = tipo === 'control' && !si && !p.valeControl(k); return `<button data-${tipo}="${k.i}" aria-pressed="${si}"${no ? ' disabled' : ''}>${k.animal.nombre}<small>${de}</small></button>`; };
       let html = cab;
       // Cuánto tarda según cuántas participen.
       const gente = esp.some((k) => k.especie === 'paloma') ? ['paloma', 'palomas'] : ['rata', 'ratas'], tabla = j.min ? `<h3>Cuánto tarda</h3><ul class="cuanto">${[1, 2, 3, 4].map((x) => `<li${r && Math.min(4, r.ok) === x ? ' class="es"' : ''}><b>${num(j.min / J.EQUIPO[x], j.min / J.EQUIPO[x] < 10 ? 1 : 0)} min</b><span>${x} ${gente[x > 1 ? 1 : 0]}</span></li>`).join('')}</ul>` : '';
@@ -292,13 +301,14 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
         const n = r.cajas.length, eq = !n ? 'Toca al menos una.' : n >= 4 ? 'Con cuatro va a tope. Una quinta no la acelera.' : esp.length > n ? `Toca un nombre para meterla o sacarla. Cada ${gente[0]} solo puede estar en una investigación.` : `No tienes más ${gente[1]}. Con otra caja, de la Tienda, tardaría menos.`;
         const mal = r.cajas.map((i) => p.cajas[i]).find((k) => p.falta(r, k));
         if (!j.sinCajas) html += `<progress id="iBarra" max="1"></progress><p class="como" id="iComo"></p>${dura}<h3>Quién participa${j.min ? `: ${n} de ${esp.length}` : ''}</h3><div class="chips equipo">${esp.map((k) => chip(k, 'caja', r.cajas.includes(k.i))).join('') || '<p class="pie">Todavía no tienes ninguna. Están en la Tienda.</p>'}</div>${j.min ? `<p class="pie">${eq}</p>${tabla}` : ''}
-          ${(p.desc.control || j.pideControl) && j.min ? `<h3>Caja de control</h3><div class="chips equipo">${esp.map((k) => chip(k, 'control', r.control === k.i)).join('')}</div><p class="pie">${j.pideControl ? 'Hace falta. Su comedero se queda apagado.' : 'Opcional. Una igual que las demás, pero con el comedero apagado. Al tener con qué comparar, se tarda un cuarto menos.'}</p>` : ''}`;
+          ${(p.desc.control || j.pideControl) && j.min ? `<h3>Caja de control</h3><div class="chips equipo">${esp.map((k) => chip(k, 'control', r.control === k.i)).join('')}</div><p class="pie">${j.pideControl ? 'Hace falta. También tiene que saber apretar la palanca, y su comedero se queda apagado.' : 'Opcional. Una que también sepa, pero con el comedero apagado. Con ella llega un tercio más de datos por segundo.'}</p>` : ''}`;
         const taller = p.ap.taller && !j.sinCajas && n && j.min;
         html += `<p class="fin">${e === 'lista' ? '<button class="gordo" data-publica>Publicar</button>' : ''}${taller && e !== 'lista' ? `<button class="${mal && !r.auto ? 'gordo' : ''}" data-prepara ${r.auto ? 'aria-pressed="true"' : ''}>${r.auto ? 'El taller las mantiene a punto' : 'Preparar las cajas'}</button>` : ''}${mal ? `<button data-ve="${mal.i}">Ir a la caja de ${mal.animal.nombre}</button>` : ''}<button data-cierra>Cerrar</button></p>`;
       }
       cuerpo.innerHTML = html;
     });
     if (r && $('#iBarra')) { $('#iBarra').value = p.avance(r).total; escribe($('#iComo'), como(r)); }
+    if (r) cuerpo.querySelectorAll('[data-rq]').forEach((li) => { const k = p.cajas[+li.dataset.rq], q = p.requisito(r, k), i = li.querySelector('.nivel i'); if (!q) return; if (i) i.style.width = `${q.v > 0 ? 2 + q.v * 98 : 0}%`; escribe(li.querySelector('span'), q.ok ? 'Cumple' : q.mano ? `${Math.round(q.v * 100)} %, a mano` : !p.seEntrena(k) ? `${Math.round(q.v * 100)} %, parada` : k.fase < 2 ? (k.ap.sensor ? 'El sensor le enseña a acercarse' : 'Sin sensor: enséñale a acercarse') : `${Math.round(q.v * 100)} %, aprende sola`); });
   };
   // Una rata sin nada que hacer: a qué experimento se suma, y cuánto lo acorta, o cuál empieza.
   const abreLibre = (k) => {
@@ -320,6 +330,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     if (D.inv) return abreInv(D.inv);
     if (D.ve) return aLaCaja(+D.ve);
     if (D.empieza !== undefined) { const id = viva; p.empieza(id); suena(620, true); if (J.inv(id).juego.sinCajas) p.publicar(id); }
+    if (D.entrena) p.entrena(p.cajas[+D.entrena]);
     if (D.caja) p.asigna(r, p.cajas[+D.caja]);
     if (D.control) p.ponControl(r, p.cajas[+D.control]);
     if (D.prepara !== undefined) { r.auto = !r.auto; if (r.auto) p.prepara(r); }
@@ -374,7 +385,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     }
     const v = aj.contorno !== 'nada' && p.caja.vale, contorno = !!v && (aj.contorno === 'todo' || aj.contorno === v || (aj.contorno === 'patas' && v === 'cara') || (aj.contorno === 'palanca' && v === 'acercarse'));
     J.escenaCaja(cv, est, p.caja, t, { avisos, contorno, zoom: J.ZOOM[aj.zoom] || 1 }); ponHace();       // el texto cambia a la vez que el dibujo
-    J.enLienzo($('#registro'), (c, w, h) => J.registro(c, p.caja, 0, 0, w, h, { ventana: w < 420 ? 60 : 90, tope: 40 }));
+    J.enLienzo($('#registro'), (c, w, h) => J.registro(c, p.caja, 0, 0, w, h, { ventana: J.rato(p.caja, aj.curva) }));
   };
   let antes = performance.now(), reloj = 0, guarda = 0, proximo = 0;
   const cuadro = (ahora) => {

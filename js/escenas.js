@@ -84,7 +84,7 @@ J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, rotulo = () => nul
       const g = camara(c); g.n = 500; J.capaViva(g, k, t);
       if (k.conCurva) J.registro(c, k, x, y, a, b, { ventana: 60, tope: 50, mini: true }); else { c.fillStyle = '#1b1713'; c.fillRect(x, y, a, b); }
       c.font = `600 ${f}px ${J.LETRA}`; const q = rotulo(k), justo = b < f * 2.5;      // en qué investigación está; en naranja si le falta algo. Si no cabe, solo el color
-      c.textAlign = 'left'; c.fillStyle = justo && q && !q[1] ? '#f2b04e' : '#efe5cf'; c.fillText(k.animal.nombre + (k.atasco ? ': atascado' : ''), x + 5, y + f + 1);
+      c.textAlign = 'left'; c.fillStyle = justo && q && !q[1] ? '#f2b04e' : '#efe5cf'; const nv = k.atasco ? ': atascado' : J.partida?.aviso(k) ? (k.perdida ? ': la olvidó' : k.fase < 2 ? ': sin moldear' : ': a medias') : ''; c.fillText(k.animal.nombre + (c.measureText(k.animal.nombre + nv).width < a - 8 ? nv : nv && ' !'), x + 5, y + f + 1);
       if (q && !justo) { c.font = `${f * 0.86}px ${J.LETRA}`; c.fillStyle = q[1] ? '#a9cdbb' : '#f2b04e'; let s = q[0]; while (s.length > 4 && c.measureText(s).width > a - 10) s = `${s.slice(0, -2).trimEnd()}…`; c.fillText(s, x + 5, y + f * 2.05 + 1); }
       if (z.i === marca) { c.strokeStyle = '#d9a441'; c.lineWidth = 2.5; c.strokeRect(3, 3, cw - 6, ch - 6); }
     }
@@ -102,29 +102,43 @@ J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, rotulo = () => nul
   return zonas;
 };
 
+// Cuánto rato enseña la curva, en segundos. 0 = desde el principio.
+J.RATOS = [[30, '30 segundos'], [60, '1 minuto'], [180, '3 minutos'], [600, '10 minutos'], [1800, '30 minutos'], [3600, '1 hora'], [0, 'Todo']];
+J.rato = (k, i) => J.RATOS[i][0] || Math.max(60, k.larga ? k.t - k.larga.desde : 0);
+J.RAYAS = [5, 10, 30, 60, 300, 600, 1800, 3600, 7200];
+J.raya = (ventana) => J.RAYAS.find((s) => ventana / s <= 12) || 14400;        // cada cuánto va una raya de arriba abajo
 // Registro acumulativo: cada respuesta sube un escalón; al llegar arriba, la pluma vuelve abajo.
+// Con ratos largos va por tramos y la altura se ajusta a lo que haya apretado: si no, serían todo subidas y bajadas de la pluma.
 J.registro = (c, k, x, y, w, h, { ventana = 75, tope = 60, mini = false } = {}) => {
+  const largo = ventana > 180 && k.larga; let v;
+  if (largo) {
+    const L = k.larga, desde = k.t - ventana; let m = k.total; v = [];
+    for (let i = L.n.length - 1; i >= 0; i--) { const fin = Math.min(k.t, L.desde + (i + 1) * L.paso); if (fin < desde) break; v.push([fin, m, L.r[i], L.n[i]]); m -= L.n[i]; }
+    v.reverse();
+  } else { let ini = k.curva.length; while (ini > 0 && k.curva[ini - 1][0] > k.t - ventana) ini--; v = k.curva.slice(ini); }
+  if (!mini) {                                   // que la pluma no vuelva abajo más de dos o tres veces; con margen, para que la altura no baile
+    const T = [40, 100, 250, 500, 1000, 2500, 5000, 10000, 25000], n = v.length ? k.total - v[0][1] + (v[0][3] ?? 1) : 0, E = k.altura?.de === ventana ? k.altura : (k.altura = { de: J.RATOS.some((r) => r[0] === ventana) ? ventana : 0, i: 0 });
+    while (E.i < T.length - 1 && n > T[E.i] * 2.5) E.i++; while (E.i > 0 && n < T[E.i - 1] * 2) E.i--; tope = T[E.i];
+  }
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
   c.fillStyle = '#1b1713'; c.fillRect(x, y, w, h);
   if (!mini) {
     c.strokeStyle = 'rgba(239,229,207,.09)'; c.lineWidth = 1; c.beginPath();
-    for (let s = Math.floor(k.t / 10) * 10; s > k.t - ventana; s -= 10) { const X = x + w * (1 - (k.t - s) / ventana) - w * 0.03; c.moveTo(X, y); c.lineTo(X, y + h); }
+    const cada = J.raya(ventana); for (let s = Math.floor(k.t / cada) * cada; s > k.t - ventana; s -= cada) { const X = x + w * (1 - (k.t - s) / ventana) - w * 0.03; c.moveTo(X, y); c.lineTo(X, y + h); }
     c.stroke();
   }
   const X = (t) => x + w * 0.97 * (1 - (k.t - t) / ventana), Y = (n) => y + h - 3 - ((n % tope) / tope) * (h - 8);
   c.strokeStyle = '#efe5cf'; c.lineWidth = mini ? 1.2 : 1.8; c.lineJoin = 'round'; c.beginPath();
-  let ini = k.curva.length; while (ini > 0 && k.curva[ini - 1][0] > k.t - ventana) ini--;
-  const v = k.curva.slice(ini);
-  let n = v.length ? v[0][1] - 1 : k.total; c.moveTo(x, Y(n));
+  let n = v.length ? v[0][1] - (v[0][3] ?? 1) : k.total; c.moveTo(x, Y(n));
   for (const [t, m] of v) {
-    c.lineTo(X(t), Y(n));
+    if (!largo) c.lineTo(X(t), Y(n));
     if (Math.floor(m / tope) !== Math.floor(n / tope)) c.lineTo(X(t), y + 3);
     c.lineTo(X(t), Y(m)); n = m;
   }
   c.lineTo(X(k.t), Y(n)); c.stroke();
   c.strokeStyle = '#e8a93a'; c.lineWidth = mini ? 1 : 1.6; c.beginPath();
-  const l = mini ? 3.5 : 7;
-  for (const [t, m, r] of v) if (r) { c.moveTo(X(t), Y(m)); c.lineTo(X(t) + l, Y(m) + l); }
+  const l = mini ? 3.5 : largo ? 5 : 7; let ult = -99;
+  for (const [t, m, r] of v) if (r && (!largo || X(t) - ult >= 6)) { ult = X(t); c.moveTo(X(t), Y(m)); c.lineTo(X(t) + l, Y(m) + l); }
   c.stroke();
   c.fillStyle = '#e8a93a'; c.beginPath(); c.arc(X(k.t), Y(n), mini ? 2 : 3.5, 0, J.TAU); c.fill();
   c.restore();
