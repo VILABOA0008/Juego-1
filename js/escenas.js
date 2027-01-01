@@ -84,7 +84,7 @@ J.escenaLab = (cv, est, cajas, t, { hueco = null, marca = -1, rotulo = () => nul
       const g = camara(c); g.n = 500; J.capaViva(g, k, t);
       if (k.conCurva) J.registro(c, k, x, y, a, b, { ventana: 60, tope: 50, mini: true }); else { c.fillStyle = '#1b1713'; c.fillRect(x, y, a, b); }
       c.font = `600 ${f}px ${J.LETRA}`; const q = rotulo(k), justo = b < f * 2.5;      // en qué investigación está; en naranja si le falta algo. Si no cabe, solo el color
-      c.textAlign = 'left'; c.fillStyle = justo && q && !q[1] ? '#f2b04e' : '#efe5cf'; const nv = k.atasco ? ': atascado' : J.partida?.aviso(k) ? (k.perdida ? ': la olvidó' : k.fase < 2 ? ': sin moldear' : ': a medias') : ''; c.fillText(k.animal.nombre + (c.measureText(k.animal.nombre + nv).width < a - 8 ? nv : nv && ' !'), x + 5, y + f + 1);
+      c.textAlign = 'left'; c.fillStyle = justo && q && !q[1] ? '#f2b04e' : '#efe5cf'; const nv = k.atasco ? ': atascado' : J.partida?.aviso(k) ? (k.perdida ? (k.especie === 'paloma' ? ': ya no pica' : ': ya no aprieta') : k.fase < 2 ? ': sin moldear' : ': a medias') : ''; c.fillText(k.animal.nombre + (c.measureText(k.animal.nombre + nv).width < a - 8 ? nv : nv && ' !'), x + 5, y + f + 1);
       if (q && !justo) { c.font = `${f * 0.86}px ${J.LETRA}`; c.fillStyle = q[1] ? '#a9cdbb' : '#f2b04e'; let s = q[0]; while (s.length > 4 && c.measureText(s).width > a - 10) s = `${s.slice(0, -2).trimEnd()}…`; c.fillText(s, x + 5, y + f * 2.05 + 1); }
       if (z.i === marca) { c.strokeStyle = '#d9a441'; c.lineWidth = 2.5; c.strokeRect(3, 3, cw - 6, ch - 6); }
     }

@@ -21,20 +21,22 @@
 //   escala = valores que se pueden elegir; n = el de partida
 J.PROGRAMAS = {
   EXT: { nombre: 'Apagado', largo: () => 'El comedero no hace nada. Solo caen las bolitas que des tú.' },
-  RFC: { nombre: 'Con cada palanca', ave: 'Con cada picotazo', largo: () => 'Cada respuesta tiene bolita. Aprende rápido, gasta mucho y se harta.' },
-  RUI: { nombre: 'Solo el ruido', largo: () => 'El comedero suena con cada respuesta, pero no cae nada.', desc: 'extincion' },
-  IF: { nombre: 'Intervalo fijo', escala: [10, 20, 40, 60], n: 20, uni: 's', largo: (n) => `Bolita a la primera respuesta pasados ${n} segundos.`, desc: 'registro' },
-  RF: { nombre: 'Razón fija', escala: [2, 5, 10, 20, 40], n: 2, uni: 'resp.', largo: (n) => `Bolita cada ${n} respuestas. Si subes de golpe, se planta.`, desc: 'intervalo' },
+  RFC: { nombre: 'Cada vez que apriete', ave: 'Cada vez que pique', largo: (n, h) => `Cae una bolita cada vez que ${h}. Así aprende rápido, pero gasta muchas bolitas y se harta de comer.` },
+  RUI: { nombre: 'Solo el ruido', largo: (n, h) => `El comedero suena cada vez que ${h}, pero no cae nada.`, desc: 'extincion' },
+  IF: { nombre: 'Intervalo fijo', escala: [10, 20, 40, 60], n: 20, uni: 's', largo: (n, h) => `Después de cada bolita hay una espera de ${n} segundos. La siguiente cae la primera vez que ${h} pasado ese tiempo.`, desc: 'registro' },
+  RF: { nombre: 'Razón fija', escala: [2, 5, 10, 20, 40], n: 2, uni: 'resp.', largo: (n, h) => `Hace falta que ${h} ${n} veces para cada bolita. Si subes el número de golpe, dejará de hacerlo.`, desc: 'intervalo' },
   TF: { nombre: 'Por reloj', escala: [10, 20, 40], n: 10, uni: 's', largo: (n) => `Una bolita cada ${n} segundos, haga lo que haga.`, desc: 'intervalo' },
-  IV: { nombre: 'Intervalo variable', escala: [10, 20, 40], n: 20, uni: 's', largo: (n) => `Bolita tras un tiempo que cambia, ${n} segundos de media.`, desc: 'razon' },
-  RV: { nombre: 'Razón variable', escala: [5, 10, 20, 40], n: 5, uni: 'resp.', largo: (n) => `Bolita tras un número de respuestas que cambia, ${n} de media.`, desc: 'razon' },
-  DRL: { nombre: 'Paciencia', escala: [4, 8, 12], n: 8, uni: 's', largo: (n) => `Solo cuenta si han pasado ${n} segundos desde la respuesta anterior.`, desc: 'variables' },
-  RP: { nombre: 'Razón progresiva', largo: () => 'Cada bolita cuesta más respuestas que la anterior, hasta que se planta.', desc: 'variables' },
-  EVI: { nombre: 'Evitación', largo: () => 'Sin comida. Cada respuesta retrasa 8 segundos la próxima descarga.', desc: 'ansiedad', pide: 'rejilla', solo: 'rata' },
-  AUTO: { nombre: 'Luz y grano', largo: () => 'El disco se enciende y luego cae grano, haga lo que haga.', desc: 'palomar', solo: 'paloma' },
-  CONC: { nombre: 'Dos discos', largo: () => 'El de la izquierda paga el triple que el de la derecha.', desc: 'palomar', pide: 'disco2', solo: 'paloma' },
+  IV: { nombre: 'Intervalo variable', escala: [10, 20, 40], n: 20, uni: 's', largo: (n, h) => `Después de cada bolita hay una espera que cambia siempre, de ${n} segundos de media. La siguiente cae la primera vez que ${h} pasado ese tiempo.`, desc: 'razon' },
+  RV: { nombre: 'Razón variable', escala: [5, 10, 20, 40], n: 5, uni: 'resp.', largo: (n, h) => `Hace falta que ${h} varias veces para cada bolita. Cuántas cambia siempre: ${n} de media.`, desc: 'razon' },
+  DRL: { nombre: 'Paciencia', escala: [4, 8, 12], n: 8, uni: 's', largo: (n, h) => `Cae una bolita cuando ${h}, pero solo si llevaba al menos ${n} segundos sin hacerlo. Si se adelanta, la espera vuelve a empezar.`, desc: 'variables' },
+  RP: { nombre: 'Razón progresiva', largo: (n, h) => `Para cada bolita hace falta que ${h} más veces que para la anterior, hasta que lo deja.`, desc: 'variables' },
+  EVI: { nombre: 'Evitación', largo: () => 'No hay comida. Cada vez que aprieta la palanca, la próxima descarga se retrasa 8 segundos.', desc: 'ansiedad', pide: 'rejilla', solo: 'rata' },
+  AUTO: { nombre: 'Luz y grano', largo: () => 'El disco se enciende y luego cae grano, haga lo que haga la paloma.', desc: 'palomar', solo: 'paloma' },
+  CONC: { nombre: 'Dos discos', largo: () => 'El disco de la izquierda da el triple de comida que el de la derecha.', desc: 'palomar', pide: 'disco2', solo: 'paloma' },
 };
 J.nombreProg = (id, especie, fuente = 'palanca') => (id === 'RFC' && fuente !== 'palanca' ? { acercarse: 'Cada vez que se acerque', erguir: 'Cada vez que se estire', girar: 'Con cada vuelta', patas: 'Cada vez que se lave' }[fuente] : (especie === 'paloma' && J.PROGRAMAS[id].ave) || J.PROGRAMAS[id].nombre);
+// Para explicar un programa: «cada vez que…» lo que esté premiando el comedero.
+J.queHaga = (x, especie) => ({ palanca: especie === 'paloma' ? 'pique el disco' : 'apriete la palanca', acercarse: especie === 'paloma' ? 'se acerque al disco' : 'se acerque a la palanca', erguir: 'se estire hasta arriba', girar: 'dé la vuelta entera', patas: especie === 'paloma' ? 'se atuse las plumas' : 'se lave' }[x] || 'lo haga');
 J.MODOS = { luzModo: 'Solo con luz', golpeModo: 'Golpe al apretar', tonoModo: 'Tono y descarga' };
 J.CONDUCTAS = {
   rata: { palanca: 'apretar la palanca', pulsador: 'apretar el botón', acercarse: 'acercarse a la palanca', girar: 'dar vueltas', asear: 'acicalarse', erguir: 'ponerse de pie', olisquear: 'olisquear el suelo', rueda: 'correr en la rueda', beber: 'beber', canica: 'jugar con la canica' },
@@ -495,11 +497,11 @@ J.Caja = class {
     }
     else if (cerca) r = this.premiaCerca();
     else if (h?.x === 'palanca' && tarde < 3) r = this.premiaPalanca(tarde);
-    else if (this.lejos() < 1.1) { this.gana('acercarse', 0.05 * this.ritmo); r = { tipo: 'bien', que: 'acercarse', x: 'palanca', txt: this.ap.palanca ? 'Acercarse ya lo sabe. Ahora espera a que la apriete.' : 'Acercarse ya lo sabe. Le falta una palanca.' }; }
+    else if (this.lejos() < 1.1) { this.gana('acercarse', 0.05 * this.ritmo); r = { tipo: 'bien', que: 'acercarse', x: 'palanca', txt: this.ap.palanca ? `Ya sabe acercarse. Ahora espera a que ${J.queHaga('palanca', this.especie)}.` : 'Ya sabe acercarse al comedero. Ahora hace falta una palanca.' }; }
     else if (h?.x === 'olisquear' && hace < J.MARGEN) r = this.premia('olisquear', 0);
     else {
       const casi = this.radio > 0 && this.lejos() < this.radio * 1.3, antes = this.fuerza; if (!casi) this.resta(D.efecto ? 0.08 : 0.03);
-      r = casi ? { tipo: 'casi', txt: 'Casi: se ha quedado al borde de la zona.' } : { tipo: 'mal', que: 'fallo', txt: `A destiempo: no estaba haciendo nada en concreto.${antes > this.fuerza && antes > 0.15 ? ' La palanca pierde algo de sentido.' : ''}` };
+      r = casi ? { tipo: 'casi', txt: 'Casi: se ha quedado al borde de la zona.' } : { tipo: 'mal', que: 'fallo', txt: `A destiempo: no estaba haciendo nada en concreto.${antes > this.fuerza && antes > 0.15 ? ` Ahora tiene menos claro que la comida viene ${this.especie === 'paloma' ? 'del disco' : 'de la palanca'}.` : ''}` };
     }
     this.entrega(); this.oye(); return r;
   }
@@ -511,10 +513,10 @@ J.Caja = class {
     if (x === 'acercarse') {                       // va en la barra de la palanca
       const r = { tipo: que ? 'sube' : 'bien', que: x, x: 'palanca' };
       if (que === 'fin' || que === 'otra') return Object.assign(r, this.ap.palanca ? { txt: `${que === 'fin' ? '¡Barra llena! Ya sabe ir' : 'Ya se acerca otra vez'} ${ave ? 'al disco' : 'a la palanca'}. Ahora, que ${ave ? 'lo pique' : 'la apriete'}.` } : { tipo: 'fin', txt: '¡Aprendido! Ya sabe ir a por la comida.' });
-      return Object.assign(r, { txt: que ? `¡Barra llena! Ahora, «${J.minus(nombre)}».` : this.fase === 2 ? `Acercarse ya lo sabe.${this.fuente === x ? '' : ` Ahora espera a que ${ave ? 'lo pique' : 'la apriete'}.`}` : `${nombre}: ${Math.round(this.barra('palanca') * 100)} %.` });
+      return Object.assign(r, { txt: que ? `¡Barra llena! Ahora, «${J.minus(nombre)}».` : this.fase === 2 ? `Ya sabe acercarse.${this.fuente === x ? '' : ` Ahora espera a que ${J.queHaga('palanca', this.especie)}.`}` : `${nombre}: ${Math.round(this.barra('palanca') * 100)} %.` });
     }
     const pc = Math.round(this.barra(x) * 100);
-    if (que === 'fin') return { tipo: 'fin', que: x, x, txt: `¡Aprendido! «${nombre}» ya es suyo.` };
+    if (que === 'fin') return { tipo: 'fin', que: x, x, txt: `¡Aprendido! Ya sabe ${J.minus(nombre)}.` };
     if (que === 'sube') return { tipo: 'sube', que: x, x, txt: `¡Barra llena! Ahora, «${J.minus(nombre)}».` };
     return { tipo: 'bien', que: x, x, txt: this.sabe[x] && pc > 97 ? `${nombre}: ya lo sabe. Una bolita de vez en cuando basta.` : `${nombre}: ${pc} %.` };
   }

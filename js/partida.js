@@ -89,7 +89,7 @@ J.Partida = class {
     if ((M.sabe || M.sabia || M.prog || M.comida) && k.fuente !== 'palanca') return `que el comedero vuelva a premiar ${k.especie === 'rata' ? 'la palanca' : 'el disco'}`;
     if (((M.prog && !M.prog.includes('EXT')) || M.comida) && !k.ap.comedero) return 'el comedero automático';
     const q = this.requisito(r, k); if (q && !q.ok) return q.txt;
-    if (M.prog && !M.prog.includes(k.programa) && !(k.atasco && M.prog.includes('EXT'))) return `el comedero en ${M.prog.map((x) => `«${J.nombreProg(x, k.especie)}»`).join(' o ')}`;
+    if (M.prog && !M.prog.includes(k.programa) && !(k.atasco && M.prog.includes('EXT'))) return `poner el comedero en ${M.prog.map((x) => `«${J.nombreProg(x, k.especie)}»`).join(' o ')}`;
     if (M.comida && ['EXT', 'RUI', 'EVI'].includes(k.programa)) return 'que el comedero dé comida';
     if (M.modo && !k[M.modo]) return `activar «${J.MODOS[M.modo]}»`;
     if (M.sin && k[M.sin]) return `apagar «${J.MODOS[M.sin]}»`;
@@ -191,7 +191,7 @@ J.Partida = class {
   }
 
   // Lo aprendido se va si deja de haber comida, y vuelve mucho antes que la primera vez.
-  olvida(k, x) { this.anota(`${k.animal.nombre} ${x === 'palanca' ? 'casi ha dejado de' : 'se está olvidando de'} ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x]}. Hace rato que no le vale de nada.`); }
+  olvida(k, x) { this.anota(`${k.animal.nombre} ${x === 'palanca' ? 'casi ha dejado de' : 'se está olvidando de'} ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x]}. Hace rato que no le cae comida por hacerlo.`); }
   reaprende(k, x, n) {
     this.anota(`${k.animal.nombre} vuelve a ${J.CONDUCTAS[k.especie][x === 'patas' ? 'asear' : x]}${n ? ` tras ${n} bolitas${k.primera > n ? `. La primera vez hicieron falta ${k.primera}` : ''}` : ', y mucho antes que la primera vez'}.`);
     if (x === 'palanca') { const r = this.apunta(k, 'vuelta'); if (r && r.control !== k.i) Object.assign(r.m, { antes: k.primera, ahora: n }); }
@@ -277,12 +277,12 @@ J.Partida = class {
     const k0 = this.cajas[0], lista = this.marcha.find((r) => this.lista(r));
     if (lista) return { txt: `Ya puedes publicar «${J.inv(lista.id).nombre}».`, ir: lista.id, bien: true };
     if (this.fin) return { txt: 'No queda nada por publicar. Lo demás es costumbre.' };
-    if (this.run('moldeamiento')) { const v = this.avance(this.run('moldeamiento')); return { txt: `${v.a ? 'Ya se acerca. Ahora da la bolita solo cuando esté justo delante del comedero.' : 'Enséñale a acercarse al comedero. Da la bolita cuando pise la zona marcada.'}`, a: k0.sabe.acercarse ? 1 : (k0.grado('acercarse') + (k0.sub.acercarse || 0)) / 2, b: 1, ir: 'moldeamiento' }; }
-    if (!k0.ap.palanca) { const c = J.aparato('palanca').juego.coste(); return { txt: this.dinero >= c ? 'Ya puedes comprar la palanca. Abre todo lo demás.' : `Reúne ${c} $ para la palanca. Cada barra que llenas paga.`, tienda: true, bien: this.dinero >= c }; }
+    if (this.run('moldeamiento')) { const v = this.avance(this.run('moldeamiento')); return { txt: `${v.a ? 'Ya se acerca. Ahora da la bolita solo cuando esté justo delante del comedero.' : 'Enseña a la rata a acercarse al comedero. Da la bolita cuando pise la zona marcada.'}`, a: k0.sabe.acercarse ? 1 : (k0.grado('acercarse') + (k0.sub.acercarse || 0)) / 2, b: 1, ir: 'moldeamiento' }; }
+    if (!k0.ap.palanca) { const c = J.aparato('palanca').juego.coste(); return { txt: this.dinero >= c ? 'Ya puedes comprar la palanca. Abre todo lo demás.' : `Reúne ${c} $ para la palanca. Cada barra que llenas da dinero.`, tienda: true, bien: this.dinero >= c }; }
     if (this.run('efecto') && k0.pideCerca) return { txt: 'La rata no sabe para qué sirve la palanca. Da la bolita cuando pise la zona marcada.', a: (k0.grado('acercarse') + (k0.sub.acercarse || 0)) / 2, b: 1, ir: 'efecto' };
-    if (this.run('efecto')) { const v = this.avance(this.run('efecto')); return { txt: `Da la bolita justo cuando apriete la palanca: ${v.a} de ${v.b}.`, a: v.total, b: 1, ir: 'efecto' }; }
-    if (this.cajas.length === 1 && !k0.ap.comedero && this.hay(J.aparato('comedero'), k0)) { const c = J.aparato('comedero').juego.coste(); return { txt: this.dinero >= c ? 'Ya puedes comprar el comedero automático. Premiará la palanca sin ti.' : `Reúne ${c} $ para el comedero automático: premiará la palanca sin ti.`, tienda: true, bien: this.dinero >= c }; }
-    if (this.bolitas < 6 && !this.ap.prensa) return { txt: 'Se acaban las bolitas. Fabrica más, o la rata dejará de apretar.', mal: true };
+    if (this.run('efecto')) { const v = this.avance(this.run('efecto')); return { txt: `Da la bolita justo cuando la rata apriete la palanca: ${v.a} de ${v.b}.`, a: v.total, b: 1, ir: 'efecto' }; }
+    if (this.cajas.length === 1 && !k0.ap.comedero && this.hay(J.aparato('comedero'), k0)) { const c = J.aparato('comedero').juego.coste(); return { txt: this.dinero >= c ? 'Ya puedes comprar el comedero automático. Dará la bolita por ti cuando la rata apriete la palanca.' : `Reúne ${c} $ para el comedero automático: dará la bolita por ti cuando la rata apriete la palanca.`, tienda: true, bien: this.dinero >= c }; }
+    if (this.bolitas < 6 && !this.ap.prensa) return { txt: 'Se acaban las bolitas. Fabrica más, o la rata dejará de apretar la palanca.', mal: true };
     const libres = this.libres(), ociosas = this.cajas.filter((k) => !this.runDe(k) && libres.some((d) => d.juego.sinCajas || this.especieDe(d) === k.especie));
     for (const r of this.marcha) {
       const d = J.inv(r.id); if (d.juego.sinCajas) continue;
@@ -292,8 +292,8 @@ J.Partida = class {
     }
     if (libres.length && (ociosas.length || !this.marcha.length)) return { txt: libres.length === 1 ? `Puedes empezar «${libres[0].nombre}».` : `Hay ${libres.length} investigaciones por empezar. Míralas en el árbol.`, arbol: true };
     const r = this.marcha.map((x) => [x, this.avance(x)]).filter(([x]) => x.vel || !J.inv(x.id).juego.min).sort((a, b) => a[1].quedan - b[1].quedan)[0];
-    if (!r) return { txt: 'Compra otra caja o cambia alguna de investigación.', arbol: true };
-    const [x, v] = r; return { txt: v.tiempo < 1 ? `Observando «${J.inv(x.id).nombre}». Quedan unos ${J.tiempo(v.quedan)}.` : `«${J.inv(x.id).nombre}»: ${v.a} de ${v.b} ${v.de}.`, a: v.total, b: 1, ir: x.id };
+    if (!r) return { txt: 'Compra otra caja o pasa alguna rata a otra investigación.', arbol: true };
+    const [x, v] = r; return { txt: v.tiempo < 1 ? `Observando «${J.inv(x.id).nombre}». Quedan unos ${J.tiempo(v.quedan)}.` : `«${J.inv(x.id).nombre}»: ${v.b > 1 ? `${v.a} de ${v.b}${v.de[0] === '%' ? '' : ' '}${v.de}` : `falta ${v.de}`}.`, a: v.total, b: 1, ir: x.id };
   }
 
   // ================= Atajos para probar: salta a una fase =================
