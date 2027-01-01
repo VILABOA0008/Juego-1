@@ -7,7 +7,7 @@ for (const f of js) { try { new vm.Script(lee(f), { filename: f }); } catch (e) 
 const V = [...new Set([...html.matchAll(/\?v=(\d+)/g)].map((m) => m[1]))]; ok(V.length === 1, `Versiones mezcladas en index.html: ${V}`);
 const todo = html + js.map(lee).join('\n'); for (const id of new Set([...js.map(lee).join('\n').matchAll(/\$\('#([\w-]+)/g)].map((m) => m[1]))) ok(new RegExp(`id=["'\`\\\\]*${id}\\b`).test(todo) || todo.includes(`id = '${id}'`), `El código busca #${id} y no existe`);
 // Fuentes
-const J = carga('comprobar'); for (const d of [...J.INVESTIGACIONES, ...J.APARATOS]) { ok(d.fuentes?.length || d.sinFuente, `${d.id} no tiene fuente`); for (const f of d.fuentes || []) ok(J.FUENTES[f], `${d.id} cita ${f}, que no está en fuentes.js`); }
+const J = carga('comprobar'); for (const d of [...J.INVESTIGACIONES, ...J.POSIBLES, ...J.APARATOS]) { ok(d.fuentes?.length || d.sinFuente, `${d.id} no tiene fuente`); for (const f of d.fuentes || []) ok(J.FUENTES[f], `${d.id} cita ${f}, que no está en fuentes.js`); }
 for (const m of lee('js/datos/textos.js').matchAll(/FUENTES\.(\w+)\.url|\bf\('(\w+)'/g)) ok(J.FUENTES[m[1] || m[2]], `textos.js cita ${m[1] || m[2]}, que no está en fuentes.js`);
 // Partidas: guardar y volver a cargar deja todo igual, también las de versiones antiguas.
 const CLAVE = new J.Partida().clave, juega = (p, s = 60) => { for (let i = 0; i < s * 60; i++) p.paso(1 / 60); };

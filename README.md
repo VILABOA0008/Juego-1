@@ -15,6 +15,7 @@ JavaScript y Canvas, sin librerías ni compilación. También se abre con doble 
 | Fichas | Los experimentos reales y enlaces a las fuentes |
 | Aparatos | Qué era cada aparato y qué hace en el juego |
 | Rumbo | Bucle, fases, por dónde tirar y qué falta |
+| Estudios | Todos los estudios, los del juego y otros posibles, para marcar cuáles se quedan y copiarlo |
 | Dudas | Decisiones pendientes, para contestar y copiar, y las ya tomadas |
 
 Para probar sin jugarlo entero: Juego, Datos. Ahí están los premios, los precios, cómo va cada movimiento por dentro y los atajos para saltar a cualquier fase o acelerar el tiempo.
@@ -26,6 +27,7 @@ Para probar sin jugarlo entero: Juego, Datos. Ahí están los premios, los preci
 | Investigaciones: requisitos, sitio en el árbol, minutos, montaje y premio | `js/datos/descubrimientos.js` |
 | Dibujos del árbol | `js/datos/iconos.js` |
 | Fuentes y enlaces | `js/datos/fuentes.js` |
+| Estudios posibles, que solo salen en Estudios | `js/datos/posibles.js` |
 | Aparatos y precios | `js/datos/aparatos.js` |
 | Textos de Rumbo y Dudas | `js/datos/textos.js` |
 | Qué se puede moldear, en qué niveles y cuáles ve el sensor | `js/moldeo.js` |

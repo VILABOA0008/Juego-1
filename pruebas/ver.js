@@ -14,7 +14,7 @@ const PUBLICA = `(()=>{const p=J.partida;p.salta('bateria');p.marcha=[];const r=
 const REPASO = [
   { tam: SE, movil: 1, js: pon, ms: 900, foto: 'se' }, { js: `window.__p=${panel};1` }, { dedo: [190, 360, 0, -300], js: `${panel}>window.__p+200||"NO SUBE TODO al arrastrar sobre la rata"`, foto: 'se-arriba' },
   { js: 'document.querySelector("#pCaja").scrollTop=1e5;1', ms: 300 }, { js: '(()=>{const e=[...document.querySelector("#pCaja").children].filter(x=>!x.hidden).pop().getBoundingClientRect().bottom,b=document.querySelector(".dock").getBoundingClientRect().top;return e<=b+1||"EL FINAL DEL PANEL QUEDA TAPADO"})()' },
-  { dedo: [190, 100, 0, 400] }, ...['arbol', 'investigaciones', 'aparatos', 'rumbo', 'dudas'].flatMap((h) => [{ js: `location.hash="${h}";1`, ms: 700 }, { js: ancho, foto: 'se-' + h }]),
+  { dedo: [190, 100, 0, 400] }, ...['arbol', 'investigaciones', 'aparatos', 'rumbo', 'estudios', 'dudas'].flatMap((h) => [{ js: `location.hash="${h}";1`, ms: 700 }, { js: ancho, foto: 'se-' + h }]),
   { js: 'location.hash="juego";1', ms: 500 }, { js: 'document.querySelector("#masZoom").click();document.querySelector("#masZoom").click();1', ms: 900, foto: 'se-zoom' },
   { js: 'JSON.parse(J.informe(J.partida)).partida.cajas.length>0||"EL INFORME SALE VACÍO"' }, { js: 'new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<1500?requestAnimationFrame(f):r(n/1.5>40||"VA LENTO: "+Math.round(n/1.5)+" cuadros por segundo")};f()})' },
   { tam: [667, 375, 2], movil: 1, js: ancho, ms: 700, foto: 'tumbado' }, { tam: [390, 844, 2], movil: 1, js: ancho, ms: 700, foto: 'movil' }, { tam: [1280, 800, 1], js: ancho, ms: 900, foto: 'ordenador' },

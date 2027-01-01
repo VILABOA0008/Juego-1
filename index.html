@@ -10,7 +10,7 @@
 <meta name="description" content="Alfa de un juego sobre un laboratorio de conducta: ratas, palancas y descubrimientos reales.">
 <title>Razón variable · alfa</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1713'/><path d='M4 27h5v-5h4v-6h5v-6h5V5h5' fill='none' stroke='%23efe5cf' stroke-width='2.6'/></svg>">
-<link rel="stylesheet" href="css/estilo.css?v=19">
+<link rel="stylesheet" href="css/estilo.css?v=20">
 </head>
 <body data-hoja="juego" data-panel="pCaja">
 <header class="cabecera">
@@ -21,6 +21,7 @@
     <button role="tab" data-ir="investigaciones">Fichas</button>
     <button role="tab" data-ir="aparatos">Aparatos</button>
     <button role="tab" data-ir="rumbo">Rumbo</button>
+    <button role="tab" data-ir="estudios">Estudios</button>
     <button role="tab" data-ir="dudas">Dudas <span id="cuentaDudas" class="cuenta"></span></button>
   </nav>
 </header>
@@ -177,10 +178,20 @@
   <div id="textosRumbo"></div>
 </section>
 
+<!-- ======================= ESTUDIOS ======================= -->
+<section id="estudios" class="hoja" role="tabpanel" hidden>
+  <h2 class="titulo">¿Qué estudios se quedan?</h2>
+  <p class="entrada">Primero los que ya están en el juego, luego las ideas apuntadas y al final otros posibles. Marca cada uno, copia lo decidido y pégamelo en el chat. Marcar no cambia el juego, y se guarda solo en este navegador.</p>
+  <div class="barraEstudios"><div class="chips" id="filtrosEstudios" role="group" aria-label="Filtrar"></div><button id="copiarEstudios" class="gordo">Copiar lo decidido</button><span id="ecoEstudios" aria-live="polite"></span></div>
+  <textarea id="aManoEstudios" rows="8" readonly hidden aria-label="Decisiones para copiar a mano"></textarea>
+  <p id="nadaEstudios" hidden>No hay ninguno aquí.</p>
+  <div id="listaEstudios"></div>
+</section>
+
 <!-- ======================= DUDAS ======================= -->
 <section id="dudas" class="hoja" role="tabpanel" hidden>
   <h2 class="titulo">Dudas de esta versión</h2>
-  <p class="entrada">Han salido al hacer lo que pediste. Marca lo que te convenza, copia las respuestas y pégamelas en el chat. Se guardan solo en este navegador.</p>
+  <p class="entrada">Han salido al hacer lo que pediste. Marca lo que te convenza, copia las respuestas y pégamelas en el chat. Las que dejes en blanco no se copian. Se guardan solo en este navegador.</p>
   <p class="barraDudas"><button id="copiar" class="gordo">Copiar mis respuestas</button><span id="ecoCopia" aria-live="polite"></span></p>
   <textarea id="aMano" rows="8" readonly hidden aria-label="Respuestas para copiar a mano"></textarea>
   <div id="listaDudas"></div>
@@ -192,26 +203,28 @@
 
 <dialog id="ficha" aria-labelledby="fTitulo"><div class="hojaFicha" id="fCuerpo"></div></dialog>
 
-<script src="js/util.js?v=19"></script>
-<script src="js/depura.js?v=19"></script>
-<script src="js/camara.js?v=19"></script>
-<script src="js/animales.js?v=19"></script>
-<script src="js/modelos.js?v=19"></script>
-<script src="js/moldeo.js?v=19"></script>
-<script src="js/simulacion.js?v=19"></script>
-<script src="js/estilos/cuaderno.js?v=19"></script>
-<script src="js/estilos/plano.js?v=19"></script>
-<script src="js/datos/fuentes.js?v=19"></script>
-<script src="js/datos/descubrimientos.js?v=19"></script>
-<script src="js/datos/aparatos.js?v=19"></script>
-<script src="js/datos/iconos.js?v=19"></script>
-<script src="js/datos/textos.js?v=19"></script>
-<script src="js/datos/medido.js?v=19"></script>
-<script src="js/partida.js?v=19"></script>
-<script src="js/escenas.js?v=19"></script>
-<script src="js/laminas.js?v=19"></script>
-<script src="js/main.js?v=19"></script>
-<script src="js/arbol.js?v=19"></script>
-<script src="js/pestanas.js?v=19"></script>
+<script src="js/util.js?v=20"></script>
+<script src="js/depura.js?v=20"></script>
+<script src="js/camara.js?v=20"></script>
+<script src="js/animales.js?v=20"></script>
+<script src="js/modelos.js?v=20"></script>
+<script src="js/moldeo.js?v=20"></script>
+<script src="js/simulacion.js?v=20"></script>
+<script src="js/estilos/cuaderno.js?v=20"></script>
+<script src="js/estilos/plano.js?v=20"></script>
+<script src="js/datos/fuentes.js?v=20"></script>
+<script src="js/datos/descubrimientos.js?v=20"></script>
+<script src="js/datos/posibles.js?v=20"></script>
+<script src="js/datos/aparatos.js?v=20"></script>
+<script src="js/datos/iconos.js?v=20"></script>
+<script src="js/datos/textos.js?v=20"></script>
+<script src="js/datos/medido.js?v=20"></script>
+<script src="js/partida.js?v=20"></script>
+<script src="js/escenas.js?v=20"></script>
+<script src="js/laminas.js?v=20"></script>
+<script src="js/main.js?v=20"></script>
+<script src="js/arbol.js?v=20"></script>
+<script src="js/estudios.js?v=20"></script>
+<script src="js/pestanas.js?v=20"></script>
 </body>
 </html>

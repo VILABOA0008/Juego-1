@@ -7,7 +7,7 @@
     if (!hojas().some((h) => h.id === id)) id = 'juego';
     document.body.dataset.hoja = id; hojas().forEach((h) => (h.hidden = h.id !== id));
     $$('.pestanas button').forEach((b) => { const si = b.dataset.ir === id; b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; if (si) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-    window.scrollTo(0, 0); if (id === 'arbol') J.centraArbol(); else J.pinta?.();
+    window.scrollTo(0, 0); if (id === 'estudios') J.abreEstudios(); if (id === 'arbol') J.centraArbol(); else J.pinta?.();
   };
   $$('.pestanas button').forEach((b, i, todos) => {
     b.onclick = () => { location.hash = b.dataset.ir; };
@@ -74,10 +74,9 @@
     f.onchange = f.oninput = () => { const s = f.querySelector('input:checked'); if (s) r.op = +s.value; r.nota = n.value; J.pon('skinner-dudas-3', resp); cuenta(); };
   });
   cuenta();
-  $('#copiar').onclick = async () => {
-    const txt = J.DUDAS.map((d, i) => { const r = resp[d.id]; return `${i + 1}. ${d.p}\n   ${r.op === undefined ? '(sin contestar)' : d.ops[r.op][0]}${r.nota ? `\n   Nota: ${r.nota}` : ''}`; }).join('\n');
-    try { await navigator.clipboard.writeText(txt); $('#ecoCopia').textContent = 'Copiado. Pégalo en el chat.'; } catch { const x = $('#aMano'); x.hidden = false; x.value = txt; x.focus(); x.select(); $('#ecoCopia').textContent = 'El navegador no me deja copiar. Cópialo del cuadro.'; }
-  };
+  // Las que no tienen respuesta ni nota no se copian.
+  J.textoDudas = () => J.DUDAS.map((d, i) => { const r = resp[d.id] || {}, op = d.ops[r.op]?.[0], nota = (r.nota || '').trim(); return op || nota ? `${i + 1}. ${d.p}${op ? `\n   ${op}` : ''}${nota ? `\n   Nota: ${nota}` : ''}` : ''; }).filter(Boolean).join('\n');
+  $('#copiar').onclick = () => J.copia(J.textoDudas(), $('#ecoCopia'), $('#aMano'));
 
   abre(location.hash.slice(1) || 'juego');
 }

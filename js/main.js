@@ -4,6 +4,11 @@ J.$$ = (s) => [...document.querySelectorAll(s)];
 J.num = (n, d = 0) => (d ? n : Math.floor(n)).toLocaleString('es-ES', { maximumFractionDigits: d });
 J.lee = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 J.pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* da igual */ } };
+// Copia un texto. Si el navegador no deja, lo enseña en un cuadro.
+J.copia = async (txt, eco, cuadro) => {
+  cuadro.hidden = true; if (!txt) { eco.textContent = 'Aún no has contestado nada.'; return; }
+  try { await navigator.clipboard.writeText(txt); eco.textContent = 'Copiado. Pégalo en el chat.'; } catch { cuadro.hidden = false; cuadro.value = txt; cuadro.focus(); cuadro.select(); eco.textContent = 'El navegador no me deja copiar. Cópialo del cuadro.'; }
+};
 J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li><a href="${f.url}" target="_blank" rel="noopener">${f.cita}</a>${f.libre ? ' <small>texto completo</small>' : ''}</li>`; }).join('');
 
 {

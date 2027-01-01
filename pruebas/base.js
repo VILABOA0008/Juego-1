@@ -1,6 +1,6 @@
 // Carga el juego en Node, sin navegador. Con semilla: la misma prueba da siempre el mismo resultado.
 const fs = require('fs'), path = require('path'), RAIZ = path.join(__dirname, '..');
-const PARTES = ['util', 'camara', 'modelos', 'moldeo', 'simulacion', 'datos/fuentes', 'datos/descubrimientos', 'datos/aparatos', 'partida'];
+const PARTES = ['util', 'camara', 'modelos', 'moldeo', 'simulacion', 'datos/fuentes', 'datos/descubrimientos', 'datos/posibles', 'datos/aparatos', 'partida'];
 const lee = (f) => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 const azar = (txt) => { let a = 7; for (const c of String(txt)) a = Math.imul(a ^ c.charCodeAt(0), 2654435761) >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 let fuente;
