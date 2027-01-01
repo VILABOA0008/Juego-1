@@ -11,6 +11,7 @@ J.azar = (s) => () => {             // azar con semilla: misma semilla, mismo re
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
+J.lista = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0] || '');
 J.lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 // ---- Color: aclara (k > 1) u oscurece (k < 1) hacia el color de sombra del estilo ----

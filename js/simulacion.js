@@ -161,9 +161,11 @@ J.Caja = class {
     return Object.keys(J.MOVS).filter((x) => { const M = J.MOVS[x]; return !M.parte && (!M.solo || M.solo === this.especie) && (!M.pide || this.ap[M.pide]) && (!M.desc || D[M.desc]) && (!M.oculto || this.nivel(x) > 0.12); }).map((x) => {
       // y = lo que cuenta ahora mismo en esa barra: en la de la palanca, mientras está en las dos primeras fases, es acercarse.
       const M = J.MOVS[x], N = M.niveles.length, pal = x === 'palanca', v = pal ? this.fase : this.grado(x), y = pal && v < 2 ? 'acercarse' : x, n = this.barra(x), m = M.imposible ? null : this.momento(y), sabe = !!this.sabe[y], T = this.tope[y] || 0, veces = M.imposible ? 0 : this.porMinuto(y);
+      // Rayas de la barra: claras si la acaban de premiar y aún puede subir; rojas si se le está yendo.
+      const baja = m === 'baja' || m === 'freno' || (!M.imposible && this.sube[y] === -1 && (y !== x ? sabe || n > 0.03 : !sabe && n > 0.03));
       const llena = y === 'palanca' ? J.LLENA.palanca : J.LLENA.otra, estado = pal && this.perdida ? (this.habitos.acercarse < 0.5 ? 'vuelve a enseñárselo' : 'casi no aprieta') : m ? { freno: 'frenado por la descarga', prueba: 'lo prueba otra vez', insiste: 'insiste, aunque no cae nada', baja: 'se va apagando' }[m]
-        : M.imposible ? 'no sube' : y === 'palanca' && !this.ap.palanca ? 'falta la palanca' : sabe ? (n > 0.62 ? 'aprendido' : this.sube[x] === 1 ? 'recuperándolo' : 'casi olvidado') : N > 1 ? `${v + 1} de ${N}` : n > 0.03 ? 'aprendiendo' : '';
-      return { x, nombre: this.nombra(x), barra: M.imposible ? 0 : n, momento: m, color: (sabe && y === x) || (N > 1 && v === N - 1) ? 'fin' : 'g' + (N > 3 ? v : v === 1 ? 2 : 0), baja: m === 'baja' || m === 'freno' || (y !== x && sabe && this.sube.acercarse === -1), resto: sabe && T > 0.25 ? this.suelo(y) / llena : 0, estado, veces, sabe };
+        : M.imposible ? 'no sube' : y === 'palanca' && !this.ap.palanca ? 'falta la palanca' : sabe ? (n > 0.62 ? 'aprendido' : this.sube[x] === 1 ? 'recuperándolo' : 'casi olvidado') : N > 1 ? `${v + 1} de ${N}` : baja ? 'se va apagando' : n > 0.03 ? 'aprendiendo' : '';
+      return { x, nombre: this.nombra(x), barra: M.imposible ? 0 : n, momento: m, color: (sabe && y === x) || (N > 1 && v === N - 1) ? 'fin' : 'g' + (N > 3 ? v : v === 1 ? 2 : 0), baja, crece: !baja && !m && this.sube[y] === 1 && n < 0.97 && this.t - (this.premiado[y] ?? -99) < 30, resto: sabe && T > 0.25 ? this.suelo(y) / llena : 0, estado, veces, sabe };
     });
   }
   get mania() { return Math.max(...Object.values(this.manias)); }
@@ -497,7 +499,7 @@ J.Caja = class {
   // Para apretarla ha tenido que ir hasta allí, así que cada bolita premia los dos eslabones.
   refuerza(x, cerca = 0.2) {
     const h = this.habitos; this.gana('acercarse', cerca * 0.5 * this.ritmo, { g: 1, sube: cerca }); this.practica.palanca = (this.practica.palanca || 0) + 1;
-    this.fuerza = Math.min(1, this.fuerza + x * this.ritmo * (0.16 + 0.84 * h.acercarse) * (1 - this.fuerza) * (1 + 2.2 * this.ahorro('palanca'))); this.sube.palanca = 1; this.refs++;
+    this.fuerza = Math.min(1, this.fuerza + x * this.ritmo * (0.16 + 0.84 * h.acercarse) * (1 - this.fuerza) * (1 + 2.2 * this.ahorro('palanca'))); this.sube.palanca = 1; this.premiado.palanca = this.t; this.refs++;
     if (this.fuerza > 0.6) { if (!this.primera) this.primera = this.refs; else if (this.olvido.palanca) this.lab.reaprende?.(this, 'palanca', this.refs); this.refs = 0; } this.recuerda('palanca');
     this.vuelve3(); this.pico = Math.max(this.pico, this.fuerza); this.habitual = J.mezcla(this.habitual, Math.max(1, this.secas), 0.18); this.enfado = 0; this.secas = 0; if (this.fuente === 'palanca') this.trasPremio();
     if (!this.sabe.palanca && this.fuerza >= J.LLENA.palanca) { this.sabe.palanca = true; this.lab.barra?.(this, 'palanca', 2, true); this.lab.aprendido(this, 'palanca'); return true; } return false;

@@ -143,8 +143,9 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   };
 
   const deRaya = (s) => (s < 60 ? `${s} segundos` : s === 60 ? '1 minuto' : s < 3600 ? `${s / 60} minutos` : s === 3600 ? '1 hora' : `${s / 3600} horas`);
-  // La de control solo se compara con ratas, y no consigo misma.
-  const conControl = (k) => (p.control && k !== p.control && k.especie === 'rata' ? p.control : null);
+  // La de control solo sale en las ratas de la investigación en la que está.
+  const conControl = (k) => p.controlDe(p.runDe(k));
+  const soloClon = (n) => `El clon de ${n}: lo que haría si no hubieras cambiado nada desde que entró en la investigación`;
   const clave = (l) => l.map(([color, txt, raya]) => `<span><i style="${raya ? `background:none;border-top:3px dashed ${color}` : `background:${color}`}"></i>${txt}</span>`).join('');
   // De qué color va cada movimiento. Si solo sale la palanca, no hace falta decirlo.
   const colores = (ks, rato) => { const l = [...new Set(ks.flatMap((k) => J.contados(k, rato)))]; return l.length > 1 || l[0] !== 'palanca' ? l.map((x) => [J.COLOR[x], J.corto(x, ks[0].especie)]) : []; };
@@ -169,13 +170,13 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     // Arriba, la barra que acabas de mover. Al principio, siempre la de la palanca.
     if (tocada && (tocada.k !== k || t > tocada.hasta)) tocada = null;
     const S = k.saberes(), cual = tocada ? tocada.x : !p.desc.efecto ? 'palanca' : null, suya1 = S.find((x) => x.x === cual), ps = $('#paso'); ps.hidden = lab || !suya1;
-    if (suya1) { escribe(ps.children[0], suya1.nombre); ps.children[1].className = `nivel ${suya1.color}`; ps.children[1].children[0].style.width = `${2 + suya1.barra * 98}%`; }
+    if (suya1) { escribe(ps.children[0], suya1.nombre); ps.children[1].className = `nivel ${suya1.color}${suya1.baja ? ' baja' : suya1.crece ? ' crece' : ''}`; ps.children[1].children[0].style.width = `${2 + suya1.barra * 98}%`; }
     const av = lab ? '' : p.aviso(k); $('#aviso').hidden = !av; escribe($('#aviso'), av);
     $('#hace').hidden = lab || !aj.rotulo; ponHace();
 
     // Caja: en qué está
-    $('#bEstudio').hidden = !p.desc.efecto; escribe($('#estudio b'), k.deControl ? 'Caja de control' : suya ? `En «${J.inv(suya.id).nombre}»` : `${k.animal.nombre} está libre`);
-    escribe($('#estudio span'), k.deControl ? 'Sirve para comparar en todas las investigaciones con ratas. Toca aquí para saber más.' : suya ? (p.falta(suya, k) ? `Le falta ${p.falta(suya, k)}.` : como(suya)) : 'Toca aquí para ponerla en una investigación.'); $('#estudio').classList.toggle('mal', !!suya && !!p.falta(suya, k));
+    $('#bEstudio').hidden = !p.desc.efecto; const ec = k.deControl && p.enControl; escribe($('#estudio b'), k.deControl ? (ec ? `De control en «${J.inv(ec.id).nombre}»` : `${k.animal.nombre}, la de control, está libre`) : suya ? `En «${J.inv(suya.id).nombre}»` : `${k.animal.nombre} está libre`);
+    escribe($('#estudio span'), k.deControl ? (ec ? 'Su curva sale junto a las de esas ratas. Toca aquí para cambiarla de investigación.' : 'Toca aquí para llevarla a una investigación.') : suya ? (p.falta(suya, k) ? `Le falta ${p.falta(suya, k)}.` : como(suya)) : 'Toca aquí para ponerla en una investigación.'); $('#estudio').classList.toggle('mal', !!suya && !!p.falta(suya, k));
 
     const ya = pieza(k), yaA = ya && J.aparato(ya), yaC = ya && yaA.juego.coste(); $('#compraYa').hidden = !ya; if (ya) { escribe($('#compraYa b'), `Comprar ${{ palanca: 'la palanca', cajaControl: 'la caja de control', comedero: 'el comedero automático' }[ya]}, ${yaC} $`); escribe($('#compraYa span'), p.dinero < yaC ? `Te faltan ${num(yaC - Math.floor(p.dinero))} $. Cada barra que llenas da ${J.PAGA.barra} $, y la última de un movimiento, ${J.PAGA.fin} $.` : ya === 'palanca' ? 'Algo que la rata puede apretar. Abre el resto del juego.' : ya === 'cajaControl' ? 'Otra rata, a la que nunca le cae comida, para comparar. Hace falta para las demás investigaciones.' : 'Suelta una bolita cada vez que la rata aprieta la palanca, sin que hagas nada.'); $('#compraYa').disabled = p.dinero < yaC; }
 
@@ -190,16 +191,16 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     escribe($('#pieProg'), (k.atasco ? 'Atascado: no cae nada. ' : '') + (k.moldeaSolo ? `El sensor le está enseñando: ahora premia «${J.minus(k.nombra(k.fuente))}». ` : '') + g.largo(k.n, J.queHaga(k.fuente, k.especie)) + (k.plantada ? ' Lo está dejando: le pides muchas más veces de las que está acostumbrada.' : '') + (k.luzModo ? ` Con la luz apagada no cae nada. Ya distingue la luz al ${pc(k.discr)}.` : '') + (k.golpeModo ? ' Cada vez que aprieta la palanca se lleva un golpe en las patas.' : '') + (k.tonoModo ? ` Cuando suena el tono, se frena un ${pc(k.supresion)}.` : '')
       + (k.programa === 'RP' ? ` Para la próxima hacen falta ${k.razonP}.` : '') + (k.programa === 'CONC' && d[0] + d[1] > 20 ? ` El izquierdo se lleva el ${pc(d[0] / (d[0] + d[1]))} de los picotazos y da el ${pc(d[2] / (d[2] + d[3]))} de la comida.` : ''));
     $('#bRegistro').hidden = !p.desc.efecto || !k.conCurva;
-    const ctl = conControl(k), rato = J.rato(k, aj.curva), ry = J.raya(rato), lej = rato > 180, K = [...colores([k], rato), ...(ctl ? [[J.AZUL, `${ctl.animal.nombre}, la rata de control, a la que nunca le cae comida`]] : [])], cq = $('#claveControl');
+    const ctl = conControl(k), rato = J.rato(k, aj.curva), ry = J.raya(rato), lej = rato > 180, K = [...colores([k], rato), ...(ctl ? [[J.AZUL, `${ctl.animal.nombre}, la rata de control, a la que nunca le cae comida`]] : []), ...(k.clon ? [[J.AMARILLO, soloClon(k.animal.nombre), 1]] : [])], cq = $('#claveControl');
     cq.hidden = !K.length; rehaz(cq, K.join('|'), () => { cq.innerHTML = clave(K); });
-    escribe($('#pieRegistro'), `Cuenta lo que se está premiando, ahora «${k.nombra(k.apuntada, ['palanca', 'acercarse'].includes(k.apuntada) ? (k.apuntada === 'palanca' ? 2 : 0) : k.pide(k.apuntada))}». ${lej ? 'Sube cada vez que lo hace, y las marcas naranjas son ratos con bolita' : 'Cada escalón es una vez y cada marca naranja, una bolita'}. Cuanto más empinada, más a menudo lo hace. De raya fina a raya fina, ${deRaya(ry)}.${k.cambios.some((c) => c[6]) ? ' Las rayas blancas son cambios de lo que se premia o de cada cuánto.' : ''}`);
+    escribe($('#pieRegistro'), k.deControl ? `Cuenta las veces que aprieta la palanca, aunque nunca le cae comida por hacerlo. ${lej ? 'Sube cada vez que lo hace' : 'Cada escalón es una vez'}. De raya fina a raya fina, ${deRaya(ry)}.` : `Cuenta lo que se está premiando, ahora «${k.nombra(k.apuntada, ['palanca', 'acercarse'].includes(k.apuntada) ? (k.apuntada === 'palanca' ? 2 : 0) : k.pide(k.apuntada))}». ${lej ? 'Sube cada vez que lo hace, y las marcas naranjas son ratos con bolita' : 'Cada escalón es una vez y cada marca naranja, una bolita'}. Cuanto más empinada, más a menudo lo hace. De raya fina a raya fina, ${deRaya(ry)}.${k.cambios.some((c) => c[6]) ? ' Las rayas blancas son cambios de lo que se premia o de cada cuánto.' : ''}`);
 
     // Caja: lo que hace la rata
     escribe($('#tSaberes'), `Lo que hace ${k.animal.nombre}`); escribe($('#rRasgo'), `${k.rasgo.nombre}. ${k.rasgo.txt} ${J.cuantoAprende(J.aprende(k.animal, p))}.`);
     rehaz($('#saberes'), k.i + k.especie + S.map((x) => x.x).join(), () => $('#saberes').replaceChildren(...S.map(() => { const li = document.createElement('li'); li.innerHTML = '<b></b><span></span><div class="nivel"><i></i><u></u></div>'; return li; })));
     S.forEach((x, i) => {
       const li = $('#saberes').children[i], [b, s, n] = li.children; escribe(b, x.nombre); escribe(s, [x.estado, x.veces ? `${x.veces} por min` : ''].filter(Boolean).join(' · '));
-      n.className = `nivel ${x.color}${x.baja ? ' baja' : ''}`; li.className = tocada?.x === x.x && t < tocada.hasta - 3.6 ? (tocada.sube ? 'toca sube' : 'toca') : '';
+      n.className = `nivel ${x.color}${x.baja ? ' baja' : x.crece ? ' crece' : ''}`; li.className = tocada?.x === x.x && t < tocada.hasta - 3.6 ? (tocada.sube ? 'toca sube' : 'toca') : '';
       n.children[0].style.width = `${x.barra > 0 ? 2 + x.barra * 98 : 0}%`; n.children[1].hidden = x.resto < 0.03; n.children[1].style.left = `${2 + x.resto * 98}%`;
     });
     const lejana = k.ap.palanca && k.pideCerca && p.desc.moldeamiento, M0 = S.map((x) => x.momento).find(Boolean), resto = S.some((x) => x.resto > 0.03 && x.barra < 0.6);
@@ -283,7 +284,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     // Empieza enseñando lo que ha durado la investigación.
     let z = J.RATOS.findIndex(([s]) => s >= dura); if (z < 0) z = J.RATOS.length - 1; const cvs = [...cuerpo.querySelectorAll('.curvas canvas')];
     const ve = (d) => {
-      z = J.limita(z + d, 0, J.RATOS.length - 1); const rato = Math.max(...curvas.map((k) => J.rato(k, z))); J.registros(cvs, curvas, rato, control); $('#cfClave').innerHTML = clave([...colores(curvas, rato), ...(control ? [[J.AZUL, `${control.nombre}, la rata de control, a la que nunca le cae comida`]] : []), ...(curvas.some((k) => k.clon) ? [[J.AMARILLO, `El clon de cada ${ave ? 'paloma' : 'rata'}: qué habría hecho si no llegas a tocar nada desde que entró en la investigación`, 1]] : [])]); escribe($('#cfRato'), J.RATOS[z][1]); $('#cfMas').disabled = !z; $('#cfMenos').disabled = z === J.RATOS.length - 1;
+      z = J.limita(z + d, 0, J.RATOS.length - 1); const rato = Math.max(...curvas.map((k) => J.rato(k, z))); J.registros(cvs, curvas, rato, control); $('#cfClave').innerHTML = clave([...colores(curvas, rato), ...(control ? [[J.AZUL, `${control.nombre}, la rata de control, a la que nunca le cae comida`]] : []), ...(curvas.some((k) => k.clon) ? [[J.AMARILLO, curvas.length > 1 ? `El clon de cada ${ave ? 'paloma' : 'rata'}: lo que habría hecho si no hubieras cambiado nada desde que entró en la investigación` : soloClon(curvas[0].nombre), 1]] : [])]); escribe($('#cfRato'), J.RATOS[z][1]); $('#cfMas').disabled = !z; $('#cfMenos').disabled = z === J.RATOS.length - 1;
       escribe($('#cfPie'), `Las líneas suben cada vez que ${ave ? 'la paloma' : 'la rata'} hace lo que se estaba premiando, y las marcas naranjas son ${ave ? 'comida' : 'bolitas'}. De raya fina a raya fina, ${deRaya(J.raya(rato))}.${curvas.some((k) => k.cambios.some((c) => c[6] && c[0] > k.t - rato)) ? ' Las rayas blancas son cambios de lo que se premia o de cada cuánto.' : ''}${curvas.length > 1 ? ' Todos los gráficos van a la misma escala, para poder compararlos.' : ''}`);
     };
     $('#cfMenos').onclick = () => ve(1); $('#cfMas').onclick = () => ve(-1); ve(0);
@@ -304,20 +305,27 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     if (M.sensor) return 'Pide una rata con comedero automático y el sensor de movimiento.';
     l.push(que);
     for (const a of M.ap || []) l.push(J.conArt(a));
-    if (M.comida) l.push('el comedero automático en marcha'); if (M.prog) l.push(`el comedero en ${M.prog.map((x) => `«${J.nombreProg(x, esp)}»`).join(' o ')}`); if (M.modo) l.push(`«${J.MODOS[M.modo]}» activado`);
-    return `Pide ${l.length > 1 ? `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}` : l[0]}.`;
+    if (M.control) l.push('la rata de control'); if (M.comida) l.push('el comedero automático en marcha'); if (M.prog) l.push(`el comedero en ${M.prog.map((x) => `«${J.nombreProg(x, esp)}»`).join(' o ')}`); if (M.modo) l.push(`«${J.MODOS[M.modo]}» activado`);
+    return `Pide ${J.lista(l)}.`;
   };
   const abreInv = (J.abreInv = (id) => { const d = J.inv(id); if (p.lejos(d)) { abre(`<p class="ano">Más adelante</p><div class="titInv">${J.icono(id)}<h2 id="fTitulo">Todavía no se ve</h2></div><p>Se verá el nombre cuando estés a un paso. Sigue publicando.</p><p class="fin"><button class="gordo">Cerrar</button></p>`); return; } if (p.desc[id]) { if (id === 'espejo') final(d); else ficha(d); return; } viva = id; delete cuerpo.dataset.firma; pintaInv(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; });
+  // La de control está en una sola investigación, y se mueve tocando su nombre.
+  const comparaCon = (d, r) => {
+    const c = p.control, en = p.enControl, n = c?.animal.nombre; if (!c) return '<p>Con una rata de control, a la que nunca le cae comida. Todavía no la tienes, y hace falta para empezar.</p>';
+    if (!r) return `<p>Con ${n}, la rata de control, a la que nunca le cae comida. ${!en || p.monta({ id: d.id, m: {} }).control ? 'Al empezar, irá a esta investigación.' : `Ahora está en «${J.inv(en.id).nombre}». Cuando empieces esta, podrás traerla.`}</p>`;
+    const si = en === r, mas = p.bono(d) > 1 ? ' Gracias a ella llega un tercio más de datos por segundo.' : '';
+    return `<div class="chips equipo"><button data-testigo aria-pressed="${si}">${n}, de control<small>${si ? 'está aquí' : en ? `en «${J.inv(en.id).nombre}»` : 'libre'}</small></button></div><p class="pie">${si ? `Nunca le cae comida. Su curva sale en azul junto a las de estas ratas.${mas}` : 'Nunca le cae comida. Toca su nombre para traerla aquí y ver su curva junto a las de estas ratas. Solo puede estar en una investigación.'}</p>`;
+  };
   const pintaInv = () => {
     const d = J.inv(viva), e = p.estado(d), r = p.run(viva), j = d.juego; if (e === 'publicada') return;
     // Requisito de cada rata: lo que tiene que saber antes de contar.
     const rq = r || { id: d.id, m: {}, alta: {}, cajas: [] }, pideR = (k) => { const q = p.requisito(rq, k); return q && !q.ok && !r?.cajas.includes(k.i) && !q.mano ? { ...q, ok: q.v >= 1 } : q; }, listo = (k) => { const q = pideR(k); return !q || q.ok; };
-    const esp = p.de(p.especieDe(d)), firma = [viva, e, [!!p.control, p.dinero >= J.aparato('cajaControl').juego.coste()], r && [r.cajas, r.ok, r.auto, r.cajas.map((i) => p.falta(r, p.cajas[i]))].join('|'), esp.map((k) => [p.runDe(k)?.id, listo(k), p.seEntrena(k), !!k.ap.sensor]).join(), p.ap.taller].join('/');
+    const esp = p.de(p.especieDe(d)), firma = [viva, e, [!!p.control, p.enControl?.id, p.dinero >= J.aparato('cajaControl').juego.coste()], r && [r.cajas, r.ok, r.auto, r.cajas.map((i) => p.falta(r, p.cajas[i]))].join('|'), esp.map((k) => [p.runDe(k)?.id, listo(k), p.seEntrena(k), !!k.ap.sensor]).join(), p.ap.taller].join('/');
     rehaz(cuerpo, firma, () => {
       const cab = `<div class="titInv" data-fondo="${d.id}"><p class="ano">${{ bloqueada: 'Todavía no', libre: 'Se puede empezar', marcha: 'En marcha', lista: 'Lista para publicar' }[e]}</p><h2 id="fTitulo">${d.nombre}</h2></div><p class="frase">${j.pista}</p>`;
       const M0 = p.monta(rq), usa = p.especieDe(d) === 'rata' ? 'apretar la palanca' : 'picar el disco', regla = M0.tarea ? 'Que ya sepa hacer los cuatro pasos de la canica. Solo se enseñan a mano.' : M0.sabia ? `Que tenga llena la barra de ${usa} antes de empezar. Después puede bajar.` : M0.sabe ? `Que haya aprendido a ${usa} y lo siga haciendo.` : 'Ninguno. Vale cualquiera, aunque no sepa nada.';
       const requisitos = j.sinCajas ? '' : `<h3>Requisito de cada ${p.especieDe(d)}</h3><p>${regla}</p>${r && r.cajas.length && p.requisito(rq, p.cajas[r.cajas[0]]) ? `<ul class="requisitos">${r.cajas.map((i) => { const k = p.cajas[i], q = p.requisito(r, k), va = p.seEntrena(k); return `<li class="${q.ok ? 'si' : ''}" data-rq="${i}"><b>${k.animal.nombre}</b><span></span>${q.ok ? '' : `<div class="nivel g0"><i></i></div>${q.mano ? '' : va ? '' : `<button data-entrena="${i}">Que aprenda sola</button>`}`}</li>`; }).join('')}</ul>` : ''}`;
-      const compara = j.sinCajas || p.especieDe(d) !== 'rata' || ['moldeamiento', 'efecto'].includes(d.id) ? '' : `<h3>Con quién se compara</h3><p>${p.control ? `Con ${p.control.animal.nombre}, la rata de control, a la que nunca le cae comida. Al publicar verás su curva junto a las demás.${p.bono(d) > 1 ? ' Gracias a ella llega un tercio más de datos por segundo.' : ''}` : 'Con una rata de control, a la que nunca le cae comida. Todavía no la tienes, y hace falta para empezar.'}</p>`;
+      const compara = j.sinCajas || p.especieDe(d) !== 'rata' || ['moldeamiento', 'efecto'].includes(d.id) ? '' : `<h3>Con quién se compara</h3>${comparaCon(d, r)}`;
       const dura = compara + requisitos + (j.min ? `<h3>Montaje</h3><p>${pide(d)}</p>` : j.sinCajas ? '' : `<h3>Montaje</h3><p>${pide(d)} Aquí no cuenta el tiempo, cuenta lo que hagas tú.</p>`);
       const chip = (k, tipo, si) => { const x = p.runDe(k), de = r && x === r ? (p.falta(r, k) ? `le falta ${p.falta(r, k)}` : 'cuenta') : x ? `en «${J.inv(x.id).nombre}»` : listo(k) ? 'libre, cumple' : 'libre, aún no cumple'; return `<button data-${tipo}="${k.i}" aria-pressed="${si}">${k.animal.nombre}<small>${de}</small></button>`; };
       let html = cab;
@@ -337,11 +345,14 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     if (r && $('#iBarra')) { $('#iBarra').value = p.avance(r).total; escribe($('#iComo'), como(r)); }
     if (r) cuerpo.querySelectorAll('[data-rq]').forEach((li) => { const k = p.cajas[+li.dataset.rq], q = p.requisito(r, k), i = li.querySelector('.nivel i'); if (!q) return; if (i) i.style.width = `${q.v > 0 ? 2 + q.v * 98 : 0}%`; escribe(li.querySelector('span'), q.ok ? 'Cumple' : q.mano ? `${Math.round(q.v * 100)} %, se enseña a mano` : !p.seEntrena(k) ? `${Math.round(q.v * 100)} %, no está aprendiendo` : k.fase < 2 ? (k.ap.sensor ? 'El sensor le enseña a acercarse' : 'Sin sensor: enséñale a acercarse') : `${Math.round(q.v * 100)} %, aprende sola`); });
   };
-  const abreControl = (k) => abre(`<p class="ano">${k.animal.nombre}, la rata de control</p><h2 id="fTitulo">La caja de control</h2>
-    <p>No participa en ninguna investigación. Sirve para compararla con las demás ratas, en todas a la vez. Nunca le cae comida por apretar la palanca, así que enseña lo que hace una rata cuando nadie le ha enseñado nada.</p>
+  const abreControl = (k) => { const en = p.enControl, l = p.marcha.filter((r) => p.admiteControl(J.inv(r.id))); abre(`<p class="ano">${k.animal.nombre}, la rata de control</p><h2 id="fTitulo">¿En qué investigación la pones?</h2>
+    ${l.length ? `<div class="opciones">${l.map((r) => `<button data-pon="${r.id}" data-fondo="${r.id}" aria-pressed="${r === en}"><b>${J.inv(r.id).nombre}</b><span>${r === en ? 'Está aquí. Toca para dejarla libre.' : r.cajas.length ? `Con ${J.lista(r.cajas.map((i) => p.cajas[i].animal.nombre))}.` : 'Todavía no participa ninguna rata.'}</span></button>`).join('')}</div>` : '<p>Ahora mismo no tienes ninguna en marcha que la use. Cuando empieces una con ratas, irá sola.</p>'}
+    <p>Su curva sale junto a las de las ratas de esa investigación, y cuenta desde que entra. Solo puede estar en una. Nunca le cae comida por apretar la palanca, así que enseña lo que hace una rata cuando nadie le ha enseñado nada.</p>
     <h3>Por qué hace falta</h3><p>Si solo miras a la rata que entrenas, no sabes si aprieta por la comida o si lo habría hecho igual. Skinner lo medía primero: sin comida, unas diez veces por hora.</p>
-    <h3>Lo que no puede decirte</h3><p>En algunas investigaciones, como la de quitar la comida, lo mejor sería compararla además con otra rata entrenada a la que le siguiera cayendo. De momento hay una sola caja de control para todo.</p>
+    <h3>Lo que no puede decirte</h3><p>En algunas investigaciones, como la de quitar la comida, lo justo es comparar con una rata entrenada igual, a la que le siga cayendo. De eso se ocupa el clon, la línea amarilla. Es un truco del juego: en un laboratorio de verdad haría falta otra rata.</p>
     <h3>Fuentes</h3><ul class="fuentes">${J.enlaces(['skinner1938'])}</ul><p><button class="gordo">Cerrar</button></p>`);
+    cuerpo.querySelectorAll('[data-pon]').forEach((b) => (b.onclick = () => { p.clic(); p.ponControl(p.run(b.dataset.pon)); for (const x of p.marcha) x.vel = p.velocidad(x); pinta(); abreControl(k); }));
+  };
   // Una rata sin nada que hacer: a qué experimento se suma, y cuánto lo acorta, o cuál empieza.
   const abreLibre = (k) => {
     const suyas = (d) => p.especieDe(d) === k.especie, une = p.marcha.filter((r) => { const d = J.inv(r.id); return !d.juego.sinCajas && d.juego.min && suyas(d) && !p.lista(r); }), nuevas = p.libres().filter((d) => !d.juego.sinCajas && suyas(d));
@@ -365,6 +376,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     if (D.entrena) p.entrena(p.cajas[+D.entrena]);
     if (D.caja) p.asigna(r, p.cajas[+D.caja]);
     if (D.control !== undefined) compra('cajaControl');
+    if (D.testigo !== undefined) p.ponControl(r);
     if (D.prepara !== undefined) { r.auto = !r.auto; if (r.auto) p.prepara(r); }
     if (D.publica !== undefined) { p.publicar(viva); return; }
     for (const x of p.marcha) x.vel = p.velocidad(x);
@@ -413,12 +425,12 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     const cv = $('#escena'), est = J.estilo();
     if (vista === 'lab') {
       const id = sala === 'rata' ? 'caja' : 'cajaPaloma', v = p.enVenta().find((x) => x.id === id);
-      zonas = J.escenaLab(cv, est, [...p.de(sala), ...(sala === 'rata' && p.control ? [p.control] : [])], t, { hueco: v ? `Caja nueva\n${num(v.precio)} $` : null, marca: p.mirando, rotulo: (k) => { if (k.deControl) return ['De control', true]; const r = p.runDe(k); return r ? [J.inv(r.id).nombre, !p.falta(r, k)] : p.desc.efecto ? ['Libre', true] : null; } });
+      zonas = J.escenaLab(cv, est, [...p.de(sala), ...(sala === 'rata' && p.control ? [p.control] : [])], t, { hueco: v ? `Caja nueva\n${num(v.precio)} $` : null, marca: p.mirando, rotulo: (k) => { if (k.deControl) { const e = p.enControl; return [e ? J.inv(e.id).nombre : 'Libre', true]; } const r = p.runDe(k); return r ? [J.inv(r.id).nombre, !p.falta(r, k)] : p.desc.efecto ? ['Libre', true] : null; } });
       return;
     }
     const v = aj.contorno !== 'nada' && !p.caja.deControl && p.caja.vale, contorno = !!v && (aj.contorno === 'todo' || aj.contorno === v || (aj.contorno === 'patas' && v === 'cara') || (aj.contorno === 'palanca' && v === 'acercarse'));
     J.escenaCaja(cv, est, p.caja, t, { avisos, contorno, zona: !p.caja.deControl, zoom: J.ZOOM[aj.zoom] || 1 }); ponHace();       // el texto cambia a la vez que el dibujo
-    J.enLienzo($('#registro'), (c, w, h) => J.registro(c, p.caja, 0, 0, w, h, { ventana: J.rato(p.caja, aj.curva), control: conControl(p.caja) }));
+    J.enLienzo($('#registro'), (c, w, h) => J.registro(c, p.caja, 0, 0, w, h, { ventana: J.rato(p.caja, aj.curva), control: conControl(p.caja), clon: p.caja.clon }));
   };
   let antes = performance.now(), reloj = 0, guarda = 0, proximo = 0;
   const cuadro = (ahora) => {

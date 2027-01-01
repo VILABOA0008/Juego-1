@@ -10,39 +10,39 @@ J.MEDIDO = {
   "filas": [
    [
     "Acercarse a la palanca",
-    "23 s, 7 bolitas",
-    "27 s, 9",
-    "40 s, 13"
+    "24 s, 7 bolitas",
+    "24 s, 9",
+    "41 s, 13"
    ],
    [
     "Apretarla",
-    "60 s, 10 bolitas",
-    "83 s, 13",
-    "127 s, 19"
+    "65 s, 10 bolitas",
+    "81 s, 12",
+    "120 s, 19"
    ],
    [
     "Estirarse hasta arriba",
     "97 s, 9 bolitas",
-    "129 s, 11",
-    "194 s, 16"
+    "116 s, 11",
+    "171 s, 16"
    ],
    [
     "Dar la vuelta entera",
-    "115 s, 9 bolitas",
-    "144 s, 12",
-    "221 s, 16"
+    "116 s, 9 bolitas",
+    "160 s, 11",
+    "206 s, 16"
    ],
    [
     "La palanca, solo con el sensor",
-    "140 s, 23 bolitas",
-    "171 s, 28",
-    "273 s, 42"
+    "135 s, 22 bolitas",
+    "175 s, 28",
+    "268 s, 42"
    ],
    [
     "La vuelta entera, solo con el sensor",
-    "255 s, 24 bolitas",
-    "296 s, 27",
-    "438 s, 42"
+    "264 s, 24 bolitas",
+    "286 s, 27",
+    "455 s, 42"
    ]
   ]
  },
@@ -60,43 +60,43 @@ J.MEDIDO = {
    [
     "Palanca, si cobraba siempre",
     14,
-    19,
+    18,
     5,
     3,
-    4,
+    3,
     2
    ],
    [
     "Palanca, si cobraba 1 de 5",
-    39,
+    38,
     24,
-    7,
+    8,
     4,
-    2,
+    3,
     2
    ],
    [
     "Dar vueltas",
     16,
     12,
-    6,
+    7,
     5,
     4,
     3
    ],
    [
     "Levantarse",
-    18,
+    19,
     12,
-    6,
+    7,
     5,
-    5,
+    4,
     4
    ],
    [
     "Dar vueltas, tras solo 5 bolitas",
     "-",
-    9,
+    8,
     4,
     3,
     3,
