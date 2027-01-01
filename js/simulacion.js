@@ -56,14 +56,14 @@ J.vuelta = (a) => Math.atan2(Math.sin(a), Math.cos(a));       // ángulo entre -
 
 J.Caja = class {
   constructor(lab, i, especie, animal) {
-    Object.assign(this, { lab, i, especie, ap: { palanca: 1, comedero: 1 }, programa: 'RFC', ns: {}, luzModo: false, tonoModo: false, golpeModo: false, atasco: false, t: 0, total: 0, curva: [], larga: null, giroRueda: 0, disco: 0, relojLuz: 0 });
+    Object.assign(this, { lab, i, especie, ap: { palanca: 1, comedero: 1 }, programa: 'RFC', ns: {}, luzModo: false, tonoModo: false, golpeModo: false, atasco: false, t: 0, total: 0, veces: 0, curva: [], larga: null, cambios: [], prueba: null, libro: null, clon: null, giroRueda: 0, disco: 0, relojLuz: 0 });
     this.acoge(animal);
   }
   // Entra un animal nuevo. Lo aprendido se va con el anterior.
   acoge(animal) {
     Object.assign(this, {
       animal, fuerza: 0.005, pico: 0, habitos: { acercarse: 0, girar: 0, erguir: 0, patas: 0, canica: 0 }, manias: { girar: 0, erguir: 0, patas: 0, olisquear: 0 }, sabe: {}, grados: {}, sub: {}, practica: {}, ext: {},
-      tope: {}, sube: {}, olvido: {}, castigo: 0, freno: {}, castiga: null, castigadas: {}, perdida: false, fuente: 'palanca', secas: 0, refs: 0, primera: 0, premiado: {}, hechas: [], hizo: null, cae: 0, rincon: Math.random() < 0.6 ? 1 : 0,
+      tope: {}, sube: {}, olvido: {}, castigo: 0, freno: {}, castiga: null, castigadas: {}, perdida: false, fuente: 'palanca', secas: 0, refs: 0, primera: 0, premiado: {}, hechas: [], hizo: null, aDedo: null, mano: null, cae: 0, rincon: Math.random() < 0.6 ? 1 : 0,
       desdeRef: 0, desdeResp: 99, cuentaRef: 0, meta: 1, habitual: 1, enfado: 0, saciedad: 0, dentro: false, sinAtasco: 0, comida: 0, discr: 0, miedo: 0, supresion: 0, evita: 0, paciencia: 0, razonP: 2, deriva: 0,
       palancaBaja: 0, pulsadorBaja: 0, golpe: 0, chispa: 0, relojTono: 0, tono: false, relojGratis: 0, discoOn: false, amenaza: 8, dos: [0, 0, 1, 1], cebo: [4, 12],
       tocada: -9, cerca: 0, visita: null, vino: null, visto: null, rot: null, luego: null, previa: null, comio: -9, vuelve: -99, accion: null, canicaEn: 'cuerda',
@@ -171,7 +171,7 @@ J.Caja = class {
   puede(p) { const g = J.PROGRAMAS[p]; return (!g.solo || g.solo === this.especie) && (!g.pide || !!this.ap[g.pide]); }
   ponPrograma(p) {
     if (!this.puede(p)) return;
-    Object.assign(this, { programa: p, desdeRef: 0, cuentaRef: 0, relojGratis: 0, razonP: 2, amenaza: 8, discoOn: false });
+    Object.assign(this, { programa: p, aDedo: null, mano: null, desdeRef: 0, cuentaRef: 0, relojGratis: 0, razonP: 2, amenaza: 8, discoOn: false });
     this.sortea();
   }
   ponN(n) { this.ns[this.programa] = n; this.sortea(); }
@@ -182,7 +182,7 @@ J.Caja = class {
   get moldeaSolo() { return !!this.ap.sensor && !!this.ap.comedero && !['EXT', 'RUI', 'TF', 'EVI', 'AUTO', 'CONC'].includes(this.programa) && (['palanca', 'acercarse'].includes(this.fuente) ? this.pideCerca : !this.sabe[this.fuente]); }
   ve(x) { const M = J.MOVS[x]; return x === 'palanca' ? !!this.ap.palanca : x === 'acercarse' ? !!this.ap.palanca && !!this.ap.sensor : !!this.ap.sensor && !!M?.sensor && (!M.solo || M.solo === this.especie); }
   fuentes() { return Object.keys(J.MOVS).filter((x) => this.ve(x) && (x === 'palanca' || x === 'acercarse' || this.sabe[x] || this.lab.ensenado?.[x])); }
-  ponFuente(x) { if (!this.ve(x) || this.fuente === x) return; this.fuente = x; if (!['EXT', 'RFC', 'IF', 'RF', 'TF', 'IV', 'RV'].includes(this.programa)) this.programa = 'RFC'; Object.assign(this, { desdeRef: 0, cuentaRef: 0 }); this.sortea(); }
+  ponFuente(x) { if (!this.ve(x) || this.fuente === x) return; this.fuente = x; if (!['EXT', 'RFC', 'IF', 'RF', 'TF', 'IV', 'RV'].includes(this.programa)) this.programa = 'RFC'; Object.assign(this, { desdeRef: 0, cuentaRef: 0, aDedo: null, mano: null }); this.sortea(); }
 
   paso(dt) {
     const h = this.habitos;
@@ -217,7 +217,7 @@ J.Caja = class {
     if (!r.anda) r.v = 0;
     if (this.fuente === 'acercarse' ? this.ap.comedero : this.fuente === 'palanca' && this.moldeaSolo) this.vigila();
     this.ronda(dt);
-    this.rotula();
+    this.rotula(); if (!this.clonico) this.registra();
     r.dobla += (J.limita((J.vuelta(r.ang - ang0) / dt) * 0.16, -0.95, 0.95) + r.mira - r.dobla) * Math.min(1, dt * 7);        // el cuerpo se curva al girar y al mirar a un lado
   }
   // Hasta dónde ha llegado con lo que está haciendo: el nivel, o -1 si no llega ni al primero.
@@ -232,7 +232,7 @@ J.Caja = class {
   }
   // Se queda con lo último que ha hecho, para saber qué premia una bolita. Lo que acaba de empezar no tapa a lo anterior.
   apunta(a, x) {
-    a.g = Math.max(a.g ?? -1, this.hasta(a)); const h = this.hizo; if (a.g < 0 && !(a.t > 0.3)) return;
+    const de = a.g ?? -1; a.g = Math.max(de, this.hasta(a)); for (let i = de + 1; i <= a.g; i++) this.cuenta(x, i); const h = this.hizo; if (a.g < 0 && !(a.t > 0.3)) return;
     if (h && h.x !== x && this.t - h.t < J.MARGEN && a.t < 0.45) return;
     this.hizo = { x, g: a.g, t: this.t, cara: a.parte === 'cara' && this.rata.alza > 0.2 };
     const M = J.MOVS[x]; if (!this.ap.sensor || !M?.sensor || (x === 'patas' && a.t < 0.7)) return;
@@ -417,27 +417,52 @@ J.Caja = class {
       default: return false;
     }
   }
-  // La curva acumulativa: solo palanca. Skinner la sacó del disco de su comedero, así que hacen falta los dos.
+  // La curva acumulativa: cuenta lo que se está premiando. Skinner la sacó del disco de su comedero, así que hacen falta palanca y comedero.
   get conCurva() { return !!this.ap.palanca && !!this.ap.comedero; }
-  linea(ref) { this.curva.push([this.t, this.total, ref ? 1 : 0]); if (this.curva.length > 700) this.curva.shift(); this.suma(1, ref ? 1 : 0); }
+  // Qué cuenta: lo que premia el comedero. Si el sensor le está enseñando a acercarse, acercarse. Con el comedero apagado, lo que premies
+  // tú a mano, en cuanto sean dos bolitas seguidas por lo mismo: una sola puede ser un despiste.
+  get apuntada() { return (this.programa === 'EXT' || !this.ap.comedero) && this.aDedo ? this.aDedo : this.fuente === 'palanca' && this.moldeaSolo ? 'acercarse' : this.fuente; }
+  pide(x) { return x === 'palanca' || x === 'acercarse' ? 0 : this.sabe[x] ? J.MOVS[x].niveles.length - 1 : this.grado(x); }        // desde qué nivel cuenta: el que se está pidiendo
+  cuenta(x, g, ref = 0) { if (this.libro) this.enLibro(x + g); if (!this.clonico && x === this.apuntada && g === this.pide(x)) this.linea(ref); }
+  linea(ref) { this.total++; this.curva.push([this.t, this.total, ref ? 1 : 0]); if (this.curva.length > 700) this.curva.shift(); this.suma(1, ref ? 1 : 0); }
+  // Apunta cuándo cambia lo que se premia, o cómo. Un cambio vale cuando lleva 5 segundos puesto: si estás probando botones, solo queda el
+  // último, y lo que se contó mientras tanto se quita.  [cuándo, qué cuenta, desde qué nivel, programa, número, modos, si lleva raya]
+  registra() {
+    const x = this.apuntada, v = this.pide(x), P = this.programa, n = this.n || 0, m = (this.luzModo ? 'l' : '') + (this.golpeModo ? 'g' : '') + (this.tonoModo ? 't' : ''), C = this.cambios, u = C[C.length - 1];
+    const igual = (c) => c[1] === x && c[2] === v && c[3] === P && c[4] === n && c[5] === m, N = this.prueba;
+    if (!u) { C.push([-1e9, x, v, P, n, m, 0]); return; }
+    if (igual(N ? N.c : u)) {
+      if (!N || this.t - N.desde < 5) return;
+      N.c[6] = u[1] !== x || (u[3] && (u[3] !== P || u[4] !== n || u[5] !== m)) ? 1 : 0; C.push(N.c); if (C.length > 200) { C.shift(); C[0][0] = -1e9; C[0][6] = 0; } this.prueba = null; return;
+    }
+    const otra = N && N.c[1] !== u[1]; if (otra && N.c[1] !== x) this.deshaz(N.c[0]);
+    this.prueba = igual(u) ? null : { desde: this.t, c: [otra && N.c[1] === x ? N.c[0] : this.t, x, v, P, n, m, 0] };
+  }
+  deshaz(t0) { while (this.curva.length && this.curva[this.curva.length - 1][0] >= t0) { const [t, , r] = this.curva.pop(); this.total--; this.suma(-1, -r, t); } }
+  // La de control y los clones apuntan todo lo que hacen, para poder compararlos con cualquier rata, se le premie lo que se le premie.
+  enLibro(que) {
+    const L = (this.libro.n ? this.libro : (this.libro = { paso: 5, desde: this.t, n: {} })), R = (this.reciente ||= []); let i = Math.floor((this.t - L.desde) / L.paso);
+    while (i >= 720) { for (const x in L.n) { const v = {}; for (const j in L.n[x]) v[j >> 1] = (v[j >> 1] || 0) + L.n[x][j]; L.n[x] = v; } L.paso *= 2; i = Math.floor((this.t - L.desde) / L.paso); }
+    const q = (L.n[que] ||= {}); q[i] = (q[i] || 0) + 1; R.push([this.t, que]); if (R.length > 900) R.shift();
+  }
   // Para verla entera: cuántas veces apretó (n) y cuántas bolitas cayeron (r) en cada tramo de 5 segundos. A la hora se juntan
   // los tramos de dos en dos, así que siempre cabe toda la historia de la caja. "desde" puede ser negativo: viene de otra sesión.
-  suma(n, r) {
-    const L = (this.larga ||= { paso: 5, desde: this.t, n: [], r: [] }); let i = Math.floor((this.t - L.desde) / L.paso);
-    while (i >= 720) { for (const x of ['n', 'r']) { const v = []; for (let j = 0; j < L[x].length; j += 2) v.push(L[x][j] + (L[x][j + 1] || 0)); L[x] = v; } L.paso *= 2; i = Math.floor((this.t - L.desde) / L.paso); }
+  suma(n, r, t = this.t) {
+    const L = (this.larga ||= { paso: 5, desde: t, n: [], r: [] }); let i = Math.floor((t - L.desde) / L.paso);
+    while (i >= 720) { for (const x of ['n', 'r']) { const v = []; for (let j = 0; j < L[x].length; j += 2) v.push(L[x][j] + (L[x][j + 1] || 0)); L[x] = v; } L.paso *= 2; i = Math.floor((t - L.desde) / L.paso); }
     while (L.n.length <= i) { L.n.push(0); L.r.push(0); } L.n[i] += n; L.r[i] += r;
   }
   responde(donde) {
     const mira = this.fuente === 'palanca', p = mira ? this.programa : 'EXT', lab = this.lab;        // si el comedero premia otra cosa, la palanca no da nada
     if (donde === 'palanca') this.palancaBaja = 0.16; else this.pulsadorBaja = 0.16;
-    this.secas++; this.total++; if (mira) this.cuentaRef++; this.tocada = this.t; this.hechas.push([this.t, 'palanca']); this.hizo = { x: 'palanca', g: 2, t: this.t };
+    this.secas++; this.veces++; if (mira) this.cuentaRef++; this.tocada = this.t; this.hechas.push([this.t, 'palanca']); this.hizo = { x: 'palanca', g: 2, t: this.t };
     const lado = donde === 'palanca' ? 0 : 1, hacia = this.desdeResp; this.desdeResp = 0;
     let toca = mira && this.toca(hacia);
     if (p === 'CONC') { this.dos[lado]++; toca = this.cebo[lado] <= 0; }
     if (p === 'EVI') { this.evita = Math.min(1, this.evita + 0.02 * this.ritmo); this.amenaza = 8; }
     if (p === 'DRL') this.paciencia = Math.min(1, this.paciencia + (toca ? 0.05 : 0.012) * this.ritmo);
     const ref = toca && (!this.luzModo || this.luzOn) && !!this.ap.comedero && !this.atasco && lab.gastaBolita();
-    this.linea(ref);
+    this.cuenta('palanca', 0, ref ? 1 : 0);
     if (this.golpeModo) { this.golpe = 0.3; this.miedo = Math.min(1, this.miedo + 0.3 * (this.rasgo.susto || 1)); this.castigo = Math.min(1, this.castigo + 0.14); lab.avisa(this, '¡clac!'); }
     lab.respuesta(this, donde, ref);
     if (ref) { if (p === 'CONC') { this.dos[2] *= 0.96; this.dos[3] *= 0.96; this.dos[2 + lado]++; this.cebo[lado] = (0.4 + Math.random() * 1.2) * (lado ? 18 : 6); } if (p === 'RP') this.razonP = Math.ceil(this.razonP * 1.18 + 0.5); this.entrega(); this.refuerza(0.12); return; }
@@ -451,18 +476,18 @@ J.Caja = class {
   // El sensor avisa: el suelo puede castigar el movimiento entero y el comedero, pagar lo que se esté pidiendo.
   pega(x) { if (this.castiga !== x || !this.ap.rejilla) return; this.visto = { x, t: this.t }; this.descarga(0.22); this.freno[x] = Math.min(1, (this.freno[x] || 0) + 0.34); this.castigadas[x] = 1; }
   paga(x) { this.visto = { x, t: this.t }; this.cuentaRef++; const ref = this.toca(99) && !!this.ap.comedero && !this.atasco && this.lab.gastaBolita(); this.lab.sensor(this, x, ref); if (ref) { this.entrega(); this.trasPremio(); } return ref; }
-  nota(x, g) { if (this.fuente === x && this.programa !== 'TF' && this.paga(x)) { this.gana(x, 0.05 * this.ritmo, { g, sube: 0.12 }); this.accion = null; this.rata.z = 0; } }
+  nota(x, g) { if (this.fuente === x && this.programa !== 'TF' && this.paga(x)) { this.marca(); this.gana(x, 0.05 * this.ritmo, { g, sube: 0.12 }); this.accion = null; this.rata.z = 0; } }
   // Mientras no sepa ir a la palanca, o si se ha elegido premiar eso, premia que entre en la zona. Si se queda dentro, espera un poco antes de volver a contar.
   vigila() {
-    const d = this.lejos() < this.radio; if (d && !this.come && (!this.cerca || this.t - this.cerca > 6)) { this.cerca = this.t; if (this.paga(this.fuente)) { this.premiaCerca(0.5); this.oye(); } } else if (!d) this.cerca = 0;
+    const d = this.lejos() < this.radio; if (d && !this.come && (!this.cerca || this.t - this.cerca > 6)) { this.cerca = this.t; const ref = this.paga(this.fuente); this.cuenta('acercarse', 0, ref ? 1 : 0); if (ref) { this.premiaCerca(0.5); this.oye(); } } else if (!d) this.cerca = 0;
   }
   // Cada visita a la zona cuenta como una vez que se ha acercado. Si sale de vacío, se le van pasando las ganas, como con lo demás.
   // Ir a por una bolita ya caída no cuenta ni a favor ni en contra. Evitar descargas también vale la pena.
   // Mientras siga apretando bastante, lo de acercarse no se toca: primero se apaga apretar. El orden es decisión del juego.
   ronda(dt) {
-    const V = this.visita, d = this.lejos() < (this.radio || 1.3), sigue = this.fuerza > 0.3;
+    const V = this.visita, d = this.lejos() < (this.deControl ? 1.3 : this.radio || 1.3), sigue = this.fuerza > 0.3, mira = this.fuente === 'acercarse' ? this.ap.comedero : this.fuente === 'palanca' && this.moldeaSolo;       // si el sensor lo vigila, ya lo ha contado él
     if (!d) { if (V && V.t > 1 && !V.pago && !sigue) this.enBalde('acercarse'); this.visita = null; return; }
-    if (!V) { this.visita = { t: 0, pago: this.come }; if (!this.come && this.t - (this.vino ?? -9) > 3) { this.vino = this.t; this.hechas.push([this.t, 'acercarse']); } return; }
+    if (!V) { this.visita = { t: 0, pago: this.come }; if (!this.come && this.t - (this.vino ?? -9) > 3) { this.vino = this.t; this.hechas.push([this.t, 'acercarse']); if (!mira) this.cuenta('acercarse', 0); } return; }
     V.t += dt; if (this.come || this.programa === 'EVI') V.pago = true;
     if (V.t > 10) { if (!V.pago && !sigue) this.enBalde('acercarse'); V.t = 1; V.pago = false; }
   }
@@ -503,11 +528,13 @@ J.Caja = class {
       const casi = this.radio > 0 && this.lejos() < this.radio * 1.3, antes = this.fuerza; if (!casi) this.resta(D.efecto ? 0.08 : 0.03);
       r = casi ? { tipo: 'casi', txt: 'Casi: se ha quedado al borde de la zona.' } : { tipo: 'mal', que: 'fallo', txt: `A destiempo: no estaba haciendo nada en concreto.${antes > this.fuerza && antes > 0.15 ? ` Ahora tiene menos claro que la comida viene ${this.especie === 'paloma' ? 'del disco' : 'de la palanca'}.` : ''}` };
     }
+    // La segunda bolita seguida por lo mismo cambia lo que cuenta la curva.
+    const q = r.que; if (q === 'palanca' || q in this.habitos) { if (q !== 'palanca' && q === this.apuntada) this.marca(); this.mano = { x: q, n: this.mano?.x === q ? this.mano.n + 1 : 1 }; if (this.mano.n > 1) this.aDedo = q; }
     this.entrega(); this.oye(); return r;
   }
   // Suena el comedero: deja lo que estuviera haciendo y va a comer.
   oye() { if (['erguir', 'girar', 'asear', 'olisquear', 'quieta', 'explorar', 'pausa'].includes(this.accion?.tipo)) { this.accion = null; this.rata.z = 0; } }
-  marca() { const f = this.curva[this.curva.length - 1]; if (f && !f[2] && this.t - this.tocada < 1.5) { f[2] = 1; this.suma(0, 1); } }
+  marca() { const f = this.curva[this.curva.length - 1]; if (f && !f[2] && this.t - f[0] < 4) { f[2] = 1; this.suma(0, 1); } }
   di(x, que) {                                    // qué ha pasado con la barra, en una frase
     const ave = this.especie === 'paloma', nombre = this.nombra(x);
     if (x === 'acercarse') {                       // va en la barra de la palanca
@@ -521,7 +548,7 @@ J.Caja = class {
     return { tipo: 'bien', que: x, x, txt: this.sabe[x] && pc > 97 ? `${nombre}: ya lo sabe. Una bolita de vez en cuando basta.` : `${nombre}: ${pc} %.` };
   }
   premiaPalanca(tarde) {
-    this.marca(); const salto = !this.sabe.acercarse, f = this.fase;
+    if (this.apuntada === 'palanca') this.marca(); const salto = !this.sabe.acercarse, f = this.fase;
     const fin = this.refuerza(0.15 * (1 - tarde / 6), salto ? 0.6 : 0.2);         // a los 2 segundos, un tercio menos
     const r = fin ? this.di('palanca', 'fin') : f < 2 && this.fase === 2 ? { ...this.di('acercarse', salto ? 'fin' : 'otra'), que: 'palanca' } : this.di('palanca', this.fase > f ? 'sube' : null);
     if (salto && r.tipo === 'bien') r.txt = `Se ha adelantado: ha ${this.especie === 'paloma' ? 'picado el disco' : 'apretado la palanca'} sin que se lo pidieras. Cuenta el doble que acercarse.`; else if (tarde > 1.2) r.txt = 'Un poco tarde. Cuenta, pero menos.'; return r;

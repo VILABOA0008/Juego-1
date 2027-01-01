@@ -145,6 +145,9 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   const deRaya = (s) => (s < 60 ? `${s} segundos` : s === 60 ? '1 minuto' : s < 3600 ? `${s / 60} minutos` : s === 3600 ? '1 hora' : `${s / 3600} horas`);
   // La de control solo se compara con ratas, y no consigo misma.
   const conControl = (k) => (p.control && k !== p.control && k.especie === 'rata' ? p.control : null);
+  const clave = (l) => l.map(([color, txt, raya]) => `<span><i style="${raya ? `background:none;border-top:3px dashed ${color}` : `background:${color}`}"></i>${txt}</span>`).join('');
+  // De qué color va cada movimiento. Si solo sale la palanca, no hace falta decirlo.
+  const colores = (ks, rato) => { const l = [...new Set(ks.flatMap((k) => J.contados(k, rato)))]; return l.length > 1 || l[0] !== 'palanca' ? l.map((x) => [J.COLOR[x], J.corto(x, ks[0].especie)]) : []; };
   const ponHace = () => escribe($('#hace'), `${p.caja.animal.nombre} ${p.caja.rotulo}`);
   const pinta = J.pinta = () => {
     const k = p.caja, lab = vista === 'lab', ave = k.especie === 'paloma', hayPalomas = p.desc.palomar, suya = p.runDe(k);
@@ -187,9 +190,9 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     escribe($('#pieProg'), (k.atasco ? 'Atascado: no cae nada. ' : '') + (k.moldeaSolo ? `El sensor le está enseñando: ahora premia «${J.minus(k.nombra(k.fuente))}». ` : '') + g.largo(k.n, J.queHaga(k.fuente, k.especie)) + (k.plantada ? ' Lo está dejando: le pides muchas más veces de las que está acostumbrada.' : '') + (k.luzModo ? ` Con la luz apagada no cae nada. Ya distingue la luz al ${pc(k.discr)}.` : '') + (k.golpeModo ? ' Cada vez que aprieta la palanca se lleva un golpe en las patas.' : '') + (k.tonoModo ? ` Cuando suena el tono, se frena un ${pc(k.supresion)}.` : '')
       + (k.programa === 'RP' ? ` Para la próxima hacen falta ${k.razonP}.` : '') + (k.programa === 'CONC' && d[0] + d[1] > 20 ? ` El izquierdo se lleva el ${pc(d[0] / (d[0] + d[1]))} de los picotazos y da el ${pc(d[2] / (d[2] + d[3]))} de la comida.` : ''));
     $('#bRegistro').hidden = !p.desc.efecto || !k.conCurva;
-    const ctl = conControl(k); $('#claveControl').hidden = !ctl; if (ctl) escribe($('#claveControl span'), `${ctl.animal.nombre}, la rata de control, a la que nunca le cae comida.`);
-    const rato = J.rato(k, aj.curva), ry = J.raya(rato), lej = rato > 180;
-    escribe($('#pieRegistro'), `${lej ? `Sube cada vez que ${k.especie === 'rata' ? 'aprieta la palanca' : 'pica el disco'}. Las marcas naranjas son ratos con bolita` : `Cada escalón es ${k.especie === 'rata' ? 'una vez que aprieta la palanca' : 'un picotazo en el disco'} y cada marca naranja, una bolita`}. Cuanto más empinada, más rápido trabaja. De raya a raya, ${deRaya(ry)}.${k.fuente === 'palanca' ? '' : ' Ahora el comedero premia otra cosa, así que se irá quedando plana.'}`);
+    const ctl = conControl(k), rato = J.rato(k, aj.curva), ry = J.raya(rato), lej = rato > 180, K = [...colores([k], rato), ...(ctl ? [[J.AZUL, `${ctl.animal.nombre}, la rata de control, a la que nunca le cae comida`]] : [])], cq = $('#claveControl');
+    cq.hidden = !K.length; rehaz(cq, K.join('|'), () => { cq.innerHTML = clave(K); });
+    escribe($('#pieRegistro'), `Cuenta lo que se está premiando, ahora «${k.nombra(k.apuntada, ['palanca', 'acercarse'].includes(k.apuntada) ? (k.apuntada === 'palanca' ? 2 : 0) : k.pide(k.apuntada))}». ${lej ? 'Sube cada vez que lo hace, y las marcas naranjas son ratos con bolita' : 'Cada escalón es una vez y cada marca naranja, una bolita'}. Cuanto más empinada, más a menudo lo hace. De raya fina a raya fina, ${deRaya(ry)}.${k.cambios.some((c) => c[6]) ? ' Las rayas blancas son cambios de lo que se premia o de cada cuánto.' : ''}`);
 
     // Caja: lo que hace la rata
     escribe($('#tSaberes'), `Lo que hace ${k.animal.nombre}`); escribe($('#rRasgo'), `${k.rasgo.nombre}. ${k.rasgo.txt} ${J.cuantoAprende(J.aprende(k.animal, p))}.`);
@@ -273,15 +276,15 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
   dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); }; dlg.onclose = () => { viva = null; };
   const ficha = (d, nueva, { curvas = [], control, dura } = {}) => { const ave = curvas[0]?.especie === 'paloma'; abre(`<div class="titInv" data-fondo="${d.id}"><p class="ano">${d.ano} · ${d.quien}</p><h2 id="fTitulo">${d.nombre}</h2></div><p class="frase">${d.juego.frase}</p>
     ${curvas.length ? `<div class="cabCurva"><h3>${curvas.length > 1 ? 'Sus curvas' : 'Su curva'}</h3><div role="group" aria-label="Cuánto rato se ve"><button id="cfMenos" aria-label="Ver más rato">−</button><b id="cfRato" aria-live="polite"></b><button id="cfMas" aria-label="Ver menos rato, más de cerca">+</button></div></div>
-    ${control ? `<p class="pie clave"><i></i>${control.nombre}, la rata de control, a la que nunca le cae comida.</p>` : ''}<div class="curvas">${curvas.map((k) => `<figure><canvas role="img" aria-label="Curva acumulativa de ${k.nombre}"></canvas><figcaption>${k.nombre}</figcaption></figure>`).join('')}</div><p class="pie" id="cfPie"></p>` : ''}
-    <h3>Lo que pasó de verdad</h3><p>${d.hallazgo}</p>${d.juego.abre ? `<h3>Lo que cambia aquí</h3><p>${d.juego.abre}</p>` : ''}
+    <div class="curvas">${curvas.map((k) => `<figure><canvas role="img" aria-label="Curva acumulativa de ${k.nombre}"></canvas><figcaption>${k.nombre}</figcaption></figure>`).join('')}</div><p class="pie clave" id="cfClave"></p><p class="pie" id="cfPie"></p>` : ''}
+    <h3>Descubrimiento</h3><p>${d.hallazgo}</p>${d.juego.abre ? `<h3>Desbloqueos</h3><p>${d.juego.abre}</p>` : ''}
     <h3>Fuentes</h3><ul class="fuentes">${J.enlaces(d.fuentes)}</ul><p class="sello ${d.fiable}">${J.FIABLE[d.fiable]}</p><p><button class="gordo">${nueva ? 'Seguir' : 'Cerrar'}</button></p>`);
     if (!curvas.length) return;
     // Empieza enseñando lo que ha durado la investigación.
     let z = J.RATOS.findIndex(([s]) => s >= dura); if (z < 0) z = J.RATOS.length - 1; const cvs = [...cuerpo.querySelectorAll('.curvas canvas')];
     const ve = (d) => {
-      z = J.limita(z + d, 0, J.RATOS.length - 1); const rato = Math.max(...curvas.map((k) => J.rato(k, z))); J.registros(cvs, curvas, rato, control); escribe($('#cfRato'), J.RATOS[z][1]); $('#cfMas').disabled = !z; $('#cfMenos').disabled = z === J.RATOS.length - 1;
-      escribe($('#cfPie'), `${control ? 'Cada línea' : 'La línea'} sube cada vez que ${ave ? 'la paloma pica el disco' : 'la rata aprieta la palanca'}, y las marcas naranjas son ${ave ? 'comida' : 'bolitas'}. De raya a raya, ${deRaya(J.raya(rato))}.${curvas.length > 1 ? ' Todos los gráficos van a la misma escala, para poder compararlos.' : ''}`);
+      z = J.limita(z + d, 0, J.RATOS.length - 1); const rato = Math.max(...curvas.map((k) => J.rato(k, z))); J.registros(cvs, curvas, rato, control); $('#cfClave').innerHTML = clave([...colores(curvas, rato), ...(control ? [[J.AZUL, `${control.nombre}, la rata de control, a la que nunca le cae comida`]] : []), ...(curvas.some((k) => k.clon) ? [[J.AMARILLO, `El clon de cada ${ave ? 'paloma' : 'rata'}: qué habría hecho si no llegas a tocar nada desde que entró en la investigación`, 1]] : [])]); escribe($('#cfRato'), J.RATOS[z][1]); $('#cfMas').disabled = !z; $('#cfMenos').disabled = z === J.RATOS.length - 1;
+      escribe($('#cfPie'), `Las líneas suben cada vez que ${ave ? 'la paloma' : 'la rata'} hace lo que se estaba premiando, y las marcas naranjas son ${ave ? 'comida' : 'bolitas'}. De raya fina a raya fina, ${deRaya(J.raya(rato))}.${curvas.some((k) => k.cambios.some((c) => c[6] && c[0] > k.t - rato)) ? ' Las rayas blancas son cambios de lo que se premia o de cada cuánto.' : ''}${curvas.length > 1 ? ' Todos los gráficos van a la misma escala, para poder compararlos.' : ''}`);
     };
     $('#cfMenos').onclick = () => ve(1); $('#cfMas').onclick = () => ve(-1); ve(0);
   };

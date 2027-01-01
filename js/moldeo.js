@@ -8,6 +8,7 @@ J.RASGOS = {
   terca: { nombre: 'Terca', txt: 'Cuando deja de haber comida, tarda el doble en rendirse.', terca: 2 },
   nerviosa: { nombre: 'Nerviosa', txt: 'Corre más que nadie y también se asusta más.', paso: 1.35, susto: 1.5 },
   limpia: { nombre: 'Presumida', txt: 'Se acicala a la menor ocasión.', asea: 3 },
+  normal: { nombre: 'Del montón', txt: 'Ni muy activa ni muy parada: sirve para comparar.' },        // solo la de control
   dormilona: { nombre: 'Dormilona', txt: 'Hace pausas largas. Fácil de observar, lenta de resultados.', pausa: 1 },
 };
 J.NOMBRES = {
@@ -16,7 +17,7 @@ J.NOMBRES = {
   paloma: ['Orcón', 'Pinta', 'Coronel', 'Blanca', 'Telegrama', 'Doña Paz', 'Almirante', 'Tila', 'Zurita', 'Correo', 'Cúpula', 'Migajas'],
 };
 J.nuevoAnimal = (especie, cria = 0, usados = []) => {
-  const libres = J.NOMBRES[especie].filter((n) => !usados.includes(n)), l = libres.length ? libres : J.NOMBRES[especie], ids = Object.keys(J.RASGOS);
+  const libres = J.NOMBRES[especie].filter((n) => !usados.includes(n)), l = libres.length ? libres : J.NOMBRES[especie], ids = Object.keys(J.RASGOS).filter((x) => x !== 'normal');
   const g = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;          // entre -1 y 1, casi siempre cerca de 0
   return {
     nombre: l[Math.floor(Math.random() * l.length)], rasgo: ids[Math.floor(Math.random() * ids.length)], pelo: Math.floor(Math.random() * 3),

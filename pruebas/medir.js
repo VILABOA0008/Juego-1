@@ -44,7 +44,7 @@ PRUEBAS['olvida.girar5bolitas'] = (J) => {
 // Respuestas por minuto con cada programa.
 for (const [pr, n] of [['RFC', 0], ['IF', 20], ['IV', 20], ['RF', 5], ['RF', 20], ['RV', 10], ['DRL', 10]]) PRUEBAS[`programa.${pr}${n || ''}`] = (J) => ({ porMinuto: media([...Array(12)].map(() => {
   const [, k] = caja(J); domina(k, 'palanca'); if (pr === 'RFC') k.ponPrograma(pr); else { k.ponPrograma('RF'); for (const v of [2, 5, 10, 20]) if (v <= (pr === 'RF' ? n : 5)) { k.ponN(v); corre(k, 240); } k.ponPrograma(pr); k.ponN(n); }
-  corre(k, 300); const a = k.total; corre(k, 300); return (k.total - a) / 5;
+  corre(k, 300); const a = k.veces; corre(k, 300); return (k.veces - a) / 5;
 })) });
 // Lo que hace por su cuenta, y si el texto parpadea.
 for (const [nom, pone] of [['sola', (k) => { k.ap = {}; k.programa = 'EXT'; }], ['palanca', (k) => { domina(k, 'palanca'); k.ponPrograma('RFC'); }], ['girando', (k) => { k.ap = {}; k.programa = 'EXT'; domina(k, 'girar'); k.enBalde = () => {}; }]]) PRUEBAS['ritmo.' + nom] = (J) => {
@@ -55,10 +55,10 @@ for (const [nom, pone] of [['sola', (k) => { k.ap = {}; k.programa = 'EXT'; }], 
 // Mide el tiempo que pasa junto a la palanca y las veces que la aprieta por minuto: sola, enseñada a mano y tras diez minutos sin comida.
 PRUEBAS['cadena.nueva'] = (J) => {
   const R = { junto0: [], aprieta0: [], bolitas: [], segundos: [], junto1: [], aprieta1: [], ganas1: [], junto2: [], ganas2: [], juntoSinEnsenar: [] };
-  const mira = (k, s) => { let d = 0, n = 0; const a = k.total; corre(k, s, () => { n++; if (k.lejos() < 1.3) d++; }); return [100 * d / n, (k.total - a) / s * 60]; };
+  const mira = (k, s) => { let d = 0, n = 0; const a = k.veces; corre(k, s, () => { n++; if (k.lejos() < 1.3) d++; }); return [100 * d / n, (k.veces - a) / s * 60]; };
   for (let q = 0; q < 24; q++) {
     { const [, k] = caja(J, { ap: { palanca: 1 }, cerca: false }); k.programa = 'EXT'; R.juntoSinEnsenar.push(mira(k, 180)[0]); }
-    const [p, k] = caja(J, { ap: { palanca: 1, comedero: 1 }, cerca: false }); k.ponPrograma('RFC'); while (!k.total) corre(k, 1);
+    const [p, k] = caja(J, { ap: { palanca: 1, comedero: 1 }, cerca: false }); k.ponPrograma('RFC'); while (!k.veces) corre(k, 1);
     let [a, b] = mira(k, 60); R.junto0.push(a); R.aprieta0.push(b); const g = p.gastaBolita; delete p.gastaBolita; let mano = 0, n = 0; const t0 = k.t;
     while (!k.sabe.acercarse && k.t - t0 < 600) { p.bolitas = 50; k.paso(1 / 60); if (!k.come && k.lejos() < k.radio && k.t > mano) { mano = k.t + 1.5; p.darBolita(); n++; } } R.bolitas.push(n); R.segundos.push(k.t - t0);
     p.gastaBolita = g; [a, b] = mira(k, 60); R.junto1.push(a); R.aprieta1.push(b); R.ganas1.push(k.habitos.acercarse * 100);
@@ -78,7 +78,7 @@ PRUEBAS['cadena.fases'] = (J) => {
 };
 // El comedero premia que se acerque, y no la palanca: tiene que ir mucho y apretar poco.
 PRUEBAS['cadena.premiaAcercarse'] = (J) => {
-  const V = [], A = [], F = []; for (let q = 0; q < 20; q++) { const [, k] = caja(J); domina(k, 'palanca'); k.ponFuente('acercarse'); k.ponPrograma('RFC'); corre(k, 600); const a = k.total, r = k.lab.gastadas; corre(k, 180); V.push((k.lab.gastadas - r) / 3); A.push((k.total - a) / 3); F.push(k.habitos.acercarse * 100); }
+  const V = [], A = [], F = []; for (let q = 0; q < 20; q++) { const [, k] = caja(J); domina(k, 'palanca'); k.ponFuente('acercarse'); k.ponPrograma('RFC'); corre(k, 600); const a = k.veces, r = k.lab.gastadas; corre(k, 180); V.push((k.lab.gastadas - r) / 3); A.push((k.veces - a) / 3); F.push(k.habitos.acercarse * 100); }
   return { bolitasPorMin: media(V), aprietaPorMin: media(A), ganas: media(F) };
 };
 for (const n of [1, 2, 3]) PRUEBAS['partida.' + n] = (J) => require('./jugador.js')(J);
