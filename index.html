@@ -10,7 +10,7 @@
 <meta name="description" content="Alfa de un juego sobre un laboratorio de conducta: ratas, palancas y descubrimientos reales.">
 <title>Razón variable · alfa</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1713'/><path d='M4 27h5v-5h4v-6h5v-6h5V5h5' fill='none' stroke='%23efe5cf' stroke-width='2.6'/></svg>">
-<link rel="stylesheet" href="css/estilo.css?v=14">
+<link rel="stylesheet" href="css/estilo.css?v=15">
 </head>
 <body data-hoja="juego" data-panel="pCaja">
 <header class="cabecera">
@@ -45,6 +45,7 @@
         <canvas id="escena" role="img" aria-label="La caja por dentro"></canvas>
         <div class="rotulos"><p id="hace" class="rotulo"></p><p id="aviso" class="rotulo" hidden></p><p id="paso" class="rotulo" hidden><b></b><span class="nivel"><i></i></span></p></div>
         <div class="zoom" id="zoom" role="group" aria-label="Tamaño del dibujo"><button id="menos" aria-label="Alejar">−</button><button id="masZoom" aria-label="Acercar">+</button></div>
+        <div class="mandos"><button id="partidas">Partidas</button><div class="grupo" id="velocidades" role="group" aria-label="Velocidad del juego"></div></div>
       </div>
       <div class="dock">
         <p id="eco" aria-live="polite"></p>
@@ -110,6 +111,7 @@
           <p>El tiempo solo pasa con el juego abierto. Una rata de verdad tardaría unas tres veces más.</p></details>
         <details class="nota"><summary>Tu partida</summary>
           <p>Se guarda sola en este navegador, cada pocos segundos y al salir. <b id="guardado"></b></p>
+          <p>Además puedes guardar hasta tres copias, en «Partidas», junto al dibujo de la caja, y volver a cualquiera cuando quieras.</p>
           <p>Cada persona tiene la suya en su móvil, aunque entréis en la misma dirección. No pasa de un aparato a otro, y se borra si limpias los datos del navegador.</p>
           <p>En iPhone, Safari puede borrarla si pasas una semana sin entrar. Se evita añadiendo la página a la pantalla de inicio, que lleva su propia partida.</p></details>
         <details class="nota"><summary>Ajustes</summary>
@@ -119,6 +121,9 @@
       </section>
       <section class="panel" id="pDatos">
         <h2>Datos para probar</h2>
+        <h3>Atajos</h3><div class="chips"><button id="mas50">+50 $</button><button id="masBol">Llenar las bolitas</button><button id="vel">Velocidad ×20</button></div>
+        <p class="pie">Saltar a una fase borra la partida que tengas. Si la quieres conservar, guárdala antes en «Partidas», junto al dibujo de la caja.</p>
+        <div class="chips"><button data-salta="mesa">Ir a la mesa</button><button data-salta="bateria">Ir a la batería</button><button data-salta="palomar">Ir al palomar</button><button data-salta="final">Ir al final</button><button id="reiniciar">Empezar de cero</button></div>
         <h3>Si algo falla</h3>
         <p class="pie">Copia lo que acaba de pasar y tu partida, para pegarlo en el chat. Con eso puedo repetirlo tal cual.</p>
         <div class="chips"><button id="informe">Copiar informe</button></div><p class="pie" id="ecoInforme" aria-live="polite"></p>
@@ -135,9 +140,6 @@
         <h3>Lo que da cada investigación</h3><table class="datos" id="dPremios"></table><p class="pie" id="dFaltan"></p>
         <label class="casilla"><input type="checkbox" id="oTodo"> Ver también las que no has descubierto</label>
         <details class="nota"><summary>Precios de la Tienda</summary><table class="datos" id="dPrecios"></table></details>
-        <h3>Atajos</h3><div class="chips"><button id="vel">Velocidad ×1</button><button id="mas50">+50 $</button><button id="masBol">Llenar las bolitas</button></div>
-        <p class="pie">Saltar a una fase borra la partida que tengas.</p>
-        <div class="chips"><button data-salta="mesa">Ir a la mesa</button><button data-salta="bateria">Ir a la batería</button><button data-salta="palomar">Ir al palomar</button><button data-salta="final">Ir al final</button><button id="reiniciar">Empezar de cero</button></div>
       </section>
     </aside>
   </div>
@@ -187,25 +189,25 @@
 
 <dialog id="ficha" aria-labelledby="fTitulo"><div class="hojaFicha" id="fCuerpo"></div></dialog>
 
-<script src="js/util.js?v=14"></script>
-<script src="js/depura.js?v=14"></script>
-<script src="js/camara.js?v=14"></script>
-<script src="js/animales.js?v=14"></script>
-<script src="js/modelos.js?v=14"></script>
-<script src="js/moldeo.js?v=14"></script>
-<script src="js/simulacion.js?v=14"></script>
-<script src="js/estilos/cuaderno.js?v=14"></script>
-<script src="js/estilos/plano.js?v=14"></script>
-<script src="js/datos/fuentes.js?v=14"></script>
-<script src="js/datos/descubrimientos.js?v=14"></script>
-<script src="js/datos/aparatos.js?v=14"></script>
-<script src="js/datos/iconos.js?v=14"></script>
-<script src="js/datos/textos.js?v=14"></script>
-<script src="js/datos/medido.js?v=14"></script>
-<script src="js/partida.js?v=14"></script>
-<script src="js/escenas.js?v=14"></script>
-<script src="js/main.js?v=14"></script>
-<script src="js/arbol.js?v=14"></script>
-<script src="js/pestanas.js?v=14"></script>
+<script src="js/util.js?v=15"></script>
+<script src="js/depura.js?v=15"></script>
+<script src="js/camara.js?v=15"></script>
+<script src="js/animales.js?v=15"></script>
+<script src="js/modelos.js?v=15"></script>
+<script src="js/moldeo.js?v=15"></script>
+<script src="js/simulacion.js?v=15"></script>
+<script src="js/estilos/cuaderno.js?v=15"></script>
+<script src="js/estilos/plano.js?v=15"></script>
+<script src="js/datos/fuentes.js?v=15"></script>
+<script src="js/datos/descubrimientos.js?v=15"></script>
+<script src="js/datos/aparatos.js?v=15"></script>
+<script src="js/datos/iconos.js?v=15"></script>
+<script src="js/datos/textos.js?v=15"></script>
+<script src="js/datos/medido.js?v=15"></script>
+<script src="js/partida.js?v=15"></script>
+<script src="js/escenas.js?v=15"></script>
+<script src="js/main.js?v=15"></script>
+<script src="js/arbol.js?v=15"></script>
+<script src="js/pestanas.js?v=15"></script>
 </body>
 </html>

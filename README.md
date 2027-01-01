@@ -4,7 +4,7 @@ Juego sobre un laboratorio de conducta: entrenas ratas en cajas de Skinner, mont
 
 **Jugar: https://vilaboa0008.github.io/Juego-1/** (ordenador y móvil)
 
-JavaScript y Canvas, sin librerías ni compilación. También se abre con doble clic en `index.html`. La partida se guarda en el navegador de cada persona (`localStorage`, clave `skinner-alfa-2`) y no avanza con el juego cerrado.
+JavaScript y Canvas, sin librerías ni compilación. También se abre con doble clic en `index.html`. La partida se guarda en el navegador de cada persona (`localStorage`, clave `skinner-alfa-2`; las tres copias que puede guardar el jugador, en `skinner-hueco-1` a `3`) y no avanza con el juego cerrado.
 
 ## Pestañas
 

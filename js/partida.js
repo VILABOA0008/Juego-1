@@ -9,7 +9,7 @@ J.Partida = class {
   constructor() { this.clave = 'skinner-alfa-2'; this.oye = () => {}; this.nueva(); }
   nueva() {
     Object.assign(this, {
-      dinero: 0, cuentas: [], sumas: {}, bolitas: 40, t: 0, mirando: 0, ap: {}, desc: {}, ensenado: {}, marcha: [], diario: [], clics: [], fin: false, fabrica: 0, atascos: 0, nuevos: [], viendo: true, segundo: 0,
+      dinero: 0, cuentas: [], sumas: {}, bolitas: 40, t: 0, mirando: 0, ap: {}, desc: {}, ensenado: {}, marcha: [], diario: [], clics: [], fin: false, fabrica: 0, atascos: 0, nuevos: [], viendo: true, segundo: 0, derivo: false,
       stats: { respuestas: 0, reforzadas: 0, manuales: 0, entregadas: 0, prensadas: 0, bajas: 0, fallos: 0 },
     });
     // La primera es siempre la misma: aplicada y rápida, para que el tutorial salga bien.
@@ -41,7 +41,7 @@ J.Partida = class {
   especieDe(d) { return d.juego.especie || 'rata'; }
   empieza(id) {
     const d = J.inv(id); if (this.run(id) || this.desc[id] || !this.cumple(d.juego.req)) return null;
-    const r = { id, cajas: [], control: null, t: 0, m: {}, alta: {}, notas: 0, ok: 0, vel: 0, auto: false }; this.marcha.push(r);
+    const r = { id, cajas: [], control: null, t: 0, m: {}, alta: {}, notas: 0, ok: 0, vel: 0, auto: false, desde: this.t }; this.marcha.push(r);
     if (d.juego.sinCajas) return r;
     const l = this.de(this.especieDe(d)).filter((k) => !this.runDe(k)), k = l.find((x) => x === this.caja) || l[0]; if (k) this.asigna(r, k);
     return r;
@@ -128,6 +128,7 @@ J.Partida = class {
   }
   publicar(id) {
     const d = J.inv(id), r = this.run(id); if (!r || !this.lista(r)) return null;
+    const curvas = J.fotoCurva ? [...r.cajas, ...(r.control !== null ? [r.control] : [])].map((i) => this.cajas[i]).filter((k) => k.conCurva).map((k) => J.fotoCurva(k, k.i === r.control)) : [];      // antes de tocar nada
     this.marcha = this.marcha.filter((x) => x !== r); this.cobra(d.juego.premio, 'publicar', `Publicar «${d.nombre}»`); this.desc[id] = true;
     r.cajas.forEach((i) => { const k = this.cajas[i]; k.golpeModo = k.tonoModo = false; if (['EVI', 'EXT', 'RUI', 'AUTO'].includes(k.programa) && this.desc.efecto) k.ponPrograma('RFC'); });
     if (r.control !== null) this.cajas[r.control].ponPrograma('RFC');
@@ -135,7 +136,7 @@ J.Partida = class {
     this.anota(`Publicado: «${d.nombre}».`);
     // Al principio no hay nada que elegir: la siguiente empieza sola.
     const l = this.libres(); if (this.cajas.length === 1 && l.length === 1) this.empieza(l[0].id);
-    this.oye('publicado', d); return d;
+    this.oye('publicado', d, { curvas, dura: r.desde === undefined ? Infinity : this.t - r.desde }); return d;
   }
   // Con el taller: deja las cajas de una investigación como hace falta y las mantiene así.
   prepara(r, compra = true) {
@@ -332,6 +333,21 @@ J.Partida = class {
       this.cajas.forEach((k, i) => { const L = k.larga; if (L) g.cajas[i].larga = { paso: L.paso, edad: Math.round((k.t - L.desde) * 10) / 10, n: L.n, r: L.r }; });        // el reloj de la caja no se guarda: se apunta cuánto hace que empezó
       localStorage.setItem(this.clave, JSON.stringify(g)); this.guardada = Date.now();
     } catch { this.guardada = null; /* sin almacenamiento: se juega igual */ }
+  }
+  // Copias que guarda el jugador, aparte de la que se guarda sola.
+  copia(n) { try { return JSON.parse(localStorage.getItem(`skinner-hueco-${n}`)); } catch { return null; } }
+  copiaEn(n) {
+    this.guardar(); if (!this.guardada) return false;
+    try { localStorage.setItem(`skinner-hueco-${n}`, JSON.stringify({ fecha: Date.now(), t: this.t, dinero: this.dinero, publicadas: Object.keys(this.desc).length, cajas: this.cajas.length, partida: JSON.parse(localStorage.getItem(this.clave)) })); return true; } catch { return false; }
+  }
+  // Si la copia no se puede leer, se queda la partida que había.
+  recupera(n) {
+    const g = this.copia(n); if (!g?.partida) return false; this.guardar();
+    try {
+      const antes = localStorage.getItem(this.clave); localStorage.setItem(this.clave, JSON.stringify(g.partida)); this.nueva(); if (this.cargar()) return true;
+      localStorage.setItem(this.clave, antes); this.nueva(); this.cargar();
+    } catch { /* sin sitio */ }
+    return false;
   }
   cargar() {
     try {

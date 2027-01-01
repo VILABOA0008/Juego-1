@@ -142,6 +142,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     return `${v.tiempo < 1 ? `${r.vel ? `${num(r.vel, 1)} ${r.vel === 1 ? 'dato' : 'datos'} por segundo, quedan unos ${J.tiempo(v.quedan)}` : 'Ahora mismo no llegan datos'}` : v.hecho ? '' : 'Ya tienes los datos'}${v.hecho ? '' : `. ${que}`}${mal.length ? `. ${mal.length === 1 ? 'Una caja no cuenta' : `${mal.length} cajas no cuentan`} todavía` : ''}.`;
   };
 
+  const deRaya = (s) => (s < 60 ? `${s} segundos` : s === 60 ? '1 minuto' : s < 3600 ? `${s / 60} minutos` : s === 3600 ? '1 hora' : `${s / 3600} horas`);
   const ponHace = () => escribe($('#hace'), `${p.caja.animal.nombre} ${p.caja.rotulo}`);
   const pinta = J.pinta = () => {
     const k = p.caja, lab = vista === 'lab', ave = k.especie === 'paloma', hayPalomas = p.desc.palomar, suya = p.runDe(k);
@@ -185,7 +186,7 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
       + (k.programa === 'RP' ? ` Para la próxima hacen falta ${k.razonP}.` : '') + (k.programa === 'CONC' && d[0] + d[1] > 20 ? ` El izquierdo se lleva el ${pc(d[0] / (d[0] + d[1]))} de los picotazos y da el ${pc(d[2] / (d[2] + d[3]))} de la comida.` : ''));
     $('#bRegistro').hidden = !p.desc.efecto || !k.conCurva;
     const rato = J.rato(k, aj.curva), ry = J.raya(rato), lej = rato > 180;
-    escribe($('#pieRegistro'), `${lej ? `Sube cada vez que ${k.especie === 'rata' ? 'aprieta la palanca' : 'pica el disco'}. Las marcas naranjas son ratos con bolita` : `Cada escalón es ${k.especie === 'rata' ? 'una vez que aprieta la palanca' : 'un picotazo en el disco'} y cada marca naranja, una bolita`}. Cuanto más empinada, más rápido trabaja. De raya a raya, ${ry < 60 ? `${ry} segundos` : ry === 60 ? '1 minuto' : ry < 3600 ? `${ry / 60} minutos` : ry === 3600 ? '1 hora' : `${ry / 3600} horas`}.${k.fuente === 'palanca' ? '' : ' Ahora el comedero premia otra cosa, así que se irá quedando plana.'}`);
+    escribe($('#pieRegistro'), `${lej ? `Sube cada vez que ${k.especie === 'rata' ? 'aprieta la palanca' : 'pica el disco'}. Las marcas naranjas son ratos con bolita` : `Cada escalón es ${k.especie === 'rata' ? 'una vez que aprieta la palanca' : 'un picotazo en el disco'} y cada marca naranja, una bolita`}. Cuanto más empinada, más rápido trabaja. De raya a raya, ${deRaya(ry)}.${k.fuente === 'palanca' ? '' : ' Ahora el comedero premia otra cosa, así que se irá quedando plana.'}`);
 
     // Caja: lo que hace la rata
     escribe($('#tSaberes'), `Lo que hace ${k.animal.nombre}`); escribe($('#rRasgo'), `${k.rasgo.nombre}. ${k.rasgo.txt} ${J.cuantoAprende(J.aprende(k.animal, p))}.`);
@@ -265,11 +266,31 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
 
   // ================= Fichas =================
   const cuerpo = $('#fCuerpo'), dlg = $('#ficha');
-  const abre = (html) => { viva = null; delete cuerpo.dataset.firma; cuerpo.innerHTML = html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; cuerpo.querySelector('.gordo').onclick = () => dlg.close(); };
+  const abre = (html) => { viva = null; delete cuerpo.dataset.firma; cuerpo.innerHTML = html; cuerpo.querySelector('.gordo').autofocus = true; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; cuerpo.querySelector('.gordo').onclick = () => dlg.close(); };
   dlg.onclick = (e) => { if (e.target === dlg) dlg.close(); }; dlg.onclose = () => { viva = null; };
-  const ficha = (d, nueva) => abre(`<p class="ano">${d.ano} · ${d.quien}</p><h2 id="fTitulo">${d.nombre}</h2><p class="frase">${d.juego.frase}</p>
+  const ficha = (d, nueva, { curvas = [], dura } = {}) => { const ave = curvas[0]?.especie === 'paloma'; abre(`<p class="ano">${d.ano} · ${d.quien}</p><h2 id="fTitulo">${d.nombre}</h2><p class="frase">${d.juego.frase}</p>
+    ${curvas.length ? `<div class="cabCurva"><h3>${curvas.length > 1 ? 'Sus curvas' : 'Su curva'}</h3><div role="group" aria-label="Cuánto rato se ve"><button id="cfMenos" aria-label="Ver más rato">−</button><b id="cfRato" aria-live="polite"></b><button id="cfMas" aria-label="Ver menos rato, más de cerca">+</button></div></div>
+    <div class="curvas">${curvas.map((k) => `<figure><canvas role="img" aria-label="Curva acumulativa de ${k.nombre}"></canvas><figcaption>${k.nombre}${k.control ? '<small>de control</small>' : ''}</figcaption></figure>`).join('')}</div><p class="pie" id="cfPie"></p>` : ''}
     <h3>Lo que pasó de verdad</h3><p>${d.hallazgo}</p>${d.juego.abre ? `<h3>Lo que cambia aquí</h3><p>${d.juego.abre}</p>` : ''}
     <h3>Fuentes</h3><ul class="fuentes">${J.enlaces(d.fuentes)}</ul><p class="sello ${d.fiable}">${J.FIABLE[d.fiable]}</p><p><button class="gordo">${nueva ? 'Seguir' : 'Cerrar'}</button></p>`);
+    if (!curvas.length) return;
+    // Empieza enseñando lo que ha durado la investigación.
+    let z = J.RATOS.findIndex(([s]) => s >= dura); if (z < 0) z = J.RATOS.length - 1; const cvs = [...cuerpo.querySelectorAll('.curvas canvas')];
+    const ve = (d) => {
+      z = J.limita(z + d, 0, J.RATOS.length - 1); const rato = Math.max(...curvas.map((k) => J.rato(k, z))); J.registros(cvs, curvas, rato); escribe($('#cfRato'), J.RATOS[z][1]); $('#cfMas').disabled = !z; $('#cfMenos').disabled = z === J.RATOS.length - 1;
+      escribe($('#cfPie'), `La línea sube cada vez que ${ave ? 'la paloma pica el disco' : 'la rata aprieta la palanca'}, y las marcas naranjas son ${ave ? 'comida' : 'bolitas'}. De raya a raya, ${deRaya(J.raya(rato))}.${curvas.length > 1 ? ' Todas van a la misma escala, para poder compararlas.' : ''}`);
+    };
+    $('#cfMenos').onclick = () => ve(1); $('#cfMas').onclick = () => ve(-1); ve(0);
+  };
+  // ================= Partidas guardadas =================
+  const partidas = (eco = '') => {
+    const cuando = (f) => new Date(f).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), C = [1, 2, 3].map((n) => p.copia(n));
+    abre(`<h2 id="fTitulo">Partidas guardadas</h2><p>La partida que juegas ya se guarda sola. Aquí puedes guardar copias, para volver a ese momento cuando quieras.</p><p class="como" aria-live="polite">${eco}</p>
+      <div class="huecos">${C.map((g, i) => `<section class="${g ? '' : 'vacio'}"><b>Copia ${i + 1}</b><span>${g ? `${cuando(g.fecha)}. ${g.publicadas} ${g.publicadas === 1 ? 'investigación publicada' : 'investigaciones publicadas'}, ${g.cajas} ${g.cajas === 1 ? 'caja' : 'cajas'}, ${num(g.dinero)} $ y ${Math.round(g.t / 60)} min de juego.` : 'Vacía.'}</span><div class="chips"><button data-copia="${i + 1}">Guardar aquí la partida actual</button>${g ? `<button data-abre="${i + 1}">Cargar esta</button>` : ''}</div></section>`).join('')}</div><p class="fin"><button class="gordo">Cerrar</button></p>`);
+    cuerpo.querySelectorAll('[data-copia]').forEach((b) => { const n = +b.dataset.copia, fn = () => partidas(p.copiaEn(n) ? `Guardada en la copia ${n}.` : 'El navegador no ha dejado guardarla.'); if (C[n - 1]) seguro(b, '¿Sustituir la que hay?', fn); else b.onclick = fn; });
+    cuerpo.querySelectorAll('[data-abre]').forEach((b) => { const n = +b.dataset.abre; seguro(b, '¿Dejar la partida actual?', () => { if (!p.recupera(n)) return partidas('Esa copia no se puede leer. Sigues con la partida que tenías.'); dlg.close(); panel('pCaja'); limpia('caja'); dice(`Cargada la copia ${n}.`, 'bien'); }); });
+  };
+  $('#partidas').onclick = () => partidas();
 
   // Lo que pide una investigación, en palabras.
   const pide = (d) => {
@@ -339,10 +360,10 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     J.pintaArbol?.(true); pinta();
   });
 
-  p.oye = (que, d) => {
+  p.oye = (que, d, mas) => {
     if (que === 'tanda') { suena(260, false); return; }
     if (que === 'lista') { suena(780, true); return; }
-    suena(1040, true); J.pintaArbol?.(true); if (d.id === 'espejo') final(d); else if (aj.ficha || dlg.open) ficha(d, true); else dice(d.juego.frase, 'bien');
+    suena(1040, true); J.pintaArbol?.(true); if (d.id === 'espejo') final(d); else if (aj.ficha || dlg.open) ficha(d, true, mas); else dice(d.juego.frase, 'bien');
   };
 
   const final = (d) => {
@@ -370,7 +391,8 @@ J.enlaces = (ids = []) => ids.map((id) => { const f = J.FUENTES[id]; return `<li
     const txt = J.informe(p, { vista, velocidad: vel, hoja: document.body.dataset.hoja }), eco = $('#ecoInforme'), x = $('#informeMano'); x.hidden = true;
     try { await navigator.clipboard.writeText(txt); eco.textContent = 'Copiado. Pégalo en el chat y di qué ha pasado.'; } catch { x.hidden = false; x.value = txt; x.focus(); x.select(); eco.textContent = 'El navegador no me deja copiar. Cópialo del cuadro.'; }
   };
-  $('#vel').onclick = (e) => { vel = vel === 1 ? 5 : vel === 5 ? 20 : 1; e.target.textContent = `Velocidad ×${vel}`; };
+  const ponVel = (v) => { vel = v; botones($('#velocidades'), [1, 2, 3, 5].map((n) => [n, `×${n}`, vel === n]), ponVel); marca($('#vel'), vel === 20); };
+  $('#vel').onclick = () => ponVel(vel === 20 ? 1 : 20); ponVel(1);
   const limpia = (v) => { avisos = []; sala = 'rata'; dice(''); ponVista(v); J.pintaArbol?.(true); p.guardar(); };
   $$('[data-salta]').forEach((b) => seguro(b, '¿Borrar y saltar?', () => { p.salta(b.dataset.salta); limpia('lab'); }));
   seguro($('#reiniciar'), '¿Borrar todo?', () => { p.nueva(); panel('pCaja'); limpia('caja'); });

@@ -146,6 +146,9 @@ J.DECIDIDO = [
   ['¿Qué pasa con la rata que cambias?', 'Vuelve al criadero', 'Pagas y pierdes lo entrenado.'],
   ['¿Sigue cuando cierras el juego?', 'No', 'Se para del todo, también al cambiar de pestaña del navegador o apagar la pantalla.'],
   ['¿Se guarda la partida?', 'Sí, en cada navegador', 'Dinero, compras, investigaciones y cada caja con su animal, su nombre y lo que sabe. Dónde estaba cada rata no se guarda. Cada persona tiene su partida en su móvil.'],
+  ['¿Se pueden guardar varias partidas?', 'Sí, tres copias', 'En «Partidas», sobre el dibujo de la caja. Son aparte de la que se guarda sola, y puedes volver a cualquiera.'],
+  ['¿Se puede ir más deprisa?', '×1, ×2, ×3 y ×5', 'Los botones están sobre el dibujo de la caja. En Datos hay además un ×20, para probar.'],
+  ['¿Qué se ve al publicar?', 'La curva de cada rata', 'Las de todas las que participaban, una al lado de otra y a la misma escala. Con menos y más eliges cuánto rato se ve.'],
   ['¿Cuánto debe enganchar?', 'Contenerse', 'Sin rachas, sin avisos en el móvil y con un final.'],
   ['¿Cómo se llama?', 'Razón variable', 'Nombre definitivo.'],
 ];
