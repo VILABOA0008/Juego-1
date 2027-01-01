@@ -10,7 +10,7 @@ module.exports = (J, MIN = 400) => {
       meta = null; const r = (id) => { const x = p.run(id); return x && x.cajas.length ? p.cajas[x.cajas[0]] : null; };
       if (r('moldeamiento')) meta = [p.cajas[0], 'palanca']; else if (p.run('efecto')) meta = [p.cajas[0], 'palanca'];
       else {
-        const nov = p.cajas.find((c) => c.especie && !c.sabe.acercarse), o = r('otras'), a = r('aseo'), c = r('cadena') || r('deriva');
+        const nov = p.trabajan.find((c) => !c.sabe.acercarse), o = r('otras'), a = r('aseo'), c = r('cadena') || r('deriva');
         if (nov) meta = [nov, 'palanca']; else if (o) { const x = ['erguir', 'girar'].find((x) => !p.ensenado[x]); if (x) meta = [o, x]; } else if (a) meta = [a, 'cara']; else if (c && c.ap.canica && !c.sabe.canica) meta = [c, 'canica']; else if (!p.cajas[0].ap.comedero) meta = [p.cajas[0], 'palanca'];
       }
       // Mientras enseña otra cosa, apaga el comedero de esa rata.
@@ -25,11 +25,11 @@ module.exports = (J, MIN = 400) => {
       if (da && s >= da && !p.fabrica) { da = 0; if (p.caja === k && J.azar() < 0.9) { p.darBolita(); mano = s + 1; } }
     }
     if (i % 60) continue;
-    const k0 = p.cajas[0]; if (p.desc.moldeamiento && !k0.ap.palanca) p.comprar('palanca'); if (p.desc.efecto && !k0.ap.comedero) { p.mira(0); p.comprar('comedero'); }
+    const k0 = p.cajas[0]; if (p.desc.moldeamiento && !k0.ap.palanca) p.comprar('palanca'); if (p.desc.efecto && !p.control) p.comprar('cajaControl'); if (p.control && !k0.ap.comedero) { p.mira(0); p.comprar('comedero'); }
     for (const r of [...p.marcha]) if (p.lista(r)) { p.publicar(r.id); log.push(`${r.id}@${m()}(${Math.round((s - ini[r.id]) / 60)})`); if (r.id === 'espejo') p.fin = true; }
     for (const d of p.libres()) if (d.juego.sinCajas || p.de(p.especieDe(d)).some((c) => !p.runDe(c))) { p.empieza(d.id); ini[d.id] = s; }
-    for (const r of p.marcha) { ini[r.id] ??= s; if (J.inv(r.id).juego.pideControl && r.control === null) { const c = p.de('rata').find((c) => !p.runDe(c) && p.valeControl(c)); if (c) p.ponControl(r, c); } }
-    for (const c of p.cajas.filter((c) => !p.runDe(c))) { const r = p.marcha.filter((r) => r.cajas.length < 4 && J.inv(r.id).juego.min && p.especieDe(J.inv(r.id)) === c.especie).sort((a, b) => a.cajas.length - b.cajas.length)[0]; if (r) p.asigna(r, c); }
+    for (const r of p.marcha) ini[r.id] ??= s;
+    for (const c of p.trabajan.filter((c) => !p.runDe(c))) { const r = p.marcha.filter((r) => r.cajas.length < 4 && J.inv(r.id).juego.min && p.especieDe(J.inv(r.id)) === c.especie).sort((a, b) => a.cajas.length - b.cajas.length)[0]; if (r) p.asigna(r, c); }
     if (i % 300 === 0) for (const r of p.marcha) {
       if (r.id === 'sensores') { for (const j of r.cajas) { const c = p.cajas[j]; p.mira(j); for (const id of ['comedero', 'sensor']) if (!c.ap[id]) p.compraPara(c, id); const x = c.fuentes().find((x) => x !== 'palanca' && x !== 'acercarse'); if (x) { c.ponFuente(x); if (c.programa === 'EXT') c.ponPrograma('RFC'); } } continue; }
       if (!apag || !r.cajas.includes(apag[0].i)) p.prepara(r);

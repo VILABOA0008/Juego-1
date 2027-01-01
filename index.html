@@ -10,7 +10,7 @@
 <meta name="description" content="Alfa de un juego sobre un laboratorio de conducta: ratas, palancas y descubrimientos reales.">
 <title>Razón variable · alfa</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231b1713'/><path d='M4 27h5v-5h4v-6h5v-6h5V5h5' fill='none' stroke='%23efe5cf' stroke-width='2.6'/></svg>">
-<link rel="stylesheet" href="css/estilo.css?v=15">
+<link rel="stylesheet" href="css/estilo.css?v=16">
 </head>
 <body data-hoja="juego" data-panel="pCaja">
 <header class="cabecera">
@@ -84,7 +84,7 @@
       <section class="bloqueCaja" id="bRegistro" hidden>
         <div class="cabCurva"><h2>Curva acumulativa</h2><div role="group" aria-label="Cuánto rato se ve"><button id="curvaMenos" aria-label="Ver más rato">−</button><b id="curvaRato" aria-live="polite"></b><button id="curvaMas" aria-label="Ver menos rato, más de cerca">+</button></div></div>
         <canvas id="registro" role="img" aria-label="Curva acumulativa: veces que ha usado la palanca"></canvas>
-        <p class="pie" id="pieRegistro"></p>
+        <p class="pie clave" id="claveControl" hidden><i></i><span></span></p><p class="pie" id="pieRegistro"></p>
       </section>
     </div>
 
@@ -108,6 +108,7 @@
           <p>Fabricar bolitas te ocupa las manos unos segundos, y entonces no puedes dar ninguna. En la tienda hay formas de tardar menos, de hacer más por tanda y de que se hagan solas.</p>
           <p>El comedero automático se compra, y suelta una bolita cada vez que la rata aprieta la palanca, sin que hagas nada. Puedes apagarlo o cambiar cuándo da comida, con los programas que vayas descubriendo. Premiar siempre enseña rápido, pero gasta muchas bolitas. Cuando una rata ya sabe hacer otra cosa, aparece un sensor en la Tienda. Con uno basta para todos los movimientos, también los que le enseñes después. Y si la rata es nueva, le enseña él a acercarse a la palanca, más despacio que tú.</p>
           <p>Una caja es una rata. Tú eliges qué ratas participan en cada investigación, y cada una solo puede estar en una. Con más ratas en la misma acaba antes, hasta cuatro. Una quinta no ayuda: mejor empezar otra.</p>
+          <p>La caja de control es otra rata, a la que nunca le cae comida. No cuenta como una más: solo sirve para comparar, y hace falta para casi todas las investigaciones. Su curva sale en azul junto a la de las demás.</p>
           <p>El tiempo solo pasa con el juego abierto. Una rata de verdad tardaría unas tres veces más.</p></details>
         <details class="nota"><summary>Tu partida</summary>
           <p>Se guarda sola en este navegador, cada pocos segundos y al salir. <b id="guardado"></b></p>
@@ -189,25 +190,25 @@
 
 <dialog id="ficha" aria-labelledby="fTitulo"><div class="hojaFicha" id="fCuerpo"></div></dialog>
 
-<script src="js/util.js?v=15"></script>
-<script src="js/depura.js?v=15"></script>
-<script src="js/camara.js?v=15"></script>
-<script src="js/animales.js?v=15"></script>
-<script src="js/modelos.js?v=15"></script>
-<script src="js/moldeo.js?v=15"></script>
-<script src="js/simulacion.js?v=15"></script>
-<script src="js/estilos/cuaderno.js?v=15"></script>
-<script src="js/estilos/plano.js?v=15"></script>
-<script src="js/datos/fuentes.js?v=15"></script>
-<script src="js/datos/descubrimientos.js?v=15"></script>
-<script src="js/datos/aparatos.js?v=15"></script>
-<script src="js/datos/iconos.js?v=15"></script>
-<script src="js/datos/textos.js?v=15"></script>
-<script src="js/datos/medido.js?v=15"></script>
-<script src="js/partida.js?v=15"></script>
-<script src="js/escenas.js?v=15"></script>
-<script src="js/main.js?v=15"></script>
-<script src="js/arbol.js?v=15"></script>
-<script src="js/pestanas.js?v=15"></script>
+<script src="js/util.js?v=16"></script>
+<script src="js/depura.js?v=16"></script>
+<script src="js/camara.js?v=16"></script>
+<script src="js/animales.js?v=16"></script>
+<script src="js/modelos.js?v=16"></script>
+<script src="js/moldeo.js?v=16"></script>
+<script src="js/simulacion.js?v=16"></script>
+<script src="js/estilos/cuaderno.js?v=16"></script>
+<script src="js/estilos/plano.js?v=16"></script>
+<script src="js/datos/fuentes.js?v=16"></script>
+<script src="js/datos/descubrimientos.js?v=16"></script>
+<script src="js/datos/aparatos.js?v=16"></script>
+<script src="js/datos/iconos.js?v=16"></script>
+<script src="js/datos/textos.js?v=16"></script>
+<script src="js/datos/medido.js?v=16"></script>
+<script src="js/partida.js?v=16"></script>
+<script src="js/escenas.js?v=16"></script>
+<script src="js/main.js?v=16"></script>
+<script src="js/arbol.js?v=16"></script>
+<script src="js/pestanas.js?v=16"></script>
 </body>
 </html>

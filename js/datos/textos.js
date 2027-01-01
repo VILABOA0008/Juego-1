@@ -5,10 +5,10 @@ J.RUMBO = [
   { t: 'El bucle', h: `<ol><li><b>Entrenar.</b> Un animal nuevo no sabe nada. Premias a mano lo que quieres que repita y vas llenando barras. Cada barra llena da dinero.</li><li><b>Montar.</b> Eliges una investigación del árbol, qué cajas participan y cómo se programa su comedero.</li><li><b>Esperar y mirar.</b> Cada una pide un tiempo y que pase algo concreto. Mientras tanto montas otra.</li><li><b>Publicar.</b> Cobras un premio fijo y se abren las siguientes. Las cifras están en Juego, Datos.</li></ol>
     <p>Cada investigación pide una cantidad de datos, y la barra es lo que llevas. Cuantas más ratas, más datos por segundo. Si quitas una, llegan más despacio, pero no pierdes ninguno.</p>
     <p>Lo que frena es el tiempo y las cajas: cada caja solo puede estar en una investigación. Con dos ratas en la misma acaba antes, y con cuatro tardas la mitad. La quinta ya no suma, así que compensa abrir otra investigación.</p>
-    <p>La caja de control es opcional y vale para una sola investigación: con ella llega un tercio más de datos por segundo. Lo de los datos por segundo es una regla del juego, no un cálculo de verdad.</p>` },
+    <p>La caja de control se compra después de la primera palanca y hace falta para casi todo lo demás. Es una rata a la que nunca le cae comida, y su curva sale junto a las otras para comparar. Cuando publicas «Tener con qué comparar», llega un tercio más de datos por segundo. Lo de los datos por segundo es una regla del juego, no un cálculo de verdad.</p>` },
   { t: 'Las fases', h: `<div class="tabla"><table><thead><tr><th>Fase</th><th>Qué haces</th><th>Qué cambia</th></tr></thead><tbody>
-    <tr><td>1. Una rata</td><td>Una caja vacía. Le enseñas a acercarse al comedero y, con lo que ganas, compras la palanca, el comedero y el sensor</td><td>Todo es atención y puntería</td></tr>
-    <tr><td>2. La mesa</td><td>Unas pocas cajas, los primeros programas y la de control</td><td>Dos o tres investigaciones a la vez</td></tr>
+    <tr><td>1. Una rata</td><td>Una caja vacía. Le enseñas a acercarse al comedero y, con lo que ganas, compras la palanca, la caja de control, el comedero y el sensor</td><td>Todo es atención y puntería</td></tr>
+    <tr><td>2. La mesa</td><td>Unas pocas cajas, los primeros programas y comparar curvas con la de control</td><td>Dos o tres investigaciones a la vez</td></tr>
     <tr><td>3. La batería</td><td>Hasta 12 ratas, con ramas: miedo, paciencia, sed, cría, canica</td><td>Repartes cajas y miras curvas</td></tr>
     <tr><td>4. El palomar</td><td>Hasta 4 palomas, más rápidas y con sus rarezas</td><td>La máquina ya moldea por ti</td></tr>
     <tr><td>5. El final</td><td>Una última investigación</td><td>El sujeto eres tú</td></tr></tbody></table></div>
@@ -134,7 +134,7 @@ J.DECIDIDO = [
   ['¿Cuándo se programa el comedero?', 'En cuanto lo compras', 'Empieza con «Apagado» y «Cada vez que apriete». Intervalos, razones y los demás llegan al publicar, y eliges el número.'],
   ['¿Cómo se eligen las investigaciones?', 'Un árbol como el de Civilization', 'Pestaña Árbol, de izquierda a derecha y con enlaces curvos. Solo se ve el nombre de lo siguiente; lo lejano es un dibujo sin nombre.'],
   ['¿Es un incremental?', 'No como tal', 'Varias investigaciones a la vez, cada una con su espera. Más de cuatro ratas en la misma no ayudan.'],
-  ['¿Así la caja de control?', 'Sí', 'Opcional. Apartas una rata que ya sepa apretar la palanca y le apagas el comedero, para comparar. Con ella llega un tercio más de datos por segundo.'],
+  ['¿Y la caja de control?', 'Obligatoria y barata', 'Cuesta 15 $ y se compra tras publicar «Condicionamiento operante». Es una rata a la que nunca le cae comida, y solo sirve para comparar. Hace falta para empezar las demás investigaciones con ratas, y su curva sale en azul junto a la de las otras.'],
   ['¿Cómo avanza una investigación?', 'Por datos', 'Cada una pide una cantidad fija y empieza en cero. Más ratas, más datos por segundo. Si quitas una, lo reunido se queda.'],
   ['¿Vale cualquier rata?', 'Depende del estudio', 'Cada uno dice qué tiene que saber la rata. Para la extinción, la barra de apretar llena. Si no cumple, no cuenta todavía, y hay un botón para que aprenda sola. Solo la canica se enseña a mano.'],
   ['¿Cómo sé si una rata no sabe usar la palanca?', 'Un aviso amarillo', 'Sobre la caja y en la estantería: «Sin moldear», «A medio moldear» o «Ya no usa la palanca».'],
@@ -155,6 +155,8 @@ J.DECIDIDO = [
 
 // rec = índice de la opción que recomiendo
 J.DUDAS = [
+  { id: 'control', p: '¿Cómo mejoramos la caja de control?', por: 'Ahora es una rata a la que nunca le cae comida, y una sola vale para todas las investigaciones. Eso enseña lo que haría una rata sin aprender nada. Pero al quitar la comida o al castigar, lo justo sería comparar con otra rata entrenada igual, a la que no se le cambia nada. Las palomas aún no tienen la suya.', rec: 0,
+    ops: [['Poder elegir qué rata es', 'Dos clases de control: la que nunca cobra y la que aprende igual que las demás y sigue cobrando. Cada investigación dice cuál le va mejor.'], ['Una para cada investigación', 'Más parecido a un laboratorio de verdad, pero hay que comprar varias.'], ['Dejarla así', 'Una sola, sencilla, para todo.']] },
   { id: 'sensor2', p: '¿El sensor viene puesto en las cajas nuevas?', por: 'Ahora hay uno solo para todos los movimientos. Se paga una vez, 35 $, y se queda en esa caja aunque cambies de rata. Pero cada caja necesita el suyo.', rec: 0,
     ops: [['Se compra en cada caja', 'La mayoría de las ratas trabajan con la palanca y no lo necesitan.'], ['Viene puesto', 'Compras el primero y las cajas nuevas ya lo traen, como la palanca y el comedero.'], ['Uno para todo el laboratorio', 'Un pago y vale para todas las cajas, también las que ya tienes.']] },
   { id: 'ver', p: '¿Cómo se consiguen el texto y el contorno amarillo?', por: 'Dijiste que en el futuro se desbloquearan por separado. Ahora los dos están puestos, para probar.', rec: 0,

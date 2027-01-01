@@ -108,24 +108,31 @@ J.rato = (k, i) => J.RATOS[i][0] || Math.max(60, k.larga ? k.t - k.larga.desde :
 J.RAYAS = [5, 10, 30, 60, 300, 600, 1800, 3600, 7200];
 J.raya = (ventana) => J.RAYAS.find((s) => ventana / s <= 12) || 14400;        // cada cuánto va una raya de arriba abajo
 // Copia quieta de una caja, con lo justo para dibujar su curva más tarde.
-J.fotoCurva = (k, control) => ({ nombre: k.animal.nombre, especie: k.especie, control, t: k.t, total: k.total, curva: k.curva.slice(), larga: k.larga && { ...k.larga, n: k.larga.n.slice(), r: k.larga.r.slice() } });
-// Varias curvas a la vez, con el mismo rato y la misma altura para que se puedan comparar: manda la que más aprieta.
-J.registros = (lienzos, fotos, ventana) => {
-  const pinta = (fija) => fotos.forEach((k, i) => J.enLienzo(lienzos[i], (c, w, h) => J.registro(c, k, 0, 0, w, h, { ventana, fija })));
-  for (const k of fotos) k.altura = null; pinta(null); pinta(Math.max(...fotos.map((k) => k.altura?.i || 0)));
-};
-// Registro acumulativo: cada respuesta sube un escalón; al llegar arriba, la pluma vuelve abajo.
-// Con ratos largos va por tramos y la altura se ajusta a lo que haya apretado: si no, serían todo subidas y bajadas de la pluma.
-J.registro = (c, k, x, y, w, h, { ventana = 75, tope = 60, mini = false, fija = null } = {}) => {
-  const largo = ventana > 180 && k.larga; let v;
+J.fotoCurva = (k) => ({ nombre: k.animal.nombre, especie: k.especie, deControl: k.deControl, t: k.t, total: k.total, curva: k.curva.slice(), larga: k.larga && { ...k.larga, n: k.larga.n.slice(), r: k.larga.r.slice() } });
+// Lo que cabe en el rato que se enseña. antes = cuántas llevaba al empezar ese rato
+J.tramo = (k, ventana) => {
+  const largo = ventana > 180 && !!k.larga; let v;
   if (largo) {
     const L = k.larga, desde = k.t - ventana; let m = k.total; v = [];
     for (let i = L.n.length - 1; i >= 0; i--) { const fin = Math.min(k.t, L.desde + (i + 1) * L.paso); if (fin < desde) break; v.push([fin, m, L.r[i], L.n[i]]); m -= L.n[i]; }
     v.reverse();
   } else { let ini = k.curva.length; while (ini > 0 && k.curva[ini - 1][0] > k.t - ventana) ini--; v = k.curva.slice(ini); }
-  if (!mini) {                                   // que la pluma no vuelva abajo más de dos o tres veces; con margen, para que la altura no baile
-    const T = [40, 100, 250, 500, 1000, 2500, 5000, 10000, 25000], n = v.length ? k.total - v[0][1] + (v[0][3] ?? 1) : 0, E = k.altura?.de === ventana ? k.altura : (k.altura = { de: J.RATOS.some((r) => r[0] === ventana) ? ventana : 0, i: 0 });
-    if (fija !== null) E.i = fija; else { while (E.i < T.length - 1 && n > T[E.i] * 2.5) E.i++; while (E.i > 0 && n < T[E.i - 1] * 2) E.i--; } tope = T[E.i];
+  return { largo, v, antes: v.length ? v[0][1] - (v[0][3] ?? 1) : k.total };
+};
+// Varias curvas a la vez, cada una con la de control encima. Mismo rato, misma altura y todas desde cero, para que se puedan comparar.
+J.registros = (lienzos, fotos, ventana, control) => {
+  const fijo = 1.06 * Math.max(20, ...[...fotos, ...(control ? [control] : [])].map((k) => k.total - J.tramo(k, ventana).antes));
+  fotos.forEach((k, i) => J.enLienzo(lienzos[i], (c, w, h) => J.registro(c, k, 0, 0, w, h, { ventana, fijo, control })));
+};
+J.AZUL = '#7db4e6';                      // la rata de control, en todas las curvas
+// Registro acumulativo: cada respuesta sube un escalón; al llegar arriba, la pluma vuelve abajo.
+// Con ratos largos va por tramos y la altura se ajusta a lo que haya apretado: si no, serían todo subidas y bajadas de la pluma.
+J.registro = (c, k, x, y, w, h, { ventana = 75, tope = 60, mini = false, fijo = 0, control = null } = {}) => {
+  const suyo = J.tramo(k, ventana);
+  if (fijo) tope = fijo;
+  else if (!mini) {                              // que la pluma no vuelva abajo más de dos o tres veces; con margen, para que la altura no baile
+    const T = [40, 100, 250, 500, 1000, 2500, 5000, 10000, 25000], n = k.total - suyo.antes, E = k.altura?.de === ventana ? k.altura : (k.altura = { de: J.RATOS.some((r) => r[0] === ventana) ? ventana : 0, i: 0 });
+    while (E.i < T.length - 1 && n > T[E.i] * 2.5) E.i++; while (E.i > 0 && n < T[E.i - 1] * 2) E.i--; tope = T[E.i];
   }
   c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
   c.fillStyle = '#1b1713'; c.fillRect(x, y, w, h);
@@ -134,19 +141,24 @@ J.registro = (c, k, x, y, w, h, { ventana = 75, tope = 60, mini = false, fija = 
     const cada = J.raya(ventana); for (let s = Math.floor(k.t / cada) * cada; s > k.t - ventana; s -= cada) { const X = x + w * (1 - (k.t - s) / ventana) - w * 0.03; c.moveTo(X, y); c.lineTo(X, y + h); }
     c.stroke();
   }
-  const X = (t) => x + w * 0.97 * (1 - (k.t - t) / ventana), Y = (n) => y + h - 3 - ((n % tope) / tope) * (h - 8);
-  c.strokeStyle = '#efe5cf'; c.lineWidth = mini ? 1.2 : 1.8; c.lineJoin = 'round'; c.beginPath();
-  let n = v.length ? v[0][1] - (v[0][3] ?? 1) : k.total; c.moveTo(x, Y(n));
-  for (const [t, m] of v) {
-    if (!largo) c.lineTo(X(t), Y(n));
-    if (Math.floor(m / tope) !== Math.floor(n / tope)) c.lineTo(X(t), y + 3);
-    c.lineTo(X(t), Y(m)); n = m;
-  }
-  c.lineTo(X(k.t), Y(n)); c.stroke();
-  c.strokeStyle = '#e8a93a'; c.lineWidth = mini ? 1 : 1.6; c.beginPath();
-  const l = mini ? 3.5 : largo ? 5 : 7; let ult = -99;
-  for (const [t, m, r] of v) if (r && (!largo || X(t) - ult >= 6)) { ult = X(t); c.moveTo(X(t), Y(m)); c.lineTo(X(t) + l, Y(m) + l); }
-  c.stroke();
-  c.fillStyle = '#e8a93a'; c.beginPath(); c.arc(X(k.t), Y(n), mini ? 2 : 3.5, 0, J.TAU); c.fill();
+  // cero = desde dónde se cuenta la altura
+  const traza = (k, { largo, v, antes }, cero, color) => {
+    const X = (t) => x + w * 0.97 * (1 - (k.t - t) / ventana), Y = (n) => y + h - 3 - (((n - cero) % tope) / tope) * (h - 8);
+    c.strokeStyle = color; c.lineWidth = mini ? 1.2 : 1.8; c.lineJoin = 'round'; c.beginPath();
+    let n = antes; c.moveTo(x, Y(n));
+    for (const [t, m] of v) {
+      if (!largo) c.lineTo(X(t), Y(n));
+      if (Math.floor((m - cero) / tope) !== Math.floor((n - cero) / tope)) c.lineTo(X(t), y + 3);
+      c.lineTo(X(t), Y(m)); n = m;
+    }
+    c.lineTo(X(k.t), Y(n)); c.stroke();
+    c.strokeStyle = '#e8a93a'; c.lineWidth = mini ? 1 : 1.6; c.beginPath();
+    const l = mini ? 3.5 : largo ? 5 : 7; let ult = -99;
+    for (const [t, m, r] of v) if (r && (!largo || X(t) - ult >= 6)) { ult = X(t); c.moveTo(X(t), Y(m)); c.lineTo(X(t) + l, Y(m) + l); }
+    c.stroke();
+    c.fillStyle = k.deControl ? color : '#e8a93a'; c.beginPath(); c.arc(X(k.t), Y(n), mini ? 2 : 3.5, 0, J.TAU); c.fill();
+  };
+  if (control) { const s = J.tramo(control, ventana); traza(control, s, s.antes, J.AZUL); }
+  traza(k, suyo, fijo ? suyo.antes : 0, k.deControl ? J.AZUL : '#efe5cf');
   c.restore();
 };
