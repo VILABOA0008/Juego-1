@@ -58,7 +58,7 @@ Hace falta Node 22 o posterior y Chrome. No hay nada que instalar.
 
 ## Dinero
 
-Llenar una barra da 3 $, y la última de cada movimiento, 6 $ (`J.PAGA`, en `js/partida.js`). Publicar da lo que diga `premio` en cada investigación. Desde la segunda, el departamento añade 3 $ por minuto.
+Llenar una barra da 3 $, y la última de cada movimiento, 6 $ (`J.PAGA`, en `js/partida.js`). Publicar da lo que diga `premio` en cada investigación. No hay paga fija. Con menos de 15 $, cambiar de rata es gratis, para que siempre se pueda ganar algo moldeando a otra.
 
 ## Fuentes
 

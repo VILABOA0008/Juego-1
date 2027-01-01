@@ -1,6 +1,6 @@
 // La partida: investigaciones en marcha, dinero, bolitas, compras y guardado.
 // No se acumulan números: cada investigación pide un montaje, animales que sepan y tiempo.
-J.PAGA = { barra: 3, fin: 6, minuto: 3 };      // dólares por llenar una barra, por acabar la última de un movimiento y por minuto de asignación
+J.PAGA = { barra: 3, fin: 6 };            // dólares por llenar una barra y por acabar la última de un movimiento. No hay paga fija: el dinero sale de moldear y de publicar
 J.EQUIPO = [0, 1, 1.5, 1.8, 2];           // cuánto corre una investigación con 1, 2, 3 y 4 cajas. Con más, igual.
 J.fuenteTxt = (x, especie) => J.nivelDe(x, x === 'acercarse' ? 0 : J.MOVS[x].niveles.length - 1, especie);     // cómo se llama lo que premia el comedero
 J.conArt = (id) => ({ luz: 'la luz de señal', golpeador: 'la palanca con golpe', altavoz: 'el altavoz', rejilla: 'el suelo electrificado', bebedero: 'el bebedero', rueda: 'la rueda de actividad', canica: 'la canica', disco2: 'el segundo disco' }[id] || J.aparato(id).nombre.toLowerCase());
@@ -18,7 +18,7 @@ J.Partida = class {
     this.anota('Una caja vacía, una rata y un cuenco de bolitas. Ni palanca ni dinero.');
     this.empieza('moldeamiento');
   }
-  // Todo el dinero pasa por aquí. de: 'barras', 'publicar', 'minuto' o 'gastos'
+  // Todo el dinero pasa por aquí. de: 'barras', 'publicar' o 'gastos'. En partidas antiguas queda 'minuto', la paga fija que hubo
   cobra(n, de, txt) { this.dinero += n; this.sumas[de] = (this.sumas[de] || 0) + n; if (txt && n) { this.cuentas.unshift([Math.round(this.t), n, txt]); this.cuentas.length = Math.min(this.cuentas.length, 12); } }
   barra(k, x, v, fin) { const n = J.PAGA[fin ? 'fin' : 'barra']; this.cobra(n, 'barras', `Barra llena: ${J.minus(k.nombra(x, v))}`); this.apunta(k, 'barras'); this.avisa(k, `+${n} $`); }
   anota(txt) { this.diario.unshift(txt); this.diario.length = Math.min(this.diario.length, 16); }
@@ -201,7 +201,6 @@ J.Partida = class {
     this.t += dt;
     this.guarda(((this.ap.prensa || 0) * dt) / 6);
     if (this.fabrica > 0 && (this.fabrica -= dt) <= 0) { this.fabrica = 0; this.guarda(this.tanda); this.stats.prensadas += this.tanda; this.oye('tanda', this.tanda); }
-    if (Math.floor(this.t / 60) > Math.floor((this.t - dt) / 60) && this.desc.efecto) this.cobra(J.PAGA.minuto, 'minuto');        // asignación del departamento
     for (const k of this.cajas) k.paso(dt);
     if ((this.segundo += dt) >= 0.5) { this.avanza(this.segundo); this.segundo = 0; }
   }
@@ -262,7 +261,8 @@ J.Partida = class {
     return k;
   }
   estrena(k) { k.ponPrograma(k.ap.comedero ? 'RFC' : 'EXT'); if (this.ap.auto) k.yaVa(); }
-  get precioBaja() { return 15; }
+  // Si no te llega, gratis: moldear a una nueva da dinero, así que nunca te quedas sin forma de ganarlo.
+  get precioBaja() { return this.dinero < 15 ? 0 : 15; }
   darDeBaja() {
     const p = this.precioBaja, k = this.caja; if (this.dinero < p) return false;
     const antes = k.animal.nombre; this.cobra(-p, 'gastos', 'Cambiar de rata'); this.stats.bajas++;
