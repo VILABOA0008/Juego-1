@@ -1,12 +1,14 @@
 // Pestaña Estudios: repasar uno a uno los que hay y los que podrían entrar, y decidir si se quedan.
 {
   const { $, $$ } = J, CLAVE = 'skinner-estudios-1', dicho = J.lee(CLAVE, {});
+  // Ya repasados: se quedan en el juego y dejan de salir aquí. Al recibir más decisiones, se añaden.
+  const REPASADOS = ['moldeamiento', 'efecto', 'registro', 'otras', 'sensores', 'aseo', 'extincion', 'intervalo', 'click'];
   const enJuego = J.INVESTIGACIONES.filter((d) => d.juego).sort((a, b) => a.juego.pos[0] - b.juego.pos[0] || a.juego.pos[1] - b.juego.pos[1]);
   const GRUPOS = [
-    ['En el juego ahora', 'En el orden del árbol, de izquierda a derecha.', enJuego],
+    ['En el juego ahora', `En el orden del árbol, de izquierda a derecha. Faltan los ${REPASADOS.length} que ya has repasado, que se quedan.`, enJuego],
     ['Ideas apuntadas', 'Están en Fichas, pero todavía no se juegan.', J.INVESTIGACIONES.filter((d) => !d.juego)],
     ['Posibles', 'Nuevos, no están en ningún otro sitio. De estos he leído el resumen, no el artículo entero.', J.POSIBLES],
-  ];
+  ].map(([n, x, l]) => [n, x, l.filter((d) => !REPASADOS.includes(d.id))]);
   const todos = GRUPOS.flatMap((g) => g[2]), de = (id) => dicho[id] || {}, nota = (id) => (de(id).nota || '').trim(), cuantos = (v) => todos.filter((d) => de(d.id).v === v).length;
   const detras = (d) => enJuego.filter((x) => x.juego.req.includes(d.id)).map((x) => `«${x.nombre}»`).join(', ');
 
